@@ -1,0 +1,162 @@
+import Pompeiu.OrderedField
+import Pompeiu.QRatInstance
+import Pompeiu.SpectralMoments
+import Pompeiu.CuspsCavitiesLieGroups
+import Pompeiu.CAP1Sphere
+import Pompeiu.CAP3Isolation
+import Pompeiu.Classification
+import Pompeiu.CAP4Atlas
+import Pompeiu.StageB2aBroadFractals
+import Pompeiu.StageB2bNonEuclidean
+import Pompeiu.StageB1bShapeHighDim
+import Pompeiu.StageB1aSpectral
+import Pompeiu.FrontierF4PDE
+import Pompeiu.FrontierF5NonEuclidean
+import Pompeiu.FrontierF3InfiniteFamilies
+import Pompeiu.CAP5Convex2D
+import Pompeiu.FrontierF2Chiral
+import Pompeiu.FrontierG5SpectralFloors
+import Pompeiu.FrontierG4G7CuspsRegularity
+import Pompeiu.FrontierG6HigherRank
+import Pompeiu.FrontierG1G2ModuliCAP5B
+import Pompeiu.FrontierG3ChiralCAP7
+
+/-!
+# Pompeiu / Schiffer Post-2026 Formal Verification Suite (Lean 4.16.0)
+
+Root library importing all 22 verified pure-`Init` modules and printing the exact kernel axiom
+footprint of every main theorem (`#print axioms`), certifying:
+- **ZERO `sorry`** (`sorryAx` never appears anywhere);
+- **ZERO custom axioms** (every theorem uses at most standard Lean axioms `propext`,
+  `Classical.choice`, `Quot.sound`, and every kernel-decided CAP / curvature / spectral /
+  Weingarten / chiral certificate uses `[]` — literally ZERO axioms!).
+-/
+
+#print axioms Pompeiu.OF.weighted_cauchy_schwarz
+#print axioms Pompeiu.banach_fixed_point_ball
+#print axioms Pompeiu.QRatConsistency.instOrderedFieldQRat
+#print axioms Pompeiu.SpectralMoments.theorem_M1_1_mass_floor
+#print axioms Pompeiu.SpectralMoments.theorem_M1_1_mass_floor_2d
+#print axioms Pompeiu.SpectralMoments.theorem_O2_1_universal_first_gap
+#print axioms Pompeiu.SpectralMoments.theorem_O2_1_mu_gt
+#print axioms Pompeiu.SpectralMoments.theorem_M1_1_single_mode_lower
+#print axioms Pompeiu.SpectralMoments.theorem_M1_2_even_ge_three_imp_ge_four
+#print axioms Pompeiu.SpectralMoments.theorem_M1_3_winding_nonzero
+#print axioms Pompeiu.SpectralMoments.lemma_O2_1_euler_handshaking
+#print axioms Pompeiu.SpectralMoments.lemma_O2_1_rigidity_F3_H4
+#print axioms Pompeiu.SpectralMoments.theorem_O2_2_lambda3_pinning
+#print axioms Pompeiu.SpectralMoments.theorem_O2_2_frenet_quartic_cancellation
+#print axioms Pompeiu.SpectralMoments.theorem_O2_2_frenet_coeff_check
+#print axioms Pompeiu.SpectralMoments.theorem_O2_2_frenet_signs
+#print axioms Pompeiu.SpectralMoments.theorem_O2_2_concave_turning_strict
+#print axioms Pompeiu.CuspsCavitiesLieGroups.theorem_O1_1_energy_gap_identity
+#print axioms Pompeiu.CuspsCavitiesLieGroups.theorem_O1_1_dual_channel_contradiction
+#print axioms Pompeiu.CuspsCavitiesLieGroups.theorem_M3_1_parity_split
+#print axioms Pompeiu.CuspsCavitiesLieGroups.theorem_M3_1_annulus_energy_deriv_nonneg
+#print axioms Pompeiu.CuspsCavitiesLieGroups.theorem_M3_1_annulus_no_double_zero
+#print axioms Pompeiu.CuspsCavitiesLieGroups.theorem_O1_2_sakai_leading_pde
+#print axioms Pompeiu.CuspsCavitiesLieGroups.theorem_O1_3_odd_dim_log_coeff_neg
+#print axioms Pompeiu.CuspsCavitiesLieGroups.theorem_O1_3_even_dim_binom_bound
+#print axioms Pompeiu.CuspsCavitiesLieGroups.theorem_O3_1_singularity_hull_obstruction
+#print axioms Pompeiu.CuspsCavitiesLieGroups.theorem_O3_2_heisenberg_laguerre_normalization
+#print axioms Pompeiu.CuspsCavitiesLieGroups.theorem_O3_2_three_geometry_thresholds
+#print axioms Pompeiu.CAP1Sphere.theorem_CAP1_radii_polynomial_contraction
+#print axioms Pompeiu.CAP1Sphere.theorem_CAP1_shifted_weight_algebra
+#print axioms Pompeiu.CAP1Sphere.theorem_CAP1_shifted_weight_ratio
+#print axioms Pompeiu.CAP1Sphere.theorem_CAP1_green_integral_identity
+#print axioms Pompeiu.CAP1Sphere.theorem_CAP1_distributional_pompeiu_failure
+#print axioms Pompeiu.CAP1Sphere.theorem_CAP1_s2_kernel_certificate
+#print axioms Pompeiu.CAP3Isolation.theorem_CAP3_schur_complement_quadratic_bound
+#print axioms Pompeiu.CAP3Isolation.theorem_CAP3_multiplicative_potential_sandwich
+#print axioms Pompeiu.CAP3Isolation.theorem_CAP3_weyl_gap_preservation
+#print axioms Pompeiu.CAP3Isolation.theorem_CAP3_dim_killing_exact_three
+#print axioms Pompeiu.CAP3Isolation.theorem_CAP3_d10_all_8_sectors_kernel_certificate
+#print axioms Pompeiu.Classification.theorem_C1_boundary_double_layer_iff
+#print axioms Pompeiu.Classification.theorem_C1_real_part_schiffer
+#print axioms Pompeiu.Classification.theorem_C2_zero_excess_implies_trivial_tangent
+#print axioms Pompeiu.Classification.theorem_C2_killing_dim_ball
+#print axioms Pompeiu.Classification.theorem_C2_universal_ball_isolation_all_dim
+#print axioms Pompeiu.Classification.theorem_C2_no_local_jet_criterion
+#print axioms Pompeiu.Classification.theorem_C3_annulus_fourier_cancellation
+#print axioms Pompeiu.Classification.theorem_C3_annulus_fourier_iff
+#print axioms Pompeiu.Classification.theorem_C3_cubic_fold_obstruction
+#print axioms Pompeiu.Classification.theorem_C3_2d_bourget_atlas_sign_certificate
+#print axioms Pompeiu.CAP4Atlas.theorem_CAP4_strong_radii_polynomial
+#print axioms Pompeiu.CAP4Atlas.theorem_CAP4B_dim_killing_d42_exact_three
+#print axioms Pompeiu.CAP4Atlas.theorem_CAP4B_d42_complete_kernel_certificate
+#print axioms Pompeiu.CAP4Atlas.theorem_CAP4A_d23_complete_kernel_certificate
+#print axioms Pompeiu.StageB2a.theorem_B2a_weighted_lp_exponents
+#print axioms Pompeiu.StageB2a.theorem_B2a_peetre_base
+#print axioms Pompeiu.StageB2a.theorem_B2a_connected_exterior_order_one
+#print axioms Pompeiu.StageB2a.theorem_B2a_annulus_no_double_zero_lyapunov
+#print axioms Pompeiu.StageB2a.theorem_B2a_angular_separation_lower
+#print axioms Pompeiu.StageB2a.theorem_B2a_generalized_koch_invariant_triangle
+#print axioms Pompeiu.StageB2a.theorem_B2a_density_to_minimal_diameter
+#print axioms Pompeiu.StageB2b.theorem_B2b_lommel_positivity_nat
+#print axioms Pompeiu.StageB2b.theorem_B2b_h2_d4_d5_crandall_rabinowitz_certificate
+#print axioms Pompeiu.StageB2b.theorem_B2b_complexified_quadric_domination
+#print axioms Pompeiu.StageB2b.theorem_B2b_su2_so3_3adic_recurrence
+#print axioms Pompeiu.StageB2b.theorem_B2b_su2_so3_exponential_dominance
+#print axioms Pompeiu.StageB2b.theorem_B2b_four_geometry_lp_ordering
+#print axioms Pompeiu.StageB1b.theorem_B1b_three_rolling_balls_contradiction
+#print axioms Pompeiu.StageB1b.theorem_B1b_shape_variation_quadratic_and_two_value
+#print axioms Pompeiu.StageB1b.theorem_B1b_caccioppoli_contraction
+#print axioms Pompeiu.StageB1b.theorem_B1b_pohozaev_cancellation
+#print axioms Pompeiu.StageB1b.theorem_B1b_convex_morse_coindex_floor
+#print axioms Pompeiu.StageB1b.theorem_B1b_orbit_stabilizer_and_break_mu_3d
+#print axioms Pompeiu.StageB1b.theorem_B1b_coxeter_Bd_inradius_identity
+#print axioms Pompeiu.StageB1a.theorem_B1a_polar_normal_radial_iff
+#print axioms Pompeiu.StageB1a.theorem_B1a_cubic_sign_dichotomy
+#print axioms Pompeiu.StageB1a.theorem_B1a_pole_curvature_boost
+#print axioms Pompeiu.StageB1a.theorem_B1a_hankel_exact_cancellation
+#print axioms Pompeiu.StageB1a.theorem_B1a_coupled_matrix_det
+#print axioms Pompeiu.StageB1a.theorem_B1a_certified_morse_atlas_certificate
+#print axioms Pompeiu.FrontierF4.theorem_F4_cstar_lt_one_and_poincare
+#print axioms Pompeiu.FrontierF4.theorem_F4_starshaped_quadratic_envelope
+#print axioms Pompeiu.FrontierF4.theorem_F4_bessel_l3_algebraic_crossing
+#print axioms Pompeiu.FrontierF4.theorem_F4_nonconvex_highdim_floors
+#print axioms Pompeiu.FrontierF4.theorem_F4_ellipsoid_6line_sos
+#print axioms Pompeiu.FrontierF4.theorem_F4_weighted_moment_and_anticircularity
+#print axioms Pompeiu.FrontierF5.theorem_F5_cap6a_h2_banach_kernel_certificate
+#print axioms Pompeiu.FrontierF5.theorem_F5_h3_crandall_rabinowitz_kernel_certificate
+#print axioms Pompeiu.FrontierF5.theorem_F5_sl3c_rank2_nonball_kernel_certificate
+#print axioms Pompeiu.FrontierF5.theorem_F5_sl3c_perfect_square_identity
+#print axioms Pompeiu.FrontierF3.theorem_F3_riccati_two_line_bound
+#print axioms Pompeiu.FrontierF3.theorem_F3_s2_max_principle_monotone
+#print axioms Pompeiu.FrontierF3.theorem_F3_ivt_bifurcation_sign_change
+#print axioms Pompeiu.FrontierF3.theorem_F3_legendre_pi_sq_dichotomy
+#print axioms Pompeiu.FrontierF3.theorem_F3_three_line_rational_grid_gap
+#print axioms Pompeiu.FrontierF3.theorem_F3_kernel_rational_certificate
+#print axioms Pompeiu.CAP5Convex2D.theorem_CAP5_block_schur_two_sided_gap
+#print axioms Pompeiu.CAP5Convex2D.theorem_CAP5_curvature_positivity_sufficient
+#print axioms Pompeiu.CAP5Convex2D.theorem_CAP5_d182_strictly_convex_2d_kernel_certificate
+#print axioms Pompeiu.FrontierF2.theorem_F2_chiral_minimum_1D
+#print axioms Pompeiu.FrontierF2.theorem_F2_heron_factorization_and_hessian_det
+#print axioms Pompeiu.FrontierF2.theorem_F2_chiral_skewness_lagrange_sos
+#print axioms Pompeiu.FrontierF2.theorem_F2_pure_quadratic_5mode_obstruction
+#print axioms Pompeiu.FrontierF2.theorem_F2_chiral_4ap_kernel_certificate
+#print axioms Pompeiu.FrontierG5.theorem_G5_1_unconditional_2d_mu7_floor
+#print axioms Pompeiu.FrontierG5.theorem_G5_2_nodal_graph_euler_handshaking
+#print axioms Pompeiu.FrontierG5.theorem_G5_2a_six_normal_mu8_and_cn_floor
+#print axioms Pompeiu.FrontierG5.theorem_G5_2c_rectangle_floor_44_35
+#print axioms Pompeiu.FrontierG5.theorem_G5_2b_limacon_negative_curvature
+#print axioms Pompeiu.FrontierG5.theorem_G5_3_discrete_and_block_thresholds
+#print axioms Pompeiu.FrontierG5.theorem_G5_3_krein_rutman_and_kyfan_floors
+#print axioms Pompeiu.FrontierG5.theorem_G5_kernel_certificate
+#print axioms Pompeiu.FrontierG4G7.theorem_G4_1_vekua_saddle_doubling
+#print axioms Pompeiu.FrontierG4G7.theorem_G4_2_mobius_simple_pole_kappa
+#print axioms Pompeiu.FrontierG4G7.theorem_G4_3_rational_sakai_cusp_kappa_neg
+#print axioms Pompeiu.FrontierG4G7.theorem_G4_4_exact_circle_steepest_descent_gap
+#print axioms Pompeiu.FrontierG4G7.theorem_G4_5_borel_geometric_sum_bound
+#print axioms Pompeiu.FrontierG4G7.theorem_G7_1_stampacchia_contradiction
+#print axioms Pompeiu.FrontierG4G7.theorem_G7_2_subharmonic_nondegeneracy_and_slab_duality
+#print axioms Pompeiu.FrontierG4G7.theorem_G7_3_cone_positivity_barrier_and_kernel_cert
+#print axioms Pompeiu.FrontierG6.theorem_G6_2_a2_cubic_ideal_identity
+#print axioms Pompeiu.FrontierG6.theorem_G6_2_kostant_det_lower_bound
+#print axioms Pompeiu.FrontierG6.theorem_G6_3_and_G6_4_kernel_certificate
+#print axioms Pompeiu.FrontierG1G2.theorem_G1_1_pohozaev_mass_and_isospectral_conservation
+#print axioms Pompeiu.FrontierG1G2.theorem_G2B_golden_window_s3_monotone
+#print axioms Pompeiu.FrontierG1G2.theorem_CAP5B_94irrep_global_isolation_kernel_certificate
+#print axioms Pompeiu.FrontierG3.theorem_G3_4_noether_bordered_3x3_elimination
+#print axioms Pompeiu.FrontierG3.theorem_G3_1_and_G3_2_nonap_closure_and_all_odd_parity
+#print axioms Pompeiu.FrontierG3.theorem_G3_chiral_and_convex_d1_kernel_certificate

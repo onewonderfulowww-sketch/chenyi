@@ -1,0 +1,9 @@
+name = "PompeiuLean"
+version = "0.1.0"
+defaultTargets = ["Pompeiu"]
+
+[leanOptions]
+autoImplicit = false
+
+[[lean_lib]]
+name = "Pompeiu"

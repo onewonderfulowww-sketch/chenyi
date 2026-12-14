@@ -1,0 +1,51 @@
+name: Lean 4.16.0 Verification CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  verify-lean4:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan & Lean 4.16.0
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.16.0
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Verify standalone single-file formalization (0 sorryAx, 0 warnings)
+        run: |
+          lean --version
+          OUT=$(lean -DautoImplicit=false Pompeiu_Complete_Formalization.lean 2>&1)
+          echo "$OUT"
+          if echo "$OUT" | grep -q "sorryAx"; then
+            echo "ERROR: sorryAx detected!"
+            exit 1
+          fi
+          if echo "$OUT" | grep -q "warning:"; then
+            echo "ERROR: compiler warning detected!"
+            exit 1
+          fi
+          AX_COUNT=$(echo "$OUT" | grep -cE "depends on axioms|does not depend on any axioms")
+          echo "Audited theorem count: $AX_COUNT"
+          test "$AX_COUNT" -eq 128
+
+      - name: Verify modular Lake build (0 sorryAx, 0 warnings)
+        working-directory: lean_formalization
+        run: |
+          OUT=$(lake build 2>&1)
+          echo "$OUT"
+          if echo "$OUT" | grep -q "sorryAx"; then
+            echo "ERROR: sorryAx detected in lake build!"
+            exit 1
+          fi
+          if echo "$OUT" | grep -q "warning:"; then
+            echo "ERROR: compiler warning detected in lake build!"
+            exit 1
+          fi

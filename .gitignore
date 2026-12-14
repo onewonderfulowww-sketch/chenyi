@@ -1,0 +1,15 @@
+# Lean 4 / Lake build artifacts
+.lake/
+lean_formalization/.lake/
+*.olean
+*.ilean
+*.ir
+*.c
+*.o
+
+# Python / OS / editor artifacts
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+.vscode/
