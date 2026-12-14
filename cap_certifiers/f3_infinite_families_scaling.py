@@ -491,8 +491,9 @@ def run_module_3():
 
     mp.mp.dps = 22
     nu_w = 1.1  # analytic weight nu = 1.1
+    phi_hdr = "|Phi'-1|"
     hdr3 = (
-        f"{'Family':>14s} | {'gam':>5s} | {'dk':>9s} | {'a1*':>7s} | {'|Phi\'-1|':>7s} | "
+        f"{'Family':>14s} | {'gam':>5s} | {'dk':>9s} | {'a1*':>7s} | {phi_hdr:>7s} | "
         f"{'||A||*dk':>8s} | {'||D2G||':>7s} | {'Y0':>8s} | {'Z1_diag':>7s} | {'Z2':>7s} | {'2*Y0*Z2':>7s} | {'res':>7s}"
     )
     print(hdr3, flush=True)
@@ -816,7 +817,8 @@ def run_module_4():
     # Top 8 smallest negative detunings across N <= 1000
     all_sorted = sorted(per_N_best, key=lambda r: r[1])[:8]
     print("\n--- Top 8 Tightest Negative Sub-Threshold Detunings (N <= 1000, gamma in [1.1, 1.9]) ---")
-    print(f"  {'N':>4s} | {'m':>4s} | {'m\'':>4s} | {'gamma':>7s} | {'Delta k':>13s} | {'|dk|*N':>9s} | {'|dk|*N^2':>9s} | {'N*a1* (conv<1?)':>15s}")
+    mp_hdr = "m'"
+    print(f"  {'N':>4s} | {'m':>4s} | {mp_hdr:>4s} | {'gamma':>7s} | {'Delta k':>13s} | {'|dk|*N':>9s} | {'|dk|*N^2':>9s} | {'N*a1* (conv<1?)':>15s}")
     for (Nv, dk, m, mp_i, gam) in all_sorted:
         a1_e = math.sqrt(8.0 * dk / (gam * math.sqrt(4.0 - gam**2)))
         print(f"  {Nv:4d} | {m:4d} | {mp_i:4d} | {gam:7.4f} | {-dk:+13.6e} | {dk*Nv:9.5f} | {dk*Nv**2:9.4f} | {Nv*a1_e:15.4f}")

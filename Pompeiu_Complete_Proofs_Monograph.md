@@ -4,7 +4,7 @@
 >
 > **严格认识论声明（Epistemic Honesty & Attribution**）：
 > 1. **2026 年学界公开基线**：1929 年经典庞佩乌猜想与 1954 年 Schiffer 猜想已在 2026 年被学界三篇里程碑预印本彻底证伪——Colbrook–Stepaniants（`arXiv:2608.01579`，含配套 Lean 4 仓库 `MColbrook/Pompeiu_Schiffer`）构造了二维解析非凸 $D_{10}$ 反例；Cao-Labora–de Dios Pont（`arXiv:2608.05114`）经实参数 $N$ 松弛分岔理论解析证得二维存在无穷多 $N$-重对称反例；Jizhou Guo（`arXiv:2609.35419`）在二维及高维（$d = 2, \dots, 18, 20, 21$）构造了严格凸实解析反例。同期重要文献还包括 Rohleder（*Math. Ann.* **392**, 2025, `arXiv:2306.12922` 及严格化 `arXiv:2611.31134`）、Seck（`arXiv:2611.11615`）、`arXiv:2611.11620` 及 Puls（`arXiv:2505.03048`）。
-> 2. **本专著独立研究产出声明**：本文档中在 2026 年基线之上推导的全部新解析定理、纯 `mpmath.iv` 区间算术无穷维计算机辅助证明（CAP-1、CAP-3、CAP-4A、CAP-4B、CAP-5、CAP-5B、CAP-6A、高秩 2D Krawczyk CAP 及手性 CAP 探索）、高精度数值构造以及配套单文件 Lean 4.16.0 形式化代码均为**本研究会话独立产出的未经同行评议的研究成果**。
+> 2. **本专著独立研究产出声明**：本文档中在 2026 年基线之上推导的全部新解析定理、纯 `mpmath.iv` 区间算术无穷维计算机辅助证明（CAP-1、CAP-3、CAP-4A、CAP-4B、CAP-5、CAP-5B、CAP-6A、高秩 2D Krawczyk CAP 及手性 CAP 探索）、高精度数值构造以及配套双层 Lean 4.16.0 代码（注：正文各定理框下的「Lean 4 核验」索引指向 Pure-`Init` 层的对应代数引理、条件推论或 `decide` 证书，精确三分类见 §7.1 与 [THEOREM_ASSUMPTION_AUDIT.md](./documentation/THEOREM_ASSUMPTION_AUDIT.md)）均为**本研究会话独立产出的未经同行评议的研究成果**。
 > 3. **四级严格认识论标注**：全文对每一项定理与结论均显式标明证明层级：
 >   - 【**严格解析证明**】：纯数学证明，零数值假设；
 >   - 【**纯 `mpmath.iv` 区间 CAP 严证**】：基于有向舍入区间算术的无穷维 Banach 收缩 / Krawczyk / Schur 补计算机辅助证明；
@@ -32,7 +32,7 @@
 - **第四编：Schiffer 特征值的全局谱分布、形状泛函变分与无约束谱地板**（B1a、B1b、F4、G5.1–G5.3）
 - **第五编：更宽泛函数类、超越型 Sakai 内向尖点与极小边界正则性理论**（B2a、G4.1、G7.1–G7.3）
 - **第六编：非欧常曲率空间、紧李群与高秩非紧对称空间上的庞佩乌与 Gurevich 谱合成理论**（CAP-1、B2b、F5、G6.1–G6.4）
-- **第七编：单文件 Lean 4.16.0 形式化验证总映射与诚实界定的残余终极开放前沿**
+- **第七编：双层 Lean 4.16.0 形式化总映射、全战局计分板与诚实界定的残余深水开放前沿**
 
 ---
 
@@ -337,7 +337,7 @@ $$
 
 ## §3.1 多分支二维图谱与 CAP-3 / CAP-4A / CAP-4B 区间认证（含奇对称与亚阈值孤立性）【纯 `mpmath.iv` CAP 严证】
 
-依据定理 C3.A（立方折返符号选择律 $\operatorname{sgn}(\Delta k) = \operatorname{sgn}(\Gamma_N)$）与定理 B1a.1（$\gamma_* = 2$ 相变），欧氏二维 $D_N$ 反例不再局限于偶对称超阈值分支，而是跨越**偶/奇对称**与**超阈值**（$\Delta k > 0$）/**亚阈值**（$\Delta k < 0$）全部四象限。我们对三大典型分支完成了 100% 严格的纯 `mpmath.iv` 区间算术无穷维证明（CAP），全部核心多项式与 Schur 补不等式均已在 Lean 4 中以零公理 `[]` 核验：
+依据 §4.1 定理 B1a.1 的立方折返符号选择律（$\operatorname{sgn}(\Delta k) = \operatorname{sgn}(\Gamma_N)$，见 `Pompeiu.Classification`）与 $\gamma_* = 2$ 相变，欧氏二维 $D_N$ 反例不再局限于偶对称超阈值分支，而是跨越**偶/奇对称**与**超阈值**（$\Delta k > 0$）/**亚阈值**（$\Delta k < 0$）全部四象限。我们对三大典型分支完成了 100% 严格的纯 `mpmath.iv` 区间算术无穷维证明（CAP），全部核心多项式与 Schur 补不等式均已在 Lean 4 中以零公理 `[]` 核验：
 
 1. **CAP-3（基线** $\Omega_{D_{10}}^*$ **全 8 扇区无对称刚性孤立认证**）：
    在共形拉回 Dirichlet 算子 $B[V] = (-\Delta)^{-1/2} M_V (-\Delta)^{-1/2}$ 上，将 $H_0^1(\mathbb{D})$ 按 $D_{10}$ 全部 8 个不可约表示（12 个谐波宇称子空间）正交分解，以 45-dps `mpmath.iv` 对全部 8 扇区同时完成有限维主块 + 无穷维尾块 Schur 补认证，严证 $\dim E_{\mu_0}^{\mathrm{Dir}}(\Omega_{D_{10}}^*) = 1(A_2) + 2(E_1) + 0(\text{其余 }6\text{ 扇区}) = 3 = \dim\mathrm{Isom}(\mathbb{R}^2)$，Weyl 稳定裕度 $\|V - \bar{V}\|_\infty \le 0.3446$，从而 $\Omega_{D_{10}}^* \in \mathcal{M}_0(2)$ 在零对称限制下严格局部孤立！
@@ -378,7 +378,7 @@ $$
 >
 > 全域一致 Weyl 裕度满足 $\delta_{V, \mathrm{global}} \ge 0.059268 \gg \|V[\alpha^*] - V[\bar{\alpha}]\|_{L^\infty(\mathbb{D})} \le 1.346\times 10^{-41}$（**安全裕度** $4.39\times 10^{39}\times$！）。联立定理 C2.A 与定理 G1.2(a)，**严格凸二维反例** $\Omega_{D_{182}}^* \in \mathcal{M}_0(2)$ **在全无对称性限制的模空间** $\mathcal{M}(2)$ **中局部严格孤立**！
 >
-> *(Lean 4 核验：`Pompeiu.CAP5Convex2D.theorem_CAP5_block_schur_two_sided_gap`、`theorem_CAP5_curvature_positivity_sufficient`、`theorem_CAP5_d182_strictly_convex_2d_kernel_certificate`、`Pompeiu.FrontierG1G2.theorem_CAP5B_94irrep_global_isolation_kernel_certificate`，公理集全部 `[]`！)*
+> *(Lean 4 核验：`Pompeiu.CAP5Convex2D.theorem_CAP5_block_schur_two_sided_gap`、`theorem_CAP5_curvature_positivity_sufficient`、`theorem_CAP5_d182_strictly_convex_2d_kernel_certificate`、`Pompeiu.FrontierG1G2.theorem_CAP5B_94irrep_global_isolation_kernel_certificate`；Mathlib 4 真 $\mathbb{R}$ 曲率下界桥：`PompeiuMathlib.cap5_d182_curvature_bridge_cert`)*
 
 **核心数学证明架构**：
 在 $k \approx 814.46$（$\mu \approx 663{,}341$）高波数区，直接认证面临三大分析障碍（Bessel 幂级数 $10^{352}$ 抵消、朴素 Poisson 复带界 $10^{61}$ 膨胀、以及窗下 500+ 低阶模态），由三项自包含纯数学工具彻底攻破：
@@ -493,7 +493,7 @@ $$
 >
 > 从而引入三光滑紧支增边函数 $\psi_1,\psi_2,\psi_3 \in C_c^\infty(\Omega)$ 构造 Fredholm 指标 $0$ 的增边系统 $(-\Delta - \mu)u + \sum_{j=1}^3\lambda_j\psi_j = 0$、$u|_{\partial\Omega} = 1$、$\langle u,\psi_j\rangle = c_j$、$\partial_\nu u|_{\partial\Omega} = 0$（仅在边界上固定 3 个真实 $SE(2)$ 规范！）：线性增边算子**严格可逆（零三维核**！），且在任意自由边界根处 $u|_{\partial\Omega}=1, \nabla u|_{\partial\Omega}=0$ 使 (3.6) 的边界积分恒等消去，推出 $M_{\mathrm{Gram}}\lambda^* = 0$（$(M_{\mathrm{Gram}})_{\ell j} = \int_\Omega \psi_j(K_\ell u^*)\,dA$）；只要 $\det M_{\mathrm{Gram}} \neq 0$，**全部三个 Lagrange 乘子自动精确为零**（$\lambda_1^* = \lambda_2^* = \lambda_3^* = 0$）！
 >
-> *(Lean 4 核验：`Pompeiu.FrontierG3.theorem_G3_4_noether_bordered_3x3_elimination`（公理集 `[]`！）、`theorem_G3_1_and_G3_2_nonap_closure_and_all_odd_parity`、`theorem_G3_chiral_and_convex_d1_kernel_certificate`)*
+> *(Lean 4 核验：`Pompeiu.FrontierG3.theorem_G3_4_noether_bordered_3x3_elimination`、`theorem_G3_1_and_G3_2_nonap_closure_and_all_odd_parity`、`theorem_G3_chiral_and_convex_d1_kernel_certificate`；Mathlib 4 真 $\mathbb{R}$ 开球无对称桥：`PompeiuMathlib.chiral_asymmetry_open_ball_bridge`)*
 
 #### 1. `m = 27`（$k^* \approx 85.60$）宏观全锁相纯 3-规范 $\operatorname{Sym}(\Omega) = \{I\}$ 对映体对与 48-dps `mpmath.iv` 认证
 在 CAP-4A 的同一共振波数 `m = 27`（$j_{1,27} = 85.602083$）处，4-AP $(18,23,28,33)$ 与定理 G3.1 非等差四元组 $(5,23,33,51)$ 及模态 $3$ 重叠，形成 **7 模混合超共振手性簇** $\{3,5,18,23,28,33,51\}$，使第三相位 $\phi_2 = \arg Z_{23}$ 产生宏观 18 重锁相劈裂 $\Delta k_{\mathrm{lock}} = +4.102365\times 10^{-6}$（**比 F2 的** $10^{-1057}$ **强** $10^{1051}$ **倍**！）。彻底释放 $\phi_2$ 仅保留**纯 3-规范**（$c_1=s_1=s_{18}=0$），Newton 法以平坦奇异值尾（**零软模**！）二次收敛至**两对非全等的宏观全锁相手性对映体对**（与 $O(2)$ 圆盘、CAP-4A 的 $D_{23}$ 及 $D_1$ 姐妹分支在 `m=27` 同台共存——**单一共振点 4 种对称类、5 条独立分支**！）：
@@ -549,7 +549,7 @@ $$
 > 1. **亚阈值负失谐区**（$1 < \gamma := k_0/N < 2$）：$R_{2N}(k_0) > \sqrt{4N^2 - k_0^2} > 0 \implies \Gamma_N(k_0) < 0$ 恒成立，且对一切 $s \ge 2$ 零高次小除数；非零实分支当且仅当 $\Delta k_N < 0$ 时存在；
 > 2. **Airy 精确相变点**（$\gamma_* = 2$）：$R_{2N}$ 在第一个导数零点 $j'_{2N, 1}/N = 2 + O(N^{-2/3})$ 处首次由正穿零转负，$\Gamma_N$ 精确变号；
 > 3. **Debye 楔区**（$2 < \gamma \lesssim (N/\pi)^{1/3}$）：$J_{2N}(k_0)$ 振荡出现简单极点 $R_{2N} \sim -\frac{k_0}{\Delta k_{2N}} \to -\infty$，触发 $2N$-**极点放大效应**（剧烈压低 $N^2 c_1^*$ 并通过正二次谐波 $c_2^* \approx -\frac{R_{2N}}{4}(c_1^*)^2 > 0$ 抬升波谷曲率，直接催生二维严格凸反例 $\Omega_{D_{182}}^*, \Omega_{D_{204}}^*$！）；
-> 4. **Hankel 超阈值区**（$\gamma \gg (N/\pi)^{1/3}$）：由 Hankel 渐近与 Bessel 恒等式发生精确 `+2 - 2 = 0` 抵消，$2 + R_{2N}(k_0) = -\frac{(N^2-1)^2}{2k_0^2} + O(k_0^{-3}) \implies \Gamma_N(k_0) \sim +\frac{\pi}{16} k_0 N^2 > 0$，仅在 $\Delta k_N > 0$ 时出现折返分支。
+> 4. **Hankel 超阈值区**（$\gamma \gg (N/\pi)^{1/3}$）：由 Hankel 渐近与整数阶 $N$ 独有的 Bessel 相位恒等式发生精确 `+2 - 2 = 0` 抵消，$2 + R_{2N}(k_0) = -\frac{(N^2-1)^2}{2k_0^2} + O(N^6/k_0^4) \implies \Gamma_N(k_0) = +\frac{(N^2-1)^2}{16} + O(N^6/k_0^2) > 0$（在主偶分支 $k_0 \sim N^2/\pi$ 上恰合 $+\frac{\pi}{16} k_0 N^2$），仅在 $\Delta k_N > 0$ 时出现折返分支。
 >
 > *(Lean 4 核验：`Pompeiu.StageB1a.theorem_B1a_polar_normal_radial_iff`、`theorem_B1a_cubic_sign_dichotomy`、`theorem_B1a_pole_curvature_boost`、`theorem_B1a_hankel_exact_cancellation`、`theorem_B1a_certified_morse_atlas_certificate`)*
 
@@ -636,7 +636,7 @@ $$
 >
 > 3. （$\ge 6$-**法线区域** $\mu_8$ **排除与零凸性** $C_N$ **地板**）：若存在 $p_0 \in \mathbb{R}^2$ 使 $H(\psi_{p_0}) \ge 6$（特别地，来自 $p_0$ 的严格法线 $\ge 6$ 条），则 $F \ge 4 \implies N_D(\mu^-) \ge 3 \implies \mu \ge \lambda_6(\Omega) > \mu_8(\Omega)$。这无条件排除了一切满足下述任一条件的光滑单连通非圆盘区域上的 $\mu_8$：(i) 与外接圆或内切圆有 $\ge 3$ 个切点；(ii) 存在支撑直线切出 $\ge 2$ 个凹口，或总负曲率转角 $\int_{\{\kappa<0\}}|\kappa|\,ds \ge \pi$；(iii) 存在退化曲率顶点（$\kappa' = \kappa'' = 0, \kappa \neq 0$）；(iv) 任意 $C_N$ 旋转对称区域（$N \ge 3$，**零凸性、零反射假设**），且更强地成立 $\mu(\Omega) > \mu_{N+5}(\Omega)$！
 > 4. （**3 行证伪“非凸必** $\ge 6$-**法线**”）：任意非凸蜗线（Limaçon）$r(\theta) = 1 + a\cos\theta$（$a \in (\frac{1}{2}, 1)$，在 $\theta = \pi$ 处 $\kappa(\pi) = \frac{1-2a}{(1-a)^2} < 0$）以及任意二次共形非凸域 $\Phi(\zeta) = \zeta + \alpha\zeta^2$（$\frac{1}{4} < |\alpha| < \frac{1}{2}$），其法线方程 $(X(\theta) - p_0)\cdot X'(\theta) = 0$ 对**平面上一切点** $p_0 \in \mathbb{R}^2$ 均为 $\theta$ 的 $\le 2$ 次三角多项式，故按重数计处处至多仅有 $4$ 条法线！
-> 5. （**反圆度下界与矩形精确** $\lambda_5/\lambda_3$ **地板**）：由定理 F4.5，任何残余 $\mu_8$ 非对称域必满足反圆度 $R_{\mathrm{circ}}/r_{\mathrm{in}} > j_{2,1}/j_{1,1} \approx 1.3403$；且对任意矩形 $R_b = (0,1)\times(0,b)$（$b \ge 1$），$\operatorname{mult}(\lambda_3(R_b)) \le 2$，满足 Schiffer 谱隙 $\lambda_3 > 2\lambda_1$ 当且仅当 $1 \le b < \sqrt{7}$，并在整个容许区间上达到精确有理地板 $\min_{1 \le b < \sqrt{7}} \lambda_5(R_b)/\lambda_3(R_b) = \frac{44}{35}$（唯一在 $b = \sqrt{8/3}$ 处取到）。
+> 5. （**反圆度下界与矩形精确** $\lambda_5/\lambda_3$ **地板**）：由区域单调性与外接/内切圆比较，任何残余 $\mu_8$ 非对称域必满足反圆度 $R_{\mathrm{circ}}/r_{\mathrm{in}} > j_{2,1}/j_{1,1} \approx 1.3403$；且对任意矩形 $R_b = (0,1)\times(0,b)$（$b \ge 1$），$\operatorname{mult}(\lambda_3(R_b)) \le 2$，满足 Schiffer 谱隙 $\lambda_3 > 2\lambda_1$ 当且仅当 $1 \le b < \sqrt{7}$，并在整个容许区间上达到精确有理地板 $\min_{1 \le b < \sqrt{7}} \lambda_5(R_b)/\lambda_3(R_b) = \frac{44}{35}$（唯一在 $b = \sqrt{8/3}$ 处取到）。
 >
 > *(Lean 4 核验：`Pompeiu.FrontierG5.theorem_G5_2_nodal_graph_euler_handshaking`、`theorem_G5_2a_six_normal_mu8_and_cn_floor`、`theorem_G5_2b_limacon_negative_curvature`、`theorem_G5_2c_rectangle_floor_44_35`、`Pompeiu.FrontierF4.theorem_F4_weighted_moment_and_anticircularity`)*
 
@@ -644,7 +644,7 @@ $$
 - (**1**)：由 Bers（1955）与 Cheng（1976），每个内奇异点 $v \in V_{\mathrm{int}}$ 发出 $2m_v \ge 4$ 条结线半弧，每个边界 $k_p$ 阶零点发出 $k_p$ 条内结线半弧（$\sum k_p = H(\psi) \ge b = 2k$）。对平面图 $G = \partial\Omega \cup Z(\psi)$（在每条孤立无交内结线闭环上放一个 $2$ 度虚顶点，计 $V_{\mathrm{loop}}$ 个），边界圈满足 $E_{\mathrm{bd}} = V_{\mathrm{bd}}$，平面 Euler 公式给出 $F = c(G) + E_{\mathrm{int}} - V_{\mathrm{int}} - V_{\mathrm{loop}}$；内边握手引理给出 $2 E_{\mathrm{int}} = H(\psi) + \sum 2m_v + 2 V_{\mathrm{loop}}$。两式代入精确消去 $V_{\mathrm{loop}}$ 即得 (4.5)。
 - (**2**)：由 (2.4)–(2.5) 知 $\nabla u|_{\partial\Omega} = 0$ 且 $D^2 u\,\nu = -\mu\nu$，又 $J\nu = \tau$，故 $\partial_\nu\psi_{p_0} = \nu\cdot J\nabla u + (X - p_0)\cdot J(D^2 u\,\nu) = -\mu(X - p_0)\cdot\tau = -\frac{\mu}{2}\frac{d}{ds}|X(s) - p_0|^2$。
 - (**3)–(4**)：对 $H(\psi_{p_0}) \ge 2N$ 由 (4.5)、Courant 与 Rohleder 得 $\mu > \mu_{N+5}$；对蜗线直接展开 $(X(\theta)-p_0)\cdot X'(\theta) = (x_0-a)\sin\theta + a(2x_0-a)\sin\theta\cos\theta + a y_0 - y_0\cos\theta - 2a y_0\cos^2\theta$，次数 $\le 2$，在非圆周上至多有 $4$ 个零点（含重数）。
-- (**5**)：记 $t := b^{-2} \in (\frac{1}{7}, 1]$，将 $(\frac{1}{7}, 1]$ 划为四段 $[\frac{3}{8}, 1], [\frac{1}{4}, \frac{3}{8}], [\frac{1}{5}, \frac{1}{4}], (\frac{1}{7}, \frac{1}{5}]$，在各段上 $\lambda_5/\lambda_3 - \frac{44}{35}$ 分别精确等于 $\frac{12(8t-3)}{35(4+t)}, \frac{32(3-8t)}{35(1+9t)}, \frac{164t-9}{35(1+9t)}, \frac{96-361t}{35(1+9t)} \ge 0$。$\blacksquare$
+- (**5**)：记 $t := b^{-2} \in (\frac{1}{7}, 1]$，按特征值模态交叉点将 $(\frac{1}{7}, 1]$ 精确划为五段 $[\frac{3}{5}, 1], [\frac{3}{8}, \frac{3}{5}], [\frac{1}{4}, \frac{3}{8}], [\frac{1}{5}, \frac{1}{4}], (\frac{1}{7}, \frac{1}{5}]$，在各段上 $\lambda_5/\lambda_3 - \frac{44}{35}$ 分别精确等于 $\frac{271t-141}{35(4+t)}, \frac{12(8t-3)}{35(4+t)}, \frac{32(3-8t)}{35(1+9t)}, \frac{164t-9}{35(1+9t)}, \frac{96-361t}{35(1+9t)} \ge 0$（仅在 $t = \frac{3}{8}$ 即 $b = \sqrt{8/3}$ 处取等）。$\blacksquare$
 
 ---
 
@@ -737,7 +737,7 @@ $$
 
 ## §5.2 定理 G4.1：一般超越型 Sakai 半整数内向尖点域的全局排除 【严格解析证明】
 
-按定理 O1.2，在二维 Sakai 半整数内向尖点 $y^2 = a^2 x^{2m+1} + \dots$（$m \in \mathbb{Z}_{\ge 1}$）处，共形开方映射 $z = \zeta^2$ 将尖点两壁展平为单条非特征实解析曲线，局部 Cauchy–Kovalevskaya 给出真正的局部单值 $C^{1,1}$ 解——因此任何排除必为**全局证明**。同时由 Williams（1981）与尖点处 Schwarz 反射，若 $\Omega = \Phi(\mathbb{D})$ 丧失经典庞佩乌性质（$\mathbf{c} = 0$），其 Riemann 映射 $\Phi : \mathbb{D} \to \Omega$ 必全纯延拓过整个单位圆周 $\partial\mathbb{D}$ 进入某开圆盘 $D_R$（$R > 1$），且 Schwarz 函数满足 $S(\Phi(\zeta)) = \overline{\Phi}(1/\zeta)$。
+由 Sakai 半整数内向尖点共形开方展平分析（Lean 对应 `Pompeiu.CuspsCavitiesLieGroups.theorem_O1_2_sakai_leading_pde`），在二维 Sakai 半整数内向尖点 $y^2 = a^2 x^{2m+1} + \dots$（$m \in \mathbb{Z}_{\ge 1}$）处，共形开方映射 $z = \zeta^2$ 将尖点两壁展平为单条非特征实解析曲线，局部 Cauchy–Kovalevskaya 给出真正的局部单值 $C^{1,1}$ 解——因此任何排除必为**全局证明**。同时由 Williams（1981）与尖点处 Schwarz 反射，若 $\Omega = \Phi(\mathbb{D})$ 丧失经典庞佩乌性质（$\mathbf{c} = 0$），其 Riemann 映射 $\Phi : \mathbb{D} \to \Omega$ 必全纯延拓过整个单位圆周 $\partial\mathbb{D}$ 进入某开圆盘 $D_R$（$R > 1$），且 Schwarz 函数满足 $S(\Phi(\zeta)) = \overline{\Phi}(1/\zeta)$。
 
 > **定理 G4.1（整函数、亚纯函数及暴露/非暴露奇点超越共形域的全局排除）【严格解析证明**】 
 > 设 $\Omega = \Phi(\mathbb{D}) \subset \mathbb{R}^2$ 为有界单连通非圆盘 Jordan 区域，其边界除有限个（或零个）Sakai 半整数内向尖点外逐片 $C^1$，$\Phi : \mathbb{D} \to \Omega$ 为其 Riemann 映射。若 $\Phi$ 或 Schwarz 函数 $S(z)$ 满足以下**任意一条**：
@@ -781,18 +781,18 @@ $$
   - $m = 1$ **阶暴露单极点（Bessel–Bourget/Siegel 消失级联**）：缩放 $w = u/t$ 得收敛的 $1/t$ 幂级数 $t J_*(i t\bar{\mathbf{e}}) = \sum_{n=0}^\infty c_n t^{-n}$；指数衰减迫使全部 $c_n \equiv 0$！展开 Bessel 留数恒等式 $\frac{1}{2\pi i}\oint_{|u|=1} e^{\frac{k}{2}(\bar{\mathbf{e}} u - \mathbf{e} A_1/u)} u^q du = (-1)^{q+1}(\mathbf{e}\sqrt{A_1})^{q+1} J_{q+1}(k\sqrt{A_1})$：$q = 0$ 项给 $J_1(k\sqrt{A_1}) = 0$；若存在最小 $q_0 \ge 1$ 使 $B_{q_0} \neq 0$，则 $t^{-(q_0+1)}$ 项迫使 $J_{q_0+1}(k\sqrt{A_1}) = 0$，与 Siegel（1929）Bourget 定理矛盾！故 $B_q \equiv 0$（$\forall q \ge 1$），即 $S(z) \equiv \frac{A_1}{z - z_*} + B_0$，$\Omega$ 必为圆盘，矛盾！
   - **暴露正代数/对数支点**：沿支割线 $[z_* - \frac{\delta_0}{2}\mathbf{e}, z_*]$ 取 Hankel 钥匙孔围道，主渐近项为非零幂律 $t^{-(\alpha+2)}$ 或 $t^{-(n+2)}$，严格压倒 $O(e^{-\frac{k\delta_0}{4} t})$，矛盾！
 
-- **第三部分（证明 (3b) 与 (3c)：无需暴露的局域极点**）：即使 $\Phi$ 具有自然边界，取 $\zeta_0 = 1/\bar{p} + \varepsilon e^{i\beta}$ 并将 Vekua 外围道 (5.2) 沿极点射线拉入 $B_\eta(p)\setminus\{p\}$：$m \ge 2$ 时直接给 $\exp(c\varepsilon^{-(m-1)/2}) \to +\infty$ 爆破；$m = 1$ 时沿围道给出主导对数奇性 $-2\kappa_p F'(\kappa_p)\log|\zeta_0 - \zeta_p|$（$\kappa_p \notin (0,\infty)$ 时因 Bessel 零点全实正而必有 $F'(\kappa_p) \neq 0$，触发严格对数爆破！对有理 Sakai 尖点族 $\Phi_\beta$，直接算得 $\kappa_p = -\frac{(1-\beta)^3}{(2-\beta)^2\beta} < 0$，两行彻底排除！）。$\blacksquare$
+- **第三部分（证明 (3b) 与 (3c)：无需暴露的局域极点**）：即使 $\Phi$ 具有自然边界，取 $\zeta_0 = 1/\bar{p} + \varepsilon e^{i\beta}$ 并将 Vekua 外围道 (5.2) 沿极点射线拉入 $B_\eta(p)\setminus\{p\}$：$m \ge 2$ 时直接给 $\exp(c\varepsilon^{-(m-1)/2}) \to +\infty$ 爆破；$m = 1$ 时沿围道给出主导对数奇性 $-2\kappa_p F'(\kappa_p)\log|\zeta_0 - \zeta_p|$（$\kappa_p \notin (0,\infty)$ 时因 Bessel 零点全实正而必有 $F'(\kappa_p) \neq 0$，触发严格对数爆破！对有理 Sakai 尖点族 $\Phi_\beta(\zeta) = \frac{\zeta - (2-\beta)^{-1}\zeta^2}{1-\beta\zeta}$，当 $0 < \beta < 1$ 时在 $p = 1/\beta$ 处精确算得 $\kappa_{1/\beta} = -\frac{(1-\beta)^2(2+\beta)}{\beta(2-\beta)^2(1+\beta)^2} < 0$；当 $-1 < \beta < 0$ 时在 $p = \infty$ 处精确算得 $\kappa_\infty = \frac{1}{\beta(2-\beta)} < 0$；而 $\beta = 0$ 为二次多项式已由 (1) 排除——两行彻底封闭全族！）。$\blacksquare$
 
 ---
 
-## §5.3 定理 B2a.2 与 G7.1–G7.3：胖边界（Osgood 曲线）、Jones $\beta_\infty$ 与 $\dim_P(\partial\Omega) > n-1$ 完整极小正则性理论 【严格解析证明】
+## §5.3 定理 G7.1–G7.3（含 B2a.2 广义 Koch 岛）：胖边界（Osgood 曲线）、Jones $\beta_\infty$ 与 $\dim_P(\partial\Omega) > n-1$ 完整极小正则性理论 【严格解析证明】
 
 本节在**任意维数** $n \ge 2$ 下同时处理**经典**（$\mathbf{c}=0$）**与修正**（$\mathbf{c}\neq 0, \kappa > 0$）**庞佩乌问题**，彻底终结了此前关于正测度胖边界（Osgood Jordan 曲线）以及缺乏自相似性/多孔性的一般分形边界的悬案。
 
-> **定理 G7.2（胖边界与 Osgood Jordan 域的闭/开双版本彻底排除）【严格解析证明**】 
+> **定理 G7.1–G7.2（胖边界与 Osgood Jordan 域的闭/开双版本彻底排除）【严格解析证明**】 
 > 设 $n \ge 2$。
-> 1. （**Part A — 紧胖边界集** $K$，**零 CKS 的 5 行 Stampacchia 证明**）：设 $K \subset \mathbb{R}^n$ 为任意补集 $E := \mathbb{R}^n \setminus K$ 连通且 $\mathcal{L}^n(\partial K) > 0$ 的紧集（含一切闭 Osgood Jordan 域 $\overline{\Omega}$，无需任何正则性假设！），则 $K$ 无条件满足经典与全部修正庞佩乌性质。
-> 2. （**Part B — 开正则胖边界域** $\Omega = \operatorname{int}(\overline{\Omega})$，**含一切开 Osgood Jordan 域**）：设 $\Omega \subset \mathbb{R}^n$ 为任意有界正则开集（等价于 $\partial\Omega = \partial E$，一切平面有界 Jordan 域自动满足）且外域 $E := \mathbb{R}^n \setminus \overline{\Omega}$ 连通、$\mathcal{L}^n(\partial\Omega) > 0$，则**开区域** $\Omega$ 同样无条件满足经典与全部修正庞佩乌性质！
+> 1. （**定理 G7.1 / Part A — 紧胖边界集** $K$，**零 CKS 的 5 行 Stampacchia 证明**）：设 $K \subset \mathbb{R}^n$ 为任意补集 $E := \mathbb{R}^n \setminus K$ 连通且 $\mathcal{L}^n(\partial K) > 0$ 的紧集（含一切闭 Osgood Jordan 域 $\overline{\Omega}$，无需任何正则性假设！），则 $K$ 无条件满足经典与全部修正庞佩乌性质。
+> 2. （**定理 G7.2 / Part B — 开正则胖边界域** $\Omega = \operatorname{int}(\overline{\Omega})$，**含一切开 Osgood Jordan 域**）：设 $\Omega \subset \mathbb{R}^n$ 为任意有界正则开集（等价于 $\partial\Omega = \partial E$，一切平面有界 Jordan 域自动满足）且外域 $E := \mathbb{R}^n \setminus \overline{\Omega}$ 连通、$\mathcal{L}^n(\partial\Omega) > 0$，则**开区域** $\Omega$ 同样无条件满足经典与全部修正庞佩乌性质！
 >
 > *(Lean 4 核验：`Pompeiu.FrontierG4G7.theorem_G7_1_stampacchia_contradiction`、`theorem_G7_2_subharmonic_nondegeneracy_and_slab_duality`)*
 
@@ -811,7 +811,7 @@ $$
 > **定理 G7.3 与引理 G7.3a（普适 Jones** $\beta_\infty$ **非平坦点与** $\dim_P(\partial\Omega) > n - 1$ **零符号排斥定理）【严格解析证明**】 
 > 设 $n \ge 2$，$\Omega \subset \mathbb{R}^n$ 为有界正则开集（$\Omega = \operatorname{int}(\overline{\Omega})$）且外域 $E = \mathbb{R}^n \setminus \overline{\Omega}$ 连通。定义 Peter Jones $L^\infty$ 平坦数 $\beta_\infty(\Gamma; p_0, r) := \inf_{L\text{ 超平面}}\sup_{x\in\Gamma\cap B_r(p_0)} \frac{\operatorname{dist}(x, L)}{r}$。若以下**任一条**成立：
 > 1. （**单点非平坦**）：存在**哪怕仅一个**边界点 $p_0 \in \partial\Omega$ 满足 $\limsup_{r \to 0^+} \beta_\infty(\partial\Omega; p_0, r) > 0$；
-> 2. （**分形维数超标——零多孔性、零 Ahlfors 正则、零自相似、零可求长假设**！）：填充维数 $\dim_P(\partial\Omega) > n - 1$（特别地 $\dim_H(\partial\Omega) > n - 1$，一举涵盖全体 Ahlfors $s$-正则边界 $s > n-1$、全体广义 Koch 雪花岛（B2a.2 已先用零 CKS 闭式排除）、全体非 $C^\omega$ 拟圆周、全体开 Osgood 域，甚至外密度与外多孔性均以 $O(R^5)\to 0$ 指数消失的对数螺线舌！）。
+> 2. （**分形维数超标——零多孔性、零 Ahlfors 正则、零自相似、零可求长假设**！）：填充维数 $\dim_P(\partial\Omega) > n - 1$（特别地 $\dim_H(\partial\Omega) > n - 1$，一举涵盖全体 Ahlfors $s$-正则边界 $s > n-1$、全体广义 Koch 雪花岛（B2a.2 已先用零 CKS 闭式排除）、全体非 $C^\omega$ 拟圆周、全体开 Osgood 域，甚至外密度与外多孔性均以高阶幂律 $O(R^5)\to 0$ 消失的对数螺线舌！）。
 >
 > 则 $\Omega$ 无条件满足经典（$\mathbf{c}=0$）与全部修正（$\mathbf{c}\neq 0$）庞佩乌性质！（从而任何丧失庞佩乌性质的正则开域 $\partial\Omega$ 必同时**处处渐近平坦** $\lim_{r\to 0^+}\beta_\infty = 0$、**极小维数** $\dim_H = \dim_P = n-1$、奇异集上零厚度零密度，且一切奇异点爆破只能是退化二次多项式 $\frac{1}{2}y^T A y$。）
 >
@@ -920,7 +920,7 @@ $$
 >
 > *(注：若要寻找 $X_3^{\mathbb{C}}\setminus\overline{\Omega}$ 亦连通的**拓扑 8-球**非 $K$-不变反例，对子群 $H = S(U(2)\times U(1))$ 的双陪集分析给出 $\dim(H\backslash K/M) = 2 < 3 = \dim(H\backslash \partial B_R)$，虽有无穷维线性核但积分算子具有 $R^p/p!$ 紧致平滑化且二分量 Koszul 含规范自由度，故不可约高秩非 $K$-不变拓扑球反例仍属【**真实开放前沿**】。)*
 
-> **定理 G6.4（Gurevich 谱合成三层结构与秩** $2$ **整数二球定理** $\{B_1, B_2\}$ **证伪）【严格解析证明 + 44-dps Krawczyk CAP**】 
+> **定理 G6.4（Gurevich 谱合成三层结构与秩** $2$ **整数二球定理** $\{B_1, B_2\}$ **证伪）【严格解析证明 + 58-dps 工作精度 / 44-dps 认证 Krawczyk CAP**】 
 > 1. （**精确三层理想阶梯与 Gurevich 鸿沟**）：对秩 $r \ge 2$ 的有限 $K$-不变域族 $\{\Omega_1, \dots, \Omega_N\}$ 生成的卷积理想 $\mathcal{I} = \sum_{j=1}^N \mathcal{E}'(X)^K * \chi_{\Omega_j}$：
 >
 > $$
@@ -928,7 +928,7 @@ $$
 > $$
 >
 > 在秩 $r = 1$ 中，Schwartz（1947）平均周期定理使第 2 层 $\iff$ 第 3 层；但在秩 $r \ge 2$ 中，Gurevich（1975）证明 $\mathcal{E}'(\mathbb{R}^r)$ 上谱合成与谱分析双双失效，故仅靠无公共零点（第 3 层）不能抽象推出 $C(X)$-庞佩乌，必须诉诸第 1 层 Hörmander Nullstellensatz（经有限 Weyl 群平均保持 $W$-不变性）！
-> 2. （**秩 2 Zalcman 二球定理彻底失效：整数半径对** $\{B_1, B_2\}$ **丧失** $C(SL(3,\mathbb{C})/SU(3))$-**庞佩乌**！）：在可约 $\mathbb{H}^2\times\mathbb{H}^2$ 上任意两乘积域永有 $\mathcal{Z}(A_1)\times\mathcal{Z}(B_2) \neq \emptyset$ 恒失效；而在不可约 $SL(3,\mathbb{C})/SU(3)$ 上，在满足 $-w_0(\overline{\lambda}) = \lambda$ 的实值混合复切片 $\Sigma_{\mathrm{mix}} = \{u\hat{e}_1 + iv\hat{e}_2\}$ 中，58-dps `mpmath.iv` 2D Krawczyk 收缩（$\|I_2 - Y[J]\|_\infty \le 1.45\times 10^{-37}$）严格认证了 $\widehat{\chi_{B_1}}(\lambda_*) = \widehat{\chi_{B_2}}(\lambda_*) = 0$ 的横截复公共零点
+> 2. （**秩 2 Zalcman 二球定理彻底失效：整数半径对** $\{B_1, B_2\}$ **丧失** $C(SL(3,\mathbb{C})/SU(3))$-**庞佩乌**！）：在可约 $\mathbb{H}^2\times\mathbb{H}^2$ 上任意两乘积域永有 $\mathcal{Z}(A_1)\times\mathcal{Z}(B_2) \neq \emptyset$ 恒失效；而在不可约 $SL(3,\mathbb{C})/SU(3)$ 上，在满足 $-w_0(\overline{\lambda}) = \lambda$ 的实值混合复切片 $\Sigma_{\mathrm{mix}} = \{u\hat{e}_1 + iv\hat{e}_2\}$ 中，58-dps 工作精度 `mpmath.iv` 2D Krawczyk 收缩（$\|I_2 - Y[J]\|_\infty \le 1.45\times 10^{-37}$，认证零点半径 $\le 10^{-44}$）严格认证了 $\widehat{\chi_{B_1}}(\lambda_*) = \widehat{\chi_{B_2}}(\lambda_*) = 0$ 的横截复公共零点
 >
 > $$
 > u_* \in [11.590094665388668\dots], \qquad v_* \in [8.864442927636130\dots], \qquad \det J \in [+2.047605647] > 0,
@@ -975,8 +975,8 @@ $$
 | **G3** | 全锁相 $\operatorname{Sym}=\{I\}$ CAP-7 与严格凸无对称 | **定理 G3.1–G3.4**（Non-AP 四元组、Rank-3 分类、4-AP 尺度不变 $\pi^2/2$ 严格凸阻塞、Noether 增边 CAP-7 消去）；`m=27` 宏观全锁相纯 3-规范两对对映体 $\Omega_{\{I\}}^{\mathrm{Eq2/Eq1}}$（48-dps 严证开球 $\operatorname{Sym}=\{I\}$ 与 $\vert \det E\vert \ge 0.4321$，定理 C1 `1.97e-8`）；**首例严格凸零旋转** $\Omega_{D_1}^{(63,109)}$（48-dps 严证 $\min\kappa \ge +0.5978$，定理 C1 `5.34e-13`） | **G3.1–3.4【严格证明**】；几何/无对称/凸性/Gram【**48-dps CAP**】；全 Stage-2 CAP-7 与严格凸 $\{I\}$【**开放**】 |
 | **G4** | 超越型 Sakai 内向尖点域全局排除 | **定理 G4.1**：零阶次限制全局排除**一切非线性整函数** $\Phi$（4 行 Borel 斜率稳定 + Wiman–Valiron–Vekua 爆破）与**一切非 Möbius 亚纯函数** $\Phi$（5 行精确圆周 $m\ge 2$ + Bourget–Siegel $m=1$），以及含自然边界的暴露/非暴露奇点判据与两行有理 Sakai 闭包 | 【**严格解析证明】+ Lean 4**（自然边界无暴露奇点残余【**真实开放**】） |
 | **G5** | 无凸性高维 $\mu_{3d}$ 与二维无约束 $\mu_2 \dots \mu_8$ | **定理 G5.1**（二维无约束彻底排除 $\mu_2 \dots \mu_7$）；**定理 G5.2**（一切 $\ge 6$-法线域排除 $\mu_8$，一切 $C_N$ 域破 $\mu_{N+5}$，3 行蜗线证伪非凸 $\Rightarrow \ge 6$-法线，矩形 $\frac{44}{35}$ 精确地板）；**引理 G5.3B + 定理 G5.3**（**全部维数** $d \ge 6$ **全无凸性彻底突破** $\mu_{3d}$！ 含三维全体轴对称非凸域） | 【**严格解析证明】+ Lean 4**（2D 细长 4-法线 $\mu_8$ 窄窗及 $d=3,4,5$ 三项 $-1$ 残余【**真实开放**】） |
-| **G6** | 高秩对称空间非 $K$-不变反例与 Gurevich 谱合成 | **定理 G6.1**（全秩 $r\ge 1$ 普适 $K$-不变 $C(X)$ 失效与中心对称 $L^p$ 失效）；**定理 G6.2**（5 步 $\lambda$-空间 Paley–Wiener–Chevalley 除法 + 精确 $U(3)$ Weingarten $\vert \det Q^{(1,1)}\vert \ge \frac{3}{20}$ + Koszul 等价）；**定理 G6.3**（**58-dps 2D Krawczyk 严证** $SL(3,\mathbb{C})/SU(3)$ **四族** $6$-**连通** $C^\omega$ **非** $K$-**不变——含零对称** $\Omega_{\mathrm{asym}}$——**反例**！）；**定理 G6.4**（三层 Gurevich 阶梯 + **44-dps 证伪秩 2 整数二球** $\{B_1, B_2\}$） | 【**严格解析证明】+【58-dps 2D Krawczyk CAP 严证】+ Lean 4 `[]`** |
-| **G7** | 极小边界正则性（Osgood 胖边界与一般分形） | **定理 G7.2**（5 行 Stampacchia + 6 行无符号次调和二次非退化彻底排除一切**闭与开 Osgood 胖边界域** $\mathcal{L}^n(\partial\Omega)>0$）；**定理 G7.3 + 引理 G7.3a**（Jones $\beta_\infty$ 桥 + 12 行零符号锥正性障碍 + 5 行维数–平坦引理彻底排除**一切单点** $\limsup\beta_\infty > 0$ **与一切** $\dim_P(\partial\Omega) > n-1$ **分形边界**！） | 【**严格解析证明】+ Lean 4**（处处 $\beta_\infty \to 0$、$\dim_H=\dim_P=n-1$ 变号非 $C^\omega$ 边界【**真实开放**】） |
+| **G6** | 高秩对称空间非 $K$-不变反例与 Gurevich 谱合成 | **定理 G6.1**（全秩 $r\ge 1$ 普适 $K$-不变 $C(X)$ 失效与中心对称 $L^p$ 失效）；**定理 G6.2**（5 步 $\lambda$-空间 Paley–Wiener–Chevalley 除法 + 精确 $U(3)$ Weingarten $\vert \det Q^{(1,1)}\vert \ge \frac{3}{20}$ + Koszul 等价）；**定理 G6.3**（**58-dps 2D Krawczyk 严证** $SL(3,\mathbb{C})/SU(3)$ **四族** $6$-**连通** $C^\omega$ **非** $K$-**不变——含零对称** $\Omega_{\mathrm{asym}}$——**反例**！）；**定理 G6.4**（三层 Gurevich 阶梯 + **58-dps 工作精度 / 44-dps 认证证伪秩 2 整数二球** $\{B_1, B_2\}$） | 【**严格解析证明】+【58-dps 2D Krawczyk CAP 严证】+ Lean 4 `[]`** |
+| **G7** | 极小边界正则性（Osgood 胖边界与一般分形） | **定理 G7.1–G7.2**（5 行 Stampacchia + 6 行无符号次调和二次非退化彻底排除一切**闭与开 Osgood 胖边界域** $\mathcal{L}^n(\partial\Omega)>0$）；**定理 G7.3 + 引理 G7.3a**（Jones $\beta_\infty$ 桥 + 12 行零符号锥正性障碍 + 5 行维数–平坦引理彻底排除**一切单点** $\limsup\beta_\infty > 0$ **与一切** $\dim_P(\partial\Omega) > n-1$ **分形边界**！） | 【**严格解析证明】+ Lean 4**（处处 $\beta_\infty \to 0$、$\dim_H=\dim_P=n-1$ 变号非 $C^\omega$ 边界【**真实开放**】） |
 
 ---
 
@@ -994,4 +994,4 @@ $$
 
 ---
 
-*本专著与配套单文件形式化库 [Pompeiu_Complete_Formalization.lean](./Pompeiu_Complete_Formalization.lean) 至此整理完毕。*
+*本专著与配套双层 Lean 4.16.0 形式化库（[Pompeiu_Complete_Formalization.lean](./Pompeiu_Complete_Formalization.lean) 与 [mathlib_formalization/](./mathlib_formalization/)）及 [cap_certifiers/](./cap_certifiers/) Python CAP 套件至此整理完毕。*
