@@ -1,0 +1,2213 @@
+{
+  "target_file": "Pompeiu_Complete_Formalization.lean",
+  "total_lines": 7955,
+  "total_print_axioms": 128,
+  "unresolved_print_axioms": [],
+  "category_counts": {
+    "A_pure_algebraic_combinatorial": 42,
+    "B_conditional_structural": 52,
+    "C_decidable_arithmetic_cert": 34
+  },
+  "forbidden_token_counts": {
+    "sorry": 0,
+    "admit": 0,
+    "native_decide": 0,
+    "axiom": 0
+  },
+  "analytic_term_counts_pure_init": {
+    "Laplacian": 0,
+    "eigenvalue": 0,
+    "Measure": 0,
+    "integral": 0,
+    "ContDiff": 0,
+    "Topology": 0,
+    "Boundary": 0
+  },
+  "structures": [
+    {
+      "kind": "class",
+      "full_name": "Pompeiu.OrderedField",
+      "line": 70,
+      "field_count": 22,
+      "fields": [
+        {
+          "name": "zero",
+          "decl": "zero : R"
+        },
+        {
+          "name": "one",
+          "decl": "one : R"
+        },
+        {
+          "name": "inv",
+          "decl": "inv : R → R"
+        },
+        {
+          "name": "sub_eq_add_neg",
+          "decl": "sub_eq_add_neg : ∀ a b : R, a - b = a + (-b)"
+        },
+        {
+          "name": "div_eq_mul_inv",
+          "decl": "div_eq_mul_inv : ∀ a b : R, a / b = a * inv b"
+        },
+        {
+          "name": "le_iff_lt_or_eq",
+          "decl": "le_iff_lt_or_eq : ∀ a b : R, a ≤ b ↔ a < b ∨ a = b"
+        },
+        {
+          "name": "add_comm",
+          "decl": "add_comm : ∀ a b : R, a + b = b + a"
+        },
+        {
+          "name": "add_assoc",
+          "decl": "add_assoc : ∀ a b c : R, (a + b) + c = a + (b + c)"
+        },
+        {
+          "name": "zero_add",
+          "decl": "zero_add : ∀ a : R, zero + a = a"
+        },
+        {
+          "name": "add_neg",
+          "decl": "add_neg : ∀ a : R, a + (-a) = zero"
+        },
+        {
+          "name": "mul_comm",
+          "decl": "mul_comm : ∀ a b : R, a * b = b * a"
+        },
+        {
+          "name": "mul_assoc",
+          "decl": "mul_assoc : ∀ a b c : R, (a * b) * c = a * (b * c)"
+        },
+        {
+          "name": "one_mul",
+          "decl": "one_mul : ∀ a : R, one * a = a"
+        },
+        {
+          "name": "left_distrib",
+          "decl": "left_distrib : ∀ a b c : R, a * (b + c) = a * b + a * c"
+        },
+        {
+          "name": "zero_ne_one",
+          "decl": "zero_ne_one : zero ≠ one"
+        },
+        {
+          "name": "mul_inv",
+          "decl": "mul_inv : ∀ a : R, a ≠ zero → a * inv a = one"
+        },
+        {
+          "name": "inv_zero",
+          "decl": "inv_zero : inv zero = zero"
+        },
+        {
+          "name": "lt_irrefl",
+          "decl": "lt_irrefl : ∀ a : R, ¬ a < a"
+        },
+        {
+          "name": "lt_trans",
+          "decl": "lt_trans : ∀ a b c : R, a < b → b < c → a < c"
+        },
+        {
+          "name": "lt_trichotomy",
+          "decl": "lt_trichotomy : ∀ a b : R, a < b ∨ a = b ∨ b < a"
+        },
+        {
+          "name": "add_lt_add_left",
+          "decl": "add_lt_add_left : ∀ a b c : R, a < b → c + a < c + b"
+        },
+        {
+          "name": "mul_pos",
+          "decl": "mul_pos : ∀ a b : R, zero < a → zero < b → zero < a * b"
+        }
+      ],
+      "audit_status": "SAFE (pure algebraic / data container)",
+      "flagged_analytic_fields": []
+    },
+    {
+      "kind": "structure",
+      "full_name": "Pompeiu.MetricSpaceOF",
+      "line": 636,
+      "field_count": 6,
+      "fields": [
+        {
+          "name": "dist",
+          "decl": "dist : E → E → R"
+        },
+        {
+          "name": "dist_self",
+          "decl": "dist_self : ∀ x, dist x x = 0"
+        },
+        {
+          "name": "dist_comm",
+          "decl": "dist_comm : ∀ x y, dist x y = dist y x"
+        },
+        {
+          "name": "dist_nonneg",
+          "decl": "dist_nonneg : ∀ x y, (0 : R) ≤ dist x y"
+        },
+        {
+          "name": "eq_of_dist_zero",
+          "decl": "eq_of_dist_zero : ∀ x y, dist x y = 0 → x = y"
+        },
+        {
+          "name": "dist_triangle",
+          "decl": "dist_triangle : ∀ x y z, dist x z ≤ dist x y + dist y z"
+        }
+      ],
+      "audit_status": "SAFE (pure algebraic / data container)",
+      "flagged_analytic_fields": []
+    },
+    {
+      "kind": "structure",
+      "full_name": "Pompeiu.QRatConsistency.RawRat",
+      "line": 844,
+      "field_count": 3,
+      "fields": [
+        {
+          "name": "num",
+          "decl": "num : Int"
+        },
+        {
+          "name": "den",
+          "decl": "den : Nat"
+        },
+        {
+          "name": "hden",
+          "decl": "hden : 0 < den"
+        }
+      ],
+      "audit_status": "SAFE (pure algebraic / data container)",
+      "flagged_analytic_fields": []
+    },
+    {
+      "kind": "structure",
+      "full_name": "Pompeiu.SpectralMoments.SchifferMomentData",
+      "line": 1164,
+      "field_count": 17,
+      "fields": [
+        {
+          "name": "n",
+          "decl": "n : Nat"
+        },
+        {
+          "name": "hn",
+          "decl": "hn : 2 ≤ n"
+        },
+        {
+          "name": "P_minus",
+          "decl": "P_minus : R"
+        },
+        {
+          "name": "S_minus",
+          "decl": "S_minus : R"
+        },
+        {
+          "name": "Q_minus",
+          "decl": "Q_minus : R"
+        },
+        {
+          "name": "Q_plus",
+          "decl": "Q_plus : R"
+        },
+        {
+          "name": "x1",
+          "decl": "x1 : R"
+        },
+        {
+          "name": "hx1_pos",
+          "decl": "hx1_pos : (0 : R) < x1"
+        },
+        {
+          "name": "hx1_lt",
+          "decl": "hx1_lt : x1 < (1 : R)"
+        },
+        {
+          "name": "hP_pos",
+          "decl": "hP_pos : (0 : R) < P_minus"
+        },
+        {
+          "name": "hP_lt_one",
+          "decl": "hP_lt_one : P_minus < (1 : R)"
+        },
+        {
+          "name": "hS_gt",
+          "decl": "hS_gt : (1 : R) - P_minus < S_minus"
+        },
+        {
+          "name": "hS_ge_a1",
+          "decl": "hS_ge_a1 : (x1 / ((1 : R) - x1)) * P_minus ≤ S_minus"
+        },
+        {
+          "name": "hCS_minus",
+          "decl": "hCS_minus : (S_minus * S_minus) / P_minus ≤ Q_minus"
+        },
+        {
+          "name": "hQ_minus_ge_a1",
+          "decl": "hQ_minus_ge_a1 : ((x1 / ((1 : R) - x1)) * (x1 / ((1 : R) - x1))) * P_minus ≤ Q_minus"
+        },
+        {
+          "name": "hCS_plus",
+          "decl": "hCS_plus : (S_minus * S_minus) / ((1 : R) - P_minus) ≤ Q_plus"
+        },
+        {
+          "name": "hParseval",
+          "decl": "hParseval : Q_minus + Q_plus = OF.ofNat n / (2 : R)"
+        }
+      ],
+      "audit_status": "CONTAINS INTEGRAL/POHOZAEV/CAUCHY-SCHWARZ IDENTITIES AS FIELDS (NOT PROVED IN PURE-INIT LEAN)",
+      "flagged_analytic_fields": [
+        "hS_gt",
+        "hS_ge_a1",
+        "hCS_minus",
+        "hQ_minus_ge_a1",
+        "hCS_plus",
+        "hParseval"
+      ]
+    },
+    {
+      "kind": "structure",
+      "full_name": "Pompeiu.Classification.HelmholtzDoubleLayerData",
+      "line": 2611,
+      "field_count": 18,
+      "fields": [
+        {
+          "name": "W_re",
+          "decl": "W_re : Bdy → R"
+        },
+        {
+          "name": "W_im",
+          "decl": "W_im : Bdy → R"
+        },
+        {
+          "name": "U_int_re",
+          "decl": "U_int_re : Bdy → R"
+        },
+        {
+          "name": "U_int_im",
+          "decl": "U_int_im : Bdy → R"
+        },
+        {
+          "name": "U_ext_re",
+          "decl": "U_ext_re : Bdy → R"
+        },
+        {
+          "name": "U_ext_im",
+          "decl": "U_ext_im : Bdy → R"
+        },
+        {
+          "name": "dnu_int_re",
+          "decl": "dnu_int_re : Bdy → R"
+        },
+        {
+          "name": "dnu_int_im",
+          "decl": "dnu_int_im : Bdy → R"
+        },
+        {
+          "name": "dnu_ext_re",
+          "decl": "dnu_ext_re : Bdy → R"
+        },
+        {
+          "name": "dnu_ext_im",
+          "decl": "dnu_ext_im : Bdy → R"
+        },
+        {
+          "name": "jump_int_re",
+          "decl": "jump_int_re : ∀ x, U_int_re x = (1 : R) / (2 : R) + W_re x"
+        },
+        {
+          "name": "jump_int_im",
+          "decl": "jump_int_im : ∀ x, U_int_im x = W_im x"
+        },
+        {
+          "name": "jump_ext_re",
+          "decl": "jump_ext_re : ∀ x, U_ext_re x = -((1 : R) / (2 : R)) + W_re x"
+        },
+        {
+          "name": "jump_ext_im",
+          "decl": "jump_ext_im : ∀ x, U_ext_im x = W_im x"
+        },
+        {
+          "name": "dnu_cont_re",
+          "decl": "dnu_cont_re : ∀ x, dnu_int_re x = dnu_ext_re x"
+        },
+        {
+          "name": "dnu_cont_im",
+          "decl": "dnu_cont_im : ∀ x, dnu_int_im x = dnu_ext_im x"
+        },
+        {
+          "name": "rellich_ext_unique",
+          "decl": "rellich_ext_unique :"
+        },
+        {
+          "name": "green_schiffer_ext_zero",
+          "decl": "green_schiffer_ext_zero :"
+        }
+      ],
+      "audit_status": "CONTAINS ANALYTIC THEOREMS AS FIELDS (NOT PROVED IN PURE-INIT LEAN)",
+      "flagged_analytic_fields": [
+        "jump_int_re",
+        "jump_int_im",
+        "jump_ext_re",
+        "jump_ext_im",
+        "dnu_cont_re",
+        "dnu_cont_im",
+        "rellich_ext_unique",
+        "green_schiffer_ext_zero"
+      ]
+    }
+  ],
+  "audited_theorems": [
+    {
+      "full_name": "Pompeiu.OF.weighted_cauchy_schwarz",
+      "namespace": "Pompeiu.OF",
+      "line": 563,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hp"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.banach_fixed_point_ball",
+      "namespace": "Pompeiu",
+      "line": 674,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hComplete",
+        "hr",
+        "hGeomNull",
+        "hSelfMap",
+        "hLip"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.QRatConsistency.instOrderedFieldQRat",
+      "namespace": "Pompeiu.QRatConsistency",
+      "line": 1019,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.SpectralMoments.theorem_M1_1_mass_floor",
+      "namespace": "Pompeiu.SpectralMoments",
+      "line": 1201,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [],
+      "analytic_flags": [
+        {
+          "pattern": "SchifferMomentData",
+          "note": "Bundles Parseval/Pohozaev mass identity and Cauchy-Schwarz moment bounds as structure fields"
+        }
+      ],
+      "external_source": "Abstract algebraic implication from assumed analytic hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.SpectralMoments.theorem_M1_1_mass_floor_2d",
+      "namespace": "Pompeiu.SpectralMoments",
+      "line": 1237,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hn2"
+      ],
+      "analytic_flags": [
+        {
+          "pattern": "SchifferMomentData",
+          "note": "Bundles Parseval/Pohozaev mass identity and Cauchy-Schwarz moment bounds as structure fields"
+        }
+      ],
+      "external_source": "Abstract algebraic implication from assumed analytic hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.SpectralMoments.theorem_O2_1_universal_first_gap",
+      "namespace": "Pompeiu.SpectralMoments",
+      "line": 1255,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [],
+      "analytic_flags": [
+        {
+          "pattern": "SchifferMomentData",
+          "note": "Bundles Parseval/Pohozaev mass identity and Cauchy-Schwarz moment bounds as structure fields"
+        }
+      ],
+      "external_source": "Abstract algebraic implication from assumed analytic hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.SpectralMoments.theorem_O2_1_mu_gt",
+      "namespace": "Pompeiu.SpectralMoments",
+      "line": 1326,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hmu",
+        "hx1"
+      ],
+      "analytic_flags": [
+        {
+          "pattern": "SchifferMomentData",
+          "note": "Bundles Parseval/Pohozaev mass identity and Cauchy-Schwarz moment bounds as structure fields"
+        }
+      ],
+      "external_source": "Abstract algebraic implication from assumed analytic hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.SpectralMoments.theorem_M1_1_single_mode_lower",
+      "namespace": "Pompeiu.SpectralMoments",
+      "line": 1342,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hP",
+        "hS"
+      ],
+      "analytic_flags": [
+        {
+          "pattern": "SchifferMomentData",
+          "note": "Bundles Parseval/Pohozaev mass identity and Cauchy-Schwarz moment bounds as structure fields"
+        }
+      ],
+      "external_source": "Abstract algebraic implication from assumed analytic hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.SpectralMoments.theorem_M1_2_even_ge_three_imp_ge_four",
+      "namespace": "Pompeiu.SpectralMoments",
+      "line": 1365,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "heven",
+        "hge3"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.SpectralMoments.theorem_M1_3_winding_nonzero",
+      "namespace": "Pompeiu.SpectralMoments",
+      "line": 1372,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hN"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.SpectralMoments.lemma_O2_1_euler_handshaking",
+      "namespace": "Pompeiu.SpectralMoments",
+      "line": 1411,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hd",
+        "hc",
+        "hEuler",
+        "hDeg"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.SpectralMoments.lemma_O2_1_rigidity_F3_H4",
+      "namespace": "Pompeiu.SpectralMoments",
+      "line": 1432,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hd",
+        "hc",
+        "hEq",
+        "hF",
+        "hH"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.SpectralMoments.theorem_O2_2_lambda3_pinning",
+      "namespace": "Pompeiu.SpectralMoments",
+      "line": 1450,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "h12",
+        "hmono",
+        "hRohleder",
+        "hCourant_gt_2",
+        "hmult"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.SpectralMoments.theorem_O2_2_frenet_quartic_cancellation",
+      "namespace": "Pompeiu.SpectralMoments",
+      "line": 1480,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "h48"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.SpectralMoments.theorem_O2_2_frenet_coeff_check",
+      "namespace": "Pompeiu.SpectralMoments",
+      "line": 1548,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [],
+      "analytic_flags": [],
+      "external_source": "External Python CAP / symbolic computation"
+    },
+    {
+      "full_name": "Pompeiu.SpectralMoments.theorem_O2_2_frenet_signs",
+      "namespace": "Pompeiu.SpectralMoments",
+      "line": 1553,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.SpectralMoments.theorem_O2_2_concave_turning_strict",
+      "namespace": "Pompeiu.SpectralMoments",
+      "line": 1570,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hpi",
+        "hBanach",
+        "hH_le4",
+        "hEq_contradict"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.CuspsCavitiesLieGroups.theorem_O1_1_energy_gap_identity",
+      "namespace": "Pompeiu.CuspsCavitiesLieGroups",
+      "line": 1631,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hn"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.CuspsCavitiesLieGroups.theorem_O1_1_dual_channel_contradiction",
+      "namespace": "Pompeiu.CuspsCavitiesLieGroups",
+      "line": 1690,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hn",
+        "harea",
+        "hr0",
+        "hr1",
+        "hEq"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.CuspsCavitiesLieGroups.theorem_M3_1_parity_split",
+      "namespace": "Pompeiu.CuspsCavitiesLieGroups",
+      "line": 1718,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hE",
+        "hO",
+        "hSum"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.CuspsCavitiesLieGroups.theorem_M3_1_annulus_energy_deriv_nonneg",
+      "namespace": "Pompeiu.CuspsCavitiesLieGroups",
+      "line": 1746,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hn",
+        "ht",
+        "hODE"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.CuspsCavitiesLieGroups.theorem_M3_1_annulus_no_double_zero",
+      "namespace": "Pompeiu.CuspsCavitiesLieGroups",
+      "line": 1765,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hz",
+        "hr0",
+        "hr1",
+        "hStrictMono",
+        "hZero1",
+        "hZero2"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.CuspsCavitiesLieGroups.theorem_O1_2_sakai_leading_pde",
+      "namespace": "Pompeiu.CuspsCavitiesLieGroups",
+      "line": 1798,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.CuspsCavitiesLieGroups.theorem_O1_3_odd_dim_log_coeff_neg",
+      "namespace": "Pompeiu.CuspsCavitiesLieGroups",
+      "line": 1810,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hp"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.CuspsCavitiesLieGroups.theorem_O1_3_even_dim_binom_bound",
+      "namespace": "Pompeiu.CuspsCavitiesLieGroups",
+      "line": 1824,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hn",
+        "hp"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.CuspsCavitiesLieGroups.theorem_O3_1_singularity_hull_obstruction",
+      "namespace": "Pompeiu.CuspsCavitiesLieGroups",
+      "line": 1836,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hNoGlobal",
+        "hAgrees",
+        "hSmoothAcrossSingularity"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.CuspsCavitiesLieGroups.theorem_O3_2_heisenberg_laguerre_normalization",
+      "namespace": "Pompeiu.CuspsCavitiesLieGroups",
+      "line": 1933,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hm"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.CuspsCavitiesLieGroups.theorem_O3_2_three_geometry_thresholds",
+      "namespace": "Pompeiu.CuspsCavitiesLieGroups",
+      "line": 1946,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hn",
+        "hrho"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.CAP1Sphere.theorem_CAP1_radii_polynomial_contraction",
+      "namespace": "Pompeiu.CAP1Sphere",
+      "line": 2076,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hComplete",
+        "hZ1_nn",
+        "hZ2_nn",
+        "hr_pos",
+        "hY0",
+        "hDisp",
+        "hLip",
+        "hPoly",
+        "hKappa_lt",
+        "hGeomNull"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.CAP1Sphere.theorem_CAP1_shifted_weight_algebra",
+      "namespace": "Pompeiu.CAP1Sphere",
+      "line": 2141,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hnu"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.CAP1Sphere.theorem_CAP1_shifted_weight_ratio",
+      "namespace": "Pompeiu.CAP1Sphere",
+      "line": 2151,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hnu"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.CAP1Sphere.theorem_CAP1_green_integral_identity",
+      "namespace": "Pompeiu.CAP1Sphere",
+      "line": 2165,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hne"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.CAP1Sphere.theorem_CAP1_distributional_pompeiu_failure",
+      "namespace": "Pompeiu.CAP1Sphere",
+      "line": 2244,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hPair_smul",
+        "hPair_zero_right",
+        "hSymm",
+        "hmu",
+        "hPDE",
+        "hHarm"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.CAP1Sphere.theorem_CAP1_s2_kernel_certificate",
+      "namespace": "Pompeiu.CAP1Sphere",
+      "line": 2285,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [],
+      "analytic_flags": [],
+      "external_source": "cap_certifiers/cap1_s2_rigorous_certifier.py"
+    },
+    {
+      "full_name": "Pompeiu.CAP3Isolation.theorem_CAP3_schur_complement_quadratic_bound",
+      "namespace": "Pompeiu.CAP3Isolation",
+      "line": 2355,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hnPerp_nn",
+        "hrN_nn",
+        "hTail",
+        "hCS_Parseval"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.CAP3Isolation.theorem_CAP3_multiplicative_potential_sandwich",
+      "namespace": "Pompeiu.CAP3Isolation",
+      "line": 2472,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hVmin_le",
+        "hLow",
+        "hHigh"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.CAP3Isolation.theorem_CAP3_weyl_gap_preservation",
+      "namespace": "Pompeiu.CAP3Isolation",
+      "line": 2501,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hWeyl_lo",
+        "hWeyl_hi"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.CAP3Isolation.theorem_CAP3_dim_killing_exact_three",
+      "namespace": "Pompeiu.CAP3Isolation",
+      "line": 2522,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "h0p",
+        "h0m",
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5p",
+        "h5m",
+        "hKill"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.CAP3Isolation.theorem_CAP3_d10_all_8_sectors_kernel_certificate",
+      "namespace": "Pompeiu.CAP3Isolation",
+      "line": 2549,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [],
+      "analytic_flags": [],
+      "external_source": "cap_certifiers/cap3_d10_rigorous_certifier.py"
+    },
+    {
+      "full_name": "Pompeiu.Classification.theorem_C1_boundary_double_layer_iff",
+      "namespace": "Pompeiu.Classification",
+      "line": 2665,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [],
+      "analytic_flags": [
+        {
+          "pattern": "HelmholtzDoubleLayerData",
+          "note": "Bundles jump relations, normal-derivative continuity, Rellich exterior uniqueness, and Green exterior vanishing as structure fields"
+        }
+      ],
+      "external_source": "Abstract algebraic implication from assumed analytic hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.Classification.theorem_C1_real_part_schiffer",
+      "namespace": "Pompeiu.Classification",
+      "line": 2707,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hW"
+      ],
+      "analytic_flags": [
+        {
+          "pattern": "HelmholtzDoubleLayerData",
+          "note": "Bundles jump relations, normal-derivative continuity, Rellich exterior uniqueness, and Green exterior vanishing as structure fields"
+        }
+      ],
+      "external_source": "Abstract algebraic implication from assumed analytic hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.Classification.theorem_C2_zero_excess_implies_trivial_tangent",
+      "namespace": "Pompeiu.Classification",
+      "line": 2728,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "h_bdy_lin",
+        "h_decomp",
+        "h_scale_id",
+        "h_zero_excess"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.Classification.theorem_C2_killing_dim_ball",
+      "namespace": "Pompeiu.Classification",
+      "line": 2752,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [],
+      "analytic_flags": [],
+      "external_source": "External Python CAP / symbolic computation"
+    },
+    {
+      "full_name": "Pompeiu.Classification.theorem_C2_universal_ball_isolation_all_dim",
+      "namespace": "Pompeiu.Classification",
+      "line": 2803,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hL",
+        "harm_dim",
+        "h_harm1",
+        "h_interlace",
+        "h_schiffer",
+        "h_bourget"
+      ],
+      "analytic_flags": [
+        {
+          "pattern": "h_bourget",
+          "note": "Assumes Siegel (1929) / Bourget's hypothesis on Bessel zeros as a hypothesis"
+        },
+        {
+          "pattern": "h_schiffer",
+          "note": "Assumes Schiffer PDE / boundary condition identities as a hypothesis"
+        },
+        {
+          "pattern": "J_val",
+          "note": "Models Bessel zero predicate abstractly rather than Mathlib BesselJ"
+        }
+      ],
+      "external_source": "Abstract algebraic implication from assumed analytic hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.Classification.theorem_C2_no_local_jet_criterion",
+      "namespace": "Pompeiu.Classification",
+      "line": 2838,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "h_agree",
+        "h_fail1",
+        "h_pass2",
+        "h_local"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.Classification.theorem_C3_annulus_fourier_cancellation",
+      "namespace": "Pompeiu.Classification",
+      "line": 2865,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "h_match"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.Classification.theorem_C3_annulus_fourier_iff",
+      "namespace": "Pompeiu.Classification",
+      "line": 2872,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hc_ne"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.Classification.theorem_C3_cubic_fold_obstruction",
+      "namespace": "Pompeiu.Classification",
+      "line": 2892,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "h_same_sign"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.Classification.theorem_C3_2d_bourget_atlas_sign_certificate",
+      "namespace": "Pompeiu.Classification",
+      "line": 2928,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [],
+      "analytic_flags": [],
+      "external_source": "External Python CAP / symbolic computation"
+    },
+    {
+      "full_name": "Pompeiu.CAP4Atlas.theorem_CAP4_strong_radii_polynomial",
+      "namespace": "Pompeiu.CAP4Atlas",
+      "line": 2984,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hp2"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.CAP4Atlas.theorem_CAP4B_dim_killing_d42_exact_three",
+      "namespace": "Pompeiu.CAP4Atlas",
+      "line": 2999,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [
+        "hA1",
+        "hA2",
+        "hE1",
+        "hE_hi",
+        "hB1",
+        "hB2",
+        "hKill_lb"
+      ],
+      "analytic_flags": [],
+      "external_source": "cap_certifiers/cap4a_d23_rigorous_certifier.py & cap4b_d42_rigorous_certifier.py"
+    },
+    {
+      "full_name": "Pompeiu.CAP4Atlas.theorem_CAP4B_d42_complete_kernel_certificate",
+      "namespace": "Pompeiu.CAP4Atlas",
+      "line": 3070,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [],
+      "analytic_flags": [],
+      "external_source": "cap_certifiers/cap4a_d23_rigorous_certifier.py & cap4b_d42_rigorous_certifier.py"
+    },
+    {
+      "full_name": "Pompeiu.CAP4Atlas.theorem_CAP4A_d23_complete_kernel_certificate",
+      "namespace": "Pompeiu.CAP4Atlas",
+      "line": 3107,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [],
+      "analytic_flags": [],
+      "external_source": "cap_certifiers/cap4a_d23_rigorous_certifier.py & cap4b_d42_rigorous_certifier.py"
+    },
+    {
+      "full_name": "Pompeiu.StageB2a.theorem_B2a_weighted_lp_exponents",
+      "namespace": "Pompeiu.StageB2a",
+      "line": 3170,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hn1"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.StageB2a.theorem_B2a_peetre_base",
+      "namespace": "Pompeiu.StageB2a",
+      "line": 3201,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hb",
+        "hc",
+        "h_tri"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.StageB2a.theorem_B2a_connected_exterior_order_one",
+      "namespace": "Pompeiu.StageB2a",
+      "line": 3217,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "h_ibp",
+        "h_ortho"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.StageB2a.theorem_B2a_annulus_no_double_zero_lyapunov",
+      "namespace": "Pompeiu.StageB2a",
+      "line": 3229,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hx1",
+        "h12",
+        "hu",
+        "hv",
+        "h_strict_inc"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.StageB2a.theorem_B2a_angular_separation_lower",
+      "namespace": "Pompeiu.StageB2a",
+      "line": 3252,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hs"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.StageB2a.theorem_B2a_generalized_koch_invariant_triangle",
+      "namespace": "Pompeiu.StageB2a",
+      "line": 3304,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "ht0",
+        "ht1"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.StageB2a.theorem_B2a_density_to_minimal_diameter",
+      "namespace": "Pompeiu.StageB2a",
+      "line": 3423,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hr",
+        "hrp",
+        "hvn",
+        "hvnm1",
+        "h_slab"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.StageB2b.theorem_B2b_lommel_positivity_nat",
+      "namespace": "Pompeiu.StageB2b",
+      "line": 3470,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [],
+      "analytic_flags": [],
+      "external_source": "cap_certifiers/b2b_hyperbolic_and_liegroups.py"
+    },
+    {
+      "full_name": "Pompeiu.StageB2b.theorem_B2b_h2_d4_d5_crandall_rabinowitz_certificate",
+      "namespace": "Pompeiu.StageB2b",
+      "line": 3501,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [],
+      "analytic_flags": [],
+      "external_source": "cap_certifiers/b2b_hyperbolic_and_liegroups.py"
+    },
+    {
+      "full_name": "Pompeiu.StageB2b.theorem_B2b_complexified_quadric_domination",
+      "namespace": "Pompeiu.StageB2b",
+      "line": 3525,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hM",
+        "hs_sq",
+        "hxy",
+        "hx"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.StageB2b.theorem_B2b_su2_so3_3adic_recurrence",
+      "namespace": "Pompeiu.StageB2b",
+      "line": 3569,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [],
+      "analytic_flags": [],
+      "external_source": "cap_certifiers/b2b_hyperbolic_and_liegroups.py"
+    },
+    {
+      "full_name": "Pompeiu.StageB2b.theorem_B2b_su2_so3_exponential_dominance",
+      "namespace": "Pompeiu.StageB2b",
+      "line": 3627,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [
+        "hk"
+      ],
+      "analytic_flags": [],
+      "external_source": "cap_certifiers/b2b_hyperbolic_and_liegroups.py"
+    },
+    {
+      "full_name": "Pompeiu.StageB2b.theorem_B2b_four_geometry_lp_ordering",
+      "namespace": "Pompeiu.StageB2b",
+      "line": 3655,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hn1"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.StageB1b.theorem_B1b_three_rolling_balls_contradiction",
+      "namespace": "Pompeiu.StageB1b",
+      "line": 3712,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "h12",
+        "h13",
+        "h23",
+        "hnorm_nn"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.StageB1b.theorem_B1b_shape_variation_quadratic_and_two_value",
+      "namespace": "Pompeiu.StageB1b",
+      "line": 3781,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.StageB1b.theorem_B1b_caccioppoli_contraction",
+      "namespace": "Pompeiu.StageB1b",
+      "line": 3817,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hstep"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.StageB1b.theorem_B1b_pohozaev_cancellation",
+      "namespace": "Pompeiu.StageB1b",
+      "line": 3854,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hPoh"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.StageB1b.theorem_B1b_convex_morse_coindex_floor",
+      "namespace": "Pompeiu.StageB1b",
+      "line": 3867,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "h_LW",
+        "h_morse"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.StageB1b.theorem_B1b_orbit_stabilizer_and_break_mu_3d",
+      "namespace": "Pompeiu.StageB1b",
+      "line": 3881,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [
+        "hd",
+        "hm",
+        "hG",
+        "hND",
+        "hLW"
+      ],
+      "analytic_flags": [],
+      "external_source": "External Python CAP / symbolic computation"
+    },
+    {
+      "full_name": "Pompeiu.StageB1b.theorem_B1b_coxeter_Bd_inradius_identity",
+      "namespace": "Pompeiu.StageB1b",
+      "line": 3954,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hk1",
+        "hkd"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.StageB1a.theorem_B1a_polar_normal_radial_iff",
+      "namespace": "Pompeiu.StageB1a",
+      "line": 4033,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hr",
+        "h_tang"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.StageB1a.theorem_B1a_cubic_sign_dichotomy",
+      "namespace": "Pompeiu.StageB1a",
+      "line": 4059,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hk"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.StageB1a.theorem_B1a_pole_curvature_boost",
+      "namespace": "Pompeiu.StageB1a",
+      "line": 4127,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hk",
+        "hdk",
+        "hN",
+        "hR2N"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.StageB1a.theorem_B1a_hankel_exact_cancellation",
+      "namespace": "Pompeiu.StageB1a",
+      "line": 4221,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hk"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.StageB1a.theorem_B1a_coupled_matrix_det",
+      "namespace": "Pompeiu.StageB1a",
+      "line": 4258,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.StageB1a.theorem_B1a_certified_morse_atlas_certificate",
+      "namespace": "Pompeiu.StageB1a",
+      "line": 4311,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [],
+      "analytic_flags": [],
+      "external_source": "cap_certifiers/b1a_spectral_bifurcation_atlas.py"
+    },
+    {
+      "full_name": "Pompeiu.FrontierF4.theorem_F4_cstar_lt_one_and_poincare",
+      "namespace": "Pompeiu.FrontierF4",
+      "line": 4366,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hmu",
+        "hm",
+        "hE",
+        "hcne"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.FrontierF4.theorem_F4_starshaped_quadratic_envelope",
+      "namespace": "Pompeiu.FrontierF4",
+      "line": 4415,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hn",
+        "hmt1"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.FrontierF4.theorem_F4_bessel_l3_algebraic_crossing",
+      "namespace": "Pompeiu.FrontierF4",
+      "line": 4464,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hk",
+        "hJ0",
+        "hrec"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.FrontierF4.theorem_F4_nonconvex_highdim_floors",
+      "namespace": "Pompeiu.FrontierF4",
+      "line": 4501,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hFilonov",
+        "hMorse"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.FrontierF4.theorem_F4_ellipsoid_6line_sos",
+      "namespace": "Pompeiu.FrontierF4",
+      "line": 4515,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hc1",
+        "hcn",
+        "hS"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.FrontierF4.theorem_F4_weighted_moment_and_anticircularity",
+      "namespace": "Pompeiu.FrontierF4",
+      "line": 4604,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hmu",
+        "hR",
+        "hk",
+        "hj1",
+        "hj2",
+        "hM1",
+        "hM2",
+        "hlo",
+        "hhi"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.FrontierF5.theorem_F5_cap6a_h2_banach_kernel_certificate",
+      "namespace": "Pompeiu.FrontierF5",
+      "line": 4720,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [],
+      "analytic_flags": [],
+      "external_source": "cap_certifiers/f5_noneuclidean_final_closures.py"
+    },
+    {
+      "full_name": "Pompeiu.FrontierF5.theorem_F5_h3_crandall_rabinowitz_kernel_certificate",
+      "namespace": "Pompeiu.FrontierF5",
+      "line": 4743,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [],
+      "analytic_flags": [],
+      "external_source": "cap_certifiers/f5_noneuclidean_final_closures.py"
+    },
+    {
+      "full_name": "Pompeiu.FrontierF5.theorem_F5_sl3c_rank2_nonball_kernel_certificate",
+      "namespace": "Pompeiu.FrontierF5",
+      "line": 4762,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [],
+      "analytic_flags": [],
+      "external_source": "cap_certifiers/f5_noneuclidean_final_closures.py"
+    },
+    {
+      "full_name": "Pompeiu.FrontierF5.theorem_F5_sl3c_perfect_square_identity",
+      "namespace": "Pompeiu.FrontierF5",
+      "line": 4772,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hs2"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.FrontierF3.theorem_F3_riccati_two_line_bound",
+      "namespace": "Pompeiu.FrontierF3",
+      "line": 4885,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [
+        "hx",
+        "hdR",
+        "hRiccati",
+        "hN",
+        "hq",
+        "hs4_pos",
+        "hs4_sq",
+        "hsq_pos",
+        "hsq_sq",
+        "hRqN_lo",
+        "hRqN_hi",
+        "hqN1_lo",
+        "hqN1_hi"
+      ],
+      "analytic_flags": [],
+      "external_source": "cap_certifiers/f3_infinite_families_scaling.py"
+    },
+    {
+      "full_name": "Pompeiu.FrontierF3.theorem_F3_s2_max_principle_monotone",
+      "namespace": "Pompeiu.FrontierF3",
+      "line": 5036,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [
+        "hs"
+      ],
+      "analytic_flags": [],
+      "external_source": "cap_certifiers/f3_infinite_families_scaling.py"
+    },
+    {
+      "full_name": "Pompeiu.FrontierF3.theorem_F3_ivt_bifurcation_sign_change",
+      "namespace": "Pompeiu.FrontierF3",
+      "line": 5109,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [
+        "hlo",
+        "hhi"
+      ],
+      "analytic_flags": [],
+      "external_source": "cap_certifiers/f3_infinite_families_scaling.py"
+    },
+    {
+      "full_name": "Pompeiu.FrontierF3.theorem_F3_legendre_pi_sq_dichotomy",
+      "namespace": "Pompeiu.FrontierF3",
+      "line": 5265,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hr",
+        "hu",
+        "hrel"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.FrontierF3.theorem_F3_three_line_rational_grid_gap",
+      "namespace": "Pompeiu.FrontierF3",
+      "line": 5309,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hQ",
+        "hlen",
+        "hg_lo",
+        "hg_hi",
+        "hx_lo",
+        "hx_hi"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.FrontierF3.theorem_F3_kernel_rational_certificate",
+      "namespace": "Pompeiu.FrontierF3",
+      "line": 5360,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [],
+      "analytic_flags": [],
+      "external_source": "cap_certifiers/f3_infinite_families_scaling.py"
+    },
+    {
+      "full_name": "Pompeiu.CAP5Convex2D.theorem_CAP5_block_schur_two_sided_gap",
+      "namespace": "Pompeiu.CAP5Convex2D",
+      "line": 5438,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hLow",
+        "hHigh"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.CAP5Convex2D.theorem_CAP5_curvature_positivity_sufficient",
+      "namespace": "Pompeiu.CAP5Convex2D",
+      "line": 5475,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "habs",
+        "hc",
+        "hturn"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.CAP5Convex2D.theorem_CAP5_d182_strictly_convex_2d_kernel_certificate",
+      "namespace": "Pompeiu.CAP5Convex2D",
+      "line": 5510,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [],
+      "analytic_flags": [],
+      "external_source": "cap_certifiers/cap5_convex_2d_rigorous_certifier.py"
+    },
+    {
+      "full_name": "Pompeiu.FrontierF2.theorem_F2_chiral_minimum_1D",
+      "namespace": "Pompeiu.FrontierF2",
+      "line": 5602,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [
+        "hB",
+        "hlo",
+        "hhi"
+      ],
+      "analytic_flags": [],
+      "external_source": "cap_certifiers/f2_chiral_asymmetric_search.py"
+    },
+    {
+      "full_name": "Pompeiu.FrontierF2.theorem_F2_heron_factorization_and_hessian_det",
+      "namespace": "Pompeiu.FrontierF2",
+      "line": 5716,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [
+        "h1",
+        "h2",
+        "h3"
+      ],
+      "analytic_flags": [],
+      "external_source": "cap_certifiers/f2_chiral_asymmetric_search.py"
+    },
+    {
+      "full_name": "Pompeiu.FrontierF2.theorem_F2_chiral_skewness_lagrange_sos",
+      "namespace": "Pompeiu.FrontierF2",
+      "line": 5982,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hWpos",
+        "hS",
+        "hTri"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.FrontierF2.theorem_F2_pure_quadratic_5mode_obstruction",
+      "namespace": "Pompeiu.FrontierF2",
+      "line": 6200,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "he3"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.FrontierF2.theorem_F2_chiral_4ap_kernel_certificate",
+      "namespace": "Pompeiu.FrontierF2",
+      "line": 6271,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [],
+      "analytic_flags": [],
+      "external_source": "cap_certifiers/f2_chiral_asymmetric_search.py"
+    },
+    {
+      "full_name": "Pompeiu.FrontierG5.theorem_G5_1_unconditional_2d_mu7_floor",
+      "namespace": "Pompeiu.FrontierG5",
+      "line": 6341,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "h_nd",
+        "h_dim",
+        "h_rohleder"
+      ],
+      "analytic_flags": [
+        {
+          "pattern": "h_rohleder",
+          "note": "Assumes Rohleder (2025/2026) Neumann-Dirichlet interlacing mu_{k+2} < lambda_k as a hypothesis"
+        }
+      ],
+      "external_source": "Abstract algebraic implication from assumed analytic hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.FrontierG5.theorem_G5_2_nodal_graph_euler_handshaking",
+      "namespace": "Pompeiu.FrontierG5",
+      "line": 6351,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "h_cG",
+        "h_handshake",
+        "h_euler"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.FrontierG5.theorem_G5_2a_six_normal_mu8_and_cn_floor",
+      "namespace": "Pompeiu.FrontierG5",
+      "line": 6361,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "h_N",
+        "h_F",
+        "h_courant",
+        "h_dim",
+        "h_rohleder"
+      ],
+      "analytic_flags": [
+        {
+          "pattern": "h_rohleder",
+          "note": "Assumes Rohleder (2025/2026) Neumann-Dirichlet interlacing mu_{k+2} < lambda_k as a hypothesis"
+        },
+        {
+          "pattern": "h_courant",
+          "note": "Assumes Courant nodal domain theorem as a hypothesis"
+        }
+      ],
+      "external_source": "Abstract algebraic implication from assumed analytic hypotheses"
+    },
+    {
+      "full_name": "Pompeiu.FrontierG5.theorem_G5_2c_rectangle_floor_44_35",
+      "namespace": "Pompeiu.FrontierG5",
+      "line": 6388,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [
+        "ht"
+      ],
+      "analytic_flags": [],
+      "external_source": "cap_certifiers/g5_spectral_floors_verify.py"
+    },
+    {
+      "full_name": "Pompeiu.FrontierG5.theorem_G5_2b_limacon_negative_curvature",
+      "namespace": "Pompeiu.FrontierG5",
+      "line": 6532,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hlo",
+        "hhi"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.FrontierG5.theorem_G5_3_discrete_and_block_thresholds",
+      "namespace": "Pompeiu.FrontierG5",
+      "line": 6574,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.FrontierG5.theorem_G5_3_krein_rutman_and_kyfan_floors",
+      "namespace": "Pompeiu.FrontierG5",
+      "line": 6601,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hd4",
+        "hk",
+        "h_kra",
+        "h_dima",
+        "h_fa",
+        "h_krb",
+        "h_dimb",
+        "h_fb",
+        "h_ndk",
+        "h_fk"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract real/integer parameters"
+    },
+    {
+      "full_name": "Pompeiu.FrontierG5.theorem_G5_kernel_certificate",
+      "namespace": "Pompeiu.FrontierG5",
+      "line": 6624,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [],
+      "analytic_flags": [],
+      "external_source": "cap_certifiers/g5_spectral_floors_verify.py"
+    },
+    {
+      "full_name": "Pompeiu.FrontierG4G7.theorem_G4_1_vekua_saddle_doubling",
+      "namespace": "Pompeiu.FrontierG4G7",
+      "line": 6702,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "h_saddle",
+        "hB",
+        "hA1",
+        "hFp"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.FrontierG4G7.theorem_G4_2_mobius_simple_pole_kappa",
+      "namespace": "Pompeiu.FrontierG4G7",
+      "line": 6724,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "ha",
+        "h1"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.FrontierG4G7.theorem_G4_3_rational_sakai_cusp_kappa_neg",
+      "namespace": "Pompeiu.FrontierG4G7",
+      "line": 6747,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.FrontierG4G7.theorem_G4_4_exact_circle_steepest_descent_gap",
+      "namespace": "Pompeiu.FrontierG4G7",
+      "line": 6806,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hm"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.FrontierG4G7.theorem_G4_5_borel_geometric_sum_bound",
+      "namespace": "Pompeiu.FrontierG4G7",
+      "line": 6873,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hr0",
+        "hr1"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.FrontierG4G7.theorem_G7_1_stampacchia_contradiction",
+      "namespace": "Pompeiu.FrontierG4G7",
+      "line": 6905,
+      "category": "B_conditional_structural",
+      "category_label": "Class B: Conditional Structural Implication (Analytic Hypotheses Assumed)",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hpde",
+        "hv",
+        "hL"
+      ],
+      "analytic_flags": [],
+      "external_source": "Conditional implication over abstract real/integer parameters"
+    },
+    {
+      "full_name": "Pompeiu.FrontierG4G7.theorem_G7_2_subharmonic_nondegeneracy_and_slab_duality",
+      "namespace": "Pompeiu.FrontierG4G7",
+      "line": 6915,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [
+        "hn",
+        "hw",
+        "hmax",
+        "hax",
+        "hxb"
+      ],
+      "analytic_flags": [],
+      "external_source": "cap_certifiers/g4_g7_cusps_regularity_verify.py"
+    },
+    {
+      "full_name": "Pompeiu.FrontierG4G7.theorem_G7_3_cone_positivity_barrier_and_kernel_cert",
+      "namespace": "Pompeiu.FrontierG4G7",
+      "line": 7003,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [],
+      "analytic_flags": [],
+      "external_source": "cap_certifiers/g4_g7_cusps_regularity_verify.py"
+    },
+    {
+      "full_name": "Pompeiu.FrontierG6.theorem_G6_2_a2_cubic_ideal_identity",
+      "namespace": "Pompeiu.FrontierG6",
+      "line": 7064,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.FrontierG6.theorem_G6_2_kostant_det_lower_bound",
+      "namespace": "Pompeiu.FrontierG6",
+      "line": 7125,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [],
+      "analytic_flags": [],
+      "external_source": "cap_certifiers/g6_higher_rank_non_k_inv_verify.py"
+    },
+    {
+      "full_name": "Pompeiu.FrontierG6.theorem_G6_3_and_G6_4_kernel_certificate",
+      "namespace": "Pompeiu.FrontierG6",
+      "line": 7210,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [],
+      "analytic_flags": [],
+      "external_source": "cap_certifiers/g6_higher_rank_non_k_inv_verify.py"
+    },
+    {
+      "full_name": "Pompeiu.FrontierG1G2.theorem_G1_1_pohozaev_mass_and_isospectral_conservation",
+      "namespace": "Pompeiu.FrontierG1G2",
+      "line": 7311,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hd",
+        "hV",
+        "hMass",
+        "hVar"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.FrontierG1G2.theorem_G2B_golden_window_s3_monotone",
+      "namespace": "Pompeiu.FrontierG1G2",
+      "line": 7369,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [
+        "hs"
+      ],
+      "analytic_flags": [],
+      "external_source": "cap_certifiers/g1_g2_cap5b_92irrep_certifier.py"
+    },
+    {
+      "full_name": "Pompeiu.FrontierG1G2.theorem_CAP5B_94irrep_global_isolation_kernel_certificate",
+      "namespace": "Pompeiu.FrontierG1G2",
+      "line": 7451,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [],
+      "analytic_flags": [],
+      "external_source": "cap_certifiers/g1_g2_cap5b_92irrep_certifier.py"
+    },
+    {
+      "full_name": "Pompeiu.FrontierG3.theorem_G3_4_noether_bordered_3x3_elimination",
+      "namespace": "Pompeiu.FrontierG3",
+      "line": 7670,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "hdet",
+        "hr1",
+        "hr2",
+        "hr3"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.FrontierG3.theorem_G3_1_and_G3_2_nonap_closure_and_all_odd_parity",
+      "namespace": "Pompeiu.FrontierG3",
+      "line": 7748,
+      "category": "A_pure_algebraic_combinatorial",
+      "category_label": "Class A: Pure Algebraic / Combinatorial / OrderedField / Abstract Fixed-Point Lemma",
+      "uses_decide": false,
+      "hypothesis_params": [
+        "h3",
+        "h4",
+        "hodd1",
+        "hodd2"
+      ],
+      "analytic_flags": [],
+      "external_source": "Self-contained algebraic / combinatorial proof"
+    },
+    {
+      "full_name": "Pompeiu.FrontierG3.theorem_G3_chiral_and_convex_d1_kernel_certificate",
+      "namespace": "Pompeiu.FrontierG3",
+      "line": 7781,
+      "category": "C_decidable_arithmetic_cert",
+      "category_label": "Class C: Decidable Integer/Rational Arithmetic Kernel Certificate",
+      "uses_decide": true,
+      "hypothesis_params": [],
+      "analytic_flags": [],
+      "external_source": "cap_certifiers/g3_cap7_chiral_certifier.py"
+    }
+  ]
+}

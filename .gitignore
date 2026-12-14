@@ -1,6 +1,7 @@
 # Lean 4 / Lake build artifacts
 .lake/
 lean_formalization/.lake/
+mathlib_formalization/.lake/
 *.olean
 *.ilean
 *.ir

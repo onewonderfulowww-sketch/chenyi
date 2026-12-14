@@ -1,15 +1,73 @@
-name: Lean 4.16.0 Verification CI
+name: Lean 4.16.0 Verification CI (Pure-Init + Mathlib 4 + Audit + CAP)
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, master ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
-  verify-lean4:
+  verify-pure-init-and-audit:
+    name: Layer 1 (Pure-Init) + Assumption Audit + CAP Consistency
     runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install elan & Lean 4.16.0
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.16.0
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Verify Lean toolchain version
+        run: lean --version
+
+      - name: Verify standalone Pure-Init file (0 sorryAx, 0 warnings)
+        run: |
+          lean -DautoImplicit=false Pompeiu_Complete_Formalization.lean > lean_audit.log 2>&1
+          cat lean_audit.log
+          if grep -q "sorryAx" lean_audit.log; then
+            echo "ERROR: sorryAx detected!"
+            exit 1
+          fi
+          if grep -q "warning:" lean_audit.log; then
+            echo "ERROR: compiler warnings detected!"
+            exit 1
+          fi
+          COUNT=$(grep -c "depends on axioms\|does not depend on any axioms" lean_audit.log)
+          echo "Verified Pure-Init #print axioms declarations: $COUNT"
+          test "$COUNT" -eq 128
+
+      - name: Verify modular Pure-Init Lake build
+        working-directory: lean_formalization
+        run: lake build
+
+      - name: Run automated theorem & structure assumption audit
+        run: |
+          python scripts/audit_lean_claims.py
+          python -c "
+          import json
+          d = json.load(open('audit/theorem_audit.json', encoding='utf-8'))
+          assert d['total_print_axioms'] == 128, d['total_print_axioms']
+          assert d['unresolved_print_axioms'] == [], d['unresolved_print_axioms']
+          assert all(v == 0 for v in d['forbidden_token_counts'].values()), d['forbidden_token_counts']
+          print('Audit JSON verified:', d['category_counts'])
+          "
+
+      - name: Run Python CAP certifier & rational consistency check
+        run: python scripts/verify_cap_pipeline.py
+
+  verify-mathlib-spec-and-bridges:
+    name: Layer 2 (Mathlib 4.16.0) + Statement-Fidelity Comparator
+    runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -19,33 +77,29 @@ jobs:
           curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.16.0
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
-      - name: Verify standalone single-file formalization (0 sorryAx, 0 warnings)
-        run: |
-          lean --version
-          OUT=$(lean -DautoImplicit=false Pompeiu_Complete_Formalization.lean 2>&1)
-          echo "$OUT"
-          if echo "$OUT" | grep -q "sorryAx"; then
-            echo "ERROR: sorryAx detected!"
-            exit 1
-          fi
-          if echo "$OUT" | grep -q "warning:"; then
-            echo "ERROR: compiler warning detected!"
-            exit 1
-          fi
-          AX_COUNT=$(echo "$OUT" | grep -cE "depends on axioms|does not depend on any axioms")
-          echo "Audited theorem count: $AX_COUNT"
-          test "$AX_COUNT" -eq 128
+      - name: Fetch Mathlib 4.16.0 prebuilt olean cache
+        working-directory: mathlib_formalization
+        run: lake exe cache get
 
-      - name: Verify modular Lake build (0 sorryAx, 0 warnings)
-        working-directory: lean_formalization
+      - name: Build PompeiuMathlib and verify Statement-Fidelity Comparator
+        working-directory: mathlib_formalization
         run: |
-          OUT=$(lake build 2>&1)
-          echo "$OUT"
-          if echo "$OUT" | grep -q "sorryAx"; then
-            echo "ERROR: sorryAx detected in lake build!"
+          lake build 2>&1 | tee mathlib_build.log
+          if grep -q "sorryAx" mathlib_build.log; then
+            echo "ERROR: sorryAx detected in PompeiuMathlib!"
             exit 1
           fi
-          if echo "$OUT" | grep -q "warning:"; then
-            echo "ERROR: compiler warning detected in lake build!"
+          if grep -q "warning:" mathlib_build.log; then
+            echo "ERROR: warnings detected in PompeiuMathlib!"
             exit 1
           fi
+          # Verify SolutionSpecCheck comparator axioms directly
+          lake env lean -DautoImplicit=false PompeiuMathlib/SolutionSpecCheck.lean > spec_check.log 2>&1
+          cat spec_check.log
+          if grep -q "sorryAx" spec_check.log; then
+            echo "ERROR: sorryAx in SolutionSpecCheck!"
+            exit 1
+          fi
+          SPEC_COUNT=$(grep -c "depends on axioms\|does not depend on any axioms" spec_check.log)
+          echo "Verified Mathlib Comparator axioms count: $SPEC_COUNT"
+          test "$SPEC_COUNT" -eq 13

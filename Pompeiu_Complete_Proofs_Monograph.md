@@ -1,6 +1,6 @@
 # 庞佩乌问题（Pompeiu Problem）、Schiffer 过定特征值问题与广义后反例纲领：完整自然语言证明专著
 
-> **配套单文件 Lean 4.16.0 形式化验证库**：[Pompeiu_Complete_Formalization.lean](./Pompeiu_Complete_Formalization.lean)（零外部依赖纯 `Init`，可直接通过 `lean -DautoImplicit=false Pompeiu_Complete_Formalization.lean` 一键核验，`0` 个 `sorryAx`、`0` 个警告、`0` 个自定义公理）。
+> **配套双层 Lean 4.16.0 代码与 Python CAP 套件**：Layer 1 纯 `Init` 零依赖库 [Pompeiu_Complete_Formalization.lean](./Pompeiu_Complete_Formalization.lean)（42 条代数/组合引理 + 52 条条件推论 + 34 条 `decide` 有理证书，逐条假设审计见 [THEOREM_ASSUMPTION_AUDIT.md](./documentation/THEOREM_ASSUMPTION_AUDIT.md)）；Layer 2 Mathlib 4 真分析定义、7 条主命题规格与真 $\mathbb{R}$ 区间/Krawczyk 桥见 [mathlib_formalization/](./mathlib_formalization/)（全部 `0 sorryAx`、`0` 警告、`0` 自定义公理；端到端无假设证明 `∃ Ω u μ` 仍属 S2–S4 开放形式化工程）；Layer 3 全部 18 份 Python `mpmath.iv` 脚本见 [cap_certifiers/](./cap_certifiers/)。
 >
 > **严格认识论声明（Epistemic Honesty & Attribution**）：
 > 1. **2026 年学界公开基线**：1929 年经典庞佩乌猜想与 1954 年 Schiffer 猜想已在 2026 年被学界三篇里程碑预印本彻底证伪——Colbrook–Stepaniants（`arXiv:2608.01579`，含配套 Lean 4 仓库 `MColbrook/Pompeiu_Schiffer`）构造了二维解析非凸 $D_{10}$ 反例；Cao-Labora–de Dios Pont（`arXiv:2608.05114`）经实参数 $N$ 松弛分岔理论解析证得二维存在无穷多 $N$-重对称反例；Jizhou Guo（`arXiv:2609.35419`）在二维及高维（$d = 2, \dots, 18, 20, 21$）构造了严格凸实解析反例。同期重要文献还包括 Rohleder（*Math. Ann.* **392**, 2025, `arXiv:2306.12922` 及严格化 `arXiv:2611.31134`）、Seck（`arXiv:2611.11615`）、`arXiv:2611.11620` 及 Puls（`arXiv:2505.03048`）。
@@ -939,13 +939,14 @@ $$
 > *(Lean 4 核验：`Pompeiu.FrontierG6.theorem_G6_3_and_G6_4_kernel_certificate`，公理集 `[]`！)*
 ---
 
-# 第七编：单文件 Lean 4.16.0 形式化总映射、全战局计分板与诚实界定的残余深水开放前沿
+# 第七编：双层 Lean 4.16.0 形式化总映射、全战局计分板与诚实界定的残余深水开放前沿
 
-## §7.1 单文件自包含 Lean 4.16.0 形式化验证库总映射
+## §7.1 双层 Lean 4.16.0 形式化库与 Python CAP 套件总映射
 
-全部形式化定理与精确有理内核证书已无损整合为单一自包含文件：
-- **单文件交付路径**：[Pompeiu_Complete_Formalization.lean](./Pompeiu_Complete_Formalization.lean)
-- **源码规模与独立编译认证**：整合 **22 个纯 `Init` 模块**（零 Mathlib 依赖），总计 **7,955 行**，覆盖 **128 条 `#print axioms` 审计主定理**；直接执行 `lean -DautoImplicit=false Pompeiu_Complete_Formalization.lean` 退出码 **`0`**，**`0` 个 `sorryAx`、`0` 个编译警告、`0` 个错误、`0` 个自定义公理**（其中全部内核 `decide` CAP/曲率/谱/Weingarten/Noether 定理公理集为 `[]` 或仅 `[propext]`，且 `OrderedField` 的精确模型一致性由文件内建的 `Pompeiu.QRatConsistency.instOrderedFieldQRat` 见证）。
+本仓库采用**三层显式分离架构**（详见 [ARCHITECTURE.md](./documentation/ARCHITECTURE.md) 与逐条假设审计表 [THEOREM_ASSUMPTION_AUDIT.md](./documentation/THEOREM_ASSUMPTION_AUDIT.md)）：
+- **Layer 2（Mathlib 4.16.0 真分析层）**：[mathlib_formalization/](./mathlib_formalization/)（`CoreDefinitions`、`IntervalArithmetic`、`KrawczykAndCurvatureBridge`、`ChallengeSpecs`、`SolutionSpecCheck`）基于真实 $\mathbb{R}, \mathbb{C}, \mathbb{R}^d$, Lebesgue 测度、Bochner 积分、Fréchet `laplacian` 与 `dimH` 精确陈述了 7 条无夹带开放主命题本体（`Target_MainPompeiuCounterexample2D` 等，端到端证明属 S2–S4 开放工程），并零 `sorry` 证毕了真 $\mathbb{R}$ 有理区间算术、1D Krawczyk 唯一零点、Banach 半径多项式球存在性、CAP-5 $D_{182}$ 共形曲率正性桥与开球手性保持桥（9 条 Comparator 保真校验全部通过）。
+- **Layer 1（Pure-`Init` 零依赖单文件层）**：[Pompeiu_Complete_Formalization.lean](./Pompeiu_Complete_Formalization.lean)（整合 **22 个纯 `Init` 模块**、7,955 行，退出码 `0`，`0` 个 `sorryAx`、`0` 个警告、`0` 个自定义公理），其 128 条 `#print axioms` 声明严格划分为 **42 条纯代数/组合引理 + 52 条条件结构推论（显式标注外部解析假设与 `structure` 字段） + 34 条 `decide` 整数/有理 CAP 内核证书**。
+- **Layer 3（Python `mpmath.iv` CAP 套件）**：[cap_certifiers/](./cap_certifiers/) 完整收录全部 18 份可独立复算脚本，并由 `scripts/verify_cap_pipeline.py` 与 GitHub Actions 自动核验。
 
 | 序号 | 模块命名空间 (`Pompeiu.*`) | 对应自然语言专著章节与核心核验定理 |
 | :---: | :--- | :--- |
