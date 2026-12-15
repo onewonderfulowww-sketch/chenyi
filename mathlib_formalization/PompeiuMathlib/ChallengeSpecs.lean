@@ -24,16 +24,18 @@ NO bundled structure hypotheses**.
 - **6 of 7 Part I Targets (`Targets 1, 2, 3, 4, 5, 7`) remain OPEN** (no proof terms yet; their
   statement fidelity is verified by human inspection of `CoreDefinitions.lean` and this file).
 
-## Part II: Verified Challenge Specifications (50 Proved Theorems in this Repository)
-These are the exact target types of the 50 genuine Mathlib 4 theorems that ARE completely proved
-across the 18 proof modules (`CoreDefinitions.lean`, `IntervalArithmetic.lean`,
+## Part II: Verified Challenge Specifications (65 Proved Theorems in this Repository)
+These are the exact target types of the 65 genuine Mathlib 4 theorems that ARE completely proved
+across the 22 proof modules (`CoreDefinitions.lean`, `IntervalArithmetic.lean`,
 `GeneratedCertificates.lean`, `KrawczykAndCurvatureBridge.lean`, `S2BesselAndSturm.lean`,
 `S2GreenAndSpectral.lean`, `S2AnalyticBifurcation.lean`, `S3SchurAndBanachCAP.lean`,
 `S3CAP3AndCAP5Bridge.lean`, `S4WeightedBanachAndDiskWitness.lean`,
 `S4ConvexGreenAndHighDimWitness.lean`, `S4Target6MeasurePompeiu.lean`,
 `S4ConformalGeometryAndGreen.lean`, `S4DiskPolynomialInverseLaplacian.lean`,
 `S4Target5FourierAndSmoothEquiv.lean`, `S4Target7FractalAndFatBoundary.lean`,
-`S4Target4ChiralAndSymmetry.lean`, and `S4Target123RadiiPolynomialPipeline.lean`).
+`S4Target4ChiralAndSymmetry.lean`, `S4Target123RadiiPolynomialPipeline.lean`,
+`S4GeneralGreenAndTarget2To1.lean`, `S4DiskHarmonicProjectionAndOperator.lean`,
+`S4Target7FreeBoundaryAndBlowup.lean`, and `S4HighDimSpectralAndPohozaev.lean`).
 `SolutionSpecCheck.lean` acts as a strict definitional comparator asserting that Target 6 plus
 every solved Part II theorem matches its challenge specification identically.
 -/
@@ -608,5 +610,91 @@ def Spec_Targets123OfWeightedL1RadiiPolynomial.{u} : Prop :=
         Target_StrictlyConvex2DCounterexample ∧
         Target_MainSchifferOverdetermined2D ∧
         Target_MainPompeiuCounterexample2D
+
+def Spec_OpenBoundedSatisfiesGreenSecondId : Prop :=
+  ∀ {d : ℕ} {Ω : Set (Euc d)},
+    IsOpen Ω → Bornology.IsBounded Ω → SatisfiesGreenSecondId Ω
+
+def Spec_Target5ForwardIsC2Domain : Prop :=
+  ∀ (d : ℕ) (_hd : 2 ≤ d) (Ω : Set (Euc d)),
+    IsC2Domain Ω →
+    (∃ (u : Euc d → ℝ) (μ : ℝ), IsSchifferOverdetermined Ω u μ) →
+    ¬ HasPompeiuProperty Ω
+
+def Spec_Target2ImpliesTarget1 : Prop :=
+  Target_MainSchifferOverdetermined2D → Target_MainPompeiuCounterexample2D
+
+def Spec_Target4ImpliesTarget2AndTarget1 : Prop :=
+  Target_ChiralAsymmetric2D →
+    Target_MainSchifferOverdetermined2D ∧ Target_MainPompeiuCounterexample2D
+
+def Spec_DerivWeightedOperatorExists : Prop :=
+  ∀ {ν ν' : ℝ}, 0 < ν' → ν' < ν →
+    ∃ T : WeightedL1 ν →L[ℂ] WeightedL1 ν',
+      ‖T‖ ≤ 1 / (ν - ν') ∧
+      ∀ (a : WeightedL1 ν) (z : ℂ), ‖z‖ ≤ ν' →
+        WeightedL1.evalSeries (T a) z = deriv (WeightedL1.evalSeries a) z
+
+def Spec_ContDiffOnConformalJacobianSq : Prop :=
+  ∀ {ν : ℝ}, 1 < ν → ∀ a : WeightedL1 ν,
+    ContDiffOn ℝ 2 (fun x : Euc 2 => ‖deriv (WeightedL1.evalSeries a) (complexToEuc2.symm x)‖ ^ 2)
+      (Metric.closedBall (0 : Euc 2) 1)
+
+def Spec_UnitDiskBesselSeriesPDE : Prop :=
+  ∀ (μ : ℝ) (x : Euc 2),
+    laplacian (fun y : Euc 2 => j0Sq (μ * ‖y‖ ^ 2)) x + μ * j0Sq (μ * ‖x‖ ^ 2) = 0
+
+def Spec_LaplacianFBRescale : Prop :=
+  ∀ {d : ℕ} {v : Euc d → ℝ} {p₀ x : Euc d} {r : ℝ},
+    r ≠ 0 → ContDiffAt ℝ 2 v (p₀ + r • x) →
+    laplacian (fun y : Euc d => v (p₀ + r • y) / r ^ 2) x = laplacian v (p₀ + r • x)
+
+def Spec_HalfSpaceBlowupModel : Prop :=
+  ∀ {d : ℕ} {n : Euc d}, ‖n‖ = 1 →
+    let w : Euc d → ℝ := fun x => -(1 / 2 : ℝ) * (max (0 : ℝ) ⟪n, x⟫) ^ 2
+    (∀ x : Euc d, 0 < ⟪n, x⟫ → ContDiffAt ℝ 2 w x ∧ laplacian w x = -1) ∧
+    (∀ x : Euc d, ⟪n, x⟫ ≤ 0 → w x = 0 ∧ fderiv ℝ w x = 0) ∧
+    (∀ (t : ℝ) (x : Euc d), 0 ≤ t → w (t • x) = t ^ 2 * w x)
+
+def Spec_Target7OfCKSFlatness : Prop :=
+  ∀ {d : ℕ} (hd : 2 ≤ d),
+    (∀ Ω : Set (Euc d), IsBoundedDomain Ω → ¬ HasPompeiuProperty Ω →
+      ∀ p ∈ frontier Ω, ∀ ε > 0, ∃ r₀ > 0, ∀ r ∈ Set.Ioo (0 : ℝ) r₀,
+        ∃ n : Euc d, ‖n‖ = 1 ∧ ∀ x ∈ frontier Ω ∩ Metric.ball p r, |⟪n, x - p⟫| ≤ ε * r) →
+    Target_FractalBoundaryExclusion d hd
+
+def Spec_SchifferIntegralEqZero : Prop :=
+  ∀ {d : ℕ} {Ω : Set (Euc d)} {u : Euc d → ℝ} {μ : ℝ},
+    IsOpen Ω → Bornology.IsBounded Ω → IsSchifferOverdetermined Ω u μ →
+    ∫ x in Ω, u x = 0
+
+def Spec_SchifferPohozaevMassIdentity : Prop :=
+  ∀ {d : ℕ} {Ω : Set (Euc d)} {u : Euc d → ℝ} {μ : ℝ},
+    IsOpen Ω → Bornology.IsBounded Ω → IsSchifferOverdetermined Ω u μ →
+    ∫ x in Ω, (u x) ^ 2 = ((d : ℝ) / 2) * (volume Ω).toReal
+
+def Spec_SchifferExactRayleighNormEnergy : Prop :=
+  ∀ {d : ℕ} {Ω : Set (Euc d)} {u : Euc d → ℝ} {μ : ℝ},
+    IsOpen Ω → Bornology.IsBounded Ω → IsSchifferOverdetermined Ω u μ →
+    ∫ x in Ω, ‖fderiv ℝ u x‖ ^ 2 = ((d : ℝ) / 2) * μ * (volume Ω).toReal
+
+def Spec_SchifferScaleInvariance : Prop :=
+  ∀ {d : ℕ}, 1 ≤ d →
+    ∀ {Ω : Set (Euc d)} {u : Euc d → ℝ} {μ t : ℝ},
+      0 < t → IsSchifferOverdetermined Ω u μ →
+      let Ωt : Set (Euc d) := (fun x : Euc d => t • x) '' Ω
+      IsSchifferOverdetermined Ωt (fun y => u (t⁻¹ • y)) (μ / t ^ 2) ∧
+      (μ / t ^ 2) * (volume Ωt).toReal ^ ((2 : ℝ) / (d : ℝ)) =
+        μ * (volume Ω).toReal ^ ((2 : ℝ) / (d : ℝ))
+
+def Spec_WeightedLpUniversalPompeiu : Prop :=
+  ∀ {d : ℕ} {Ω : Set (Euc d)},
+    IsOpen Ω → Ω.Nonempty → Bornology.IsBounded Ω →
+    ∀ {α p : ℝ} {f : Euc d → ℝ},
+      AEStronglyMeasurable f volume →
+      InWeightedLp α p f →
+      ((p = 1 ∧ 0 ≤ α) ∨ (1 < p ∧ (d : ℝ) * (p - 1) < α)) →
+      (∀ σ : RigidMotion d, σ.IsOrientationPreserving → pompeiuIntegral Ω f σ = 0) →
+      f =ᵐ[volume] 0
 
 end PompeiuMathlib.ChallengeSpecs

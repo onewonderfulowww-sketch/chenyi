@@ -14,6 +14,10 @@ import PompeiuMathlib.S4Target5FourierAndSmoothEquiv
 import PompeiuMathlib.S4Target7FractalAndFatBoundary
 import PompeiuMathlib.S4Target4ChiralAndSymmetry
 import PompeiuMathlib.S4Target123RadiiPolynomialPipeline
+import PompeiuMathlib.S4GeneralGreenAndTarget2To1
+import PompeiuMathlib.S4DiskHarmonicProjectionAndOperator
+import PompeiuMathlib.S4Target7FreeBoundaryAndBlowup
+import PompeiuMathlib.S4HighDimSpectralAndPohozaev
 
 /-!
 # Statement-Fidelity Comparator (`SolutionSpecCheck`)
@@ -28,22 +32,24 @@ import PompeiuMathlib.S4Target123RadiiPolynomialPipeline
   **NO proof terms yet** in this repository and are **NOT** discharged by this comparator.
   Their statement fidelity is verified by human inspection of the analytic definitions in
   `CoreDefinitions.lean` and `ChallengeSpecs.lean`.
-- **Part II Proved Theorems & Bridges (50 Theorems)**:
-  The 50 Part II `check_*` theorems below check **definitional type equality** across all 18
+- **Part II Proved Theorems & Bridges (65 Theorems)**:
+  The 65 Part II `check_*` theorems below check **definitional type equality** across all 22
   proof modules (`CoreDefinitions`, `IntervalArithmetic`, `GeneratedCertificates`,
   `KrawczykAndCurvatureBridge`, `S2BesselAndSturm`, `S2GreenAndSpectral`,
   `S2AnalyticBifurcation`, `S3SchurAndBanachCAP`, `S3CAP3AndCAP5Bridge`,
   `S4WeightedBanachAndDiskWitness`, `S4ConvexGreenAndHighDimWitness`,
   `S4Target6MeasurePompeiu`, `S4ConformalGeometryAndGreen`,
   `S4DiskPolynomialInverseLaplacian`, `S4Target5FourierAndSmoothEquiv`,
-  `S4Target7FractalAndFatBoundary`, `S4Target4ChiralAndSymmetry`, and
-  `S4Target123RadiiPolynomialPipeline`).
-  In total this file verifies **51 `check_*` definitional comparator theorems** (1 Part I + 50
+  `S4Target7FractalAndFatBoundary`, `S4Target4ChiralAndSymmetry`,
+  `S4Target123RadiiPolynomialPipeline`, `S4GeneralGreenAndTarget2To1`,
+  `S4DiskHarmonicProjectionAndOperator`, `S4Target7FreeBoundaryAndBlowup`, and
+  `S4HighDimSpectralAndPohozaev`).
+  In total this file verifies **66 `check_*` definitional comparator theorems** (1 Part I + 65
   Part II). If any proof weakens a specification or smuggles an extra hypothesis, `lake build`
   fails immediately.
 
-At the bottom, **75 `#print axioms` directives** audit all 51 `check_*` comparator theorems plus
-24 key auxiliary S2/S3/S4 theorems so CI enforces ZERO `sorryAx`, ZERO `native_decide`, and
+At the bottom, **100 `#print axioms` directives** audit all 66 `check_*` comparator theorems plus
+34 key auxiliary S2/S3/S4 theorems so CI enforces ZERO `sorryAx`, ZERO `native_decide`, and
 ZERO custom axioms.
 -/
 
@@ -57,7 +63,7 @@ theorem check_target6_finiteMeasurePompeiu :
     ∀ (d : ℕ) (hd : 2 ≤ d), Target_FiniteMeasurePompeiu d hd :=
   target6_finite_measure_pompeiu
 
-/-! ## Part II Proved Theorems & Bridges Comparator (50 Theorems) -/
+/-! ## Part II Proved Theorems & Bridges Comparator (65 Theorems) -/
 
 theorem check_rigidMotionImageBall : Spec_RigidMotionImageBall :=
   fun σ c r => RigidMotion.image_ball σ c r
@@ -222,6 +228,65 @@ theorem check_targets123OfWeightedL1RadiiPolynomial.{u} :
     Spec_Targets123OfWeightedL1RadiiPolynomial.{u} :=
   @targets_1_2_3_of_weightedL1_radii_polynomial.{u}
 
+theorem check_openBoundedSatisfiesGreenSecondId : Spec_OpenBoundedSatisfiesGreenSecondId :=
+  @open_bounded_satisfiesGreenSecondId
+
+theorem check_target5ForwardIsC2Domain : Spec_Target5ForwardIsC2Domain :=
+  target5_forward_isC2Domain
+
+theorem check_target2ImpliesTarget1 : Spec_Target2ImpliesTarget1 :=
+  target2_implies_target1
+
+theorem check_target4ImpliesTarget2AndTarget1 : Spec_Target4ImpliesTarget2AndTarget1 :=
+  target4_implies_target2_and_target1
+
+theorem check_derivWeightedOperatorExists : Spec_DerivWeightedOperatorExists := by
+  intro ν ν' hν' hlt
+  exact ⟨derivWeightedCLM hν' hlt, opNorm_derivWeightedCLM_le hν' hlt,
+    fun a z hz => evalSeries_derivWeightedCLM hν' hlt a hz⟩
+
+theorem check_contDiffOnConformalJacobianSq : Spec_ContDiffOnConformalJacobianSq := by
+  intro ν hν a
+  exact contDiffOn_conformalJacobianSq hν a
+
+theorem check_unitDiskBesselSeriesPDE : Spec_UnitDiskBesselSeriesPDE := by
+  intro μ x
+  have hfun : (fun y : Euc 2 => j0Sq (μ * ‖y‖ ^ 2)) = diskModeSeriesRe 0 (besselRadialCoeff μ) := by
+    ext y
+    exact (diskModeSeriesRe_besselRadialCoeff_eq_j0Sq μ y).symm
+  rw [hfun, ← diskModeSeriesRe_besselRadialCoeff_eq_j0Sq μ x]
+  exact unitDisk_j0Sq_diskModeSeriesRe_pde μ x
+
+theorem check_laplacianFBRescale : Spec_LaplacianFBRescale :=
+  @laplacian_fbRescale
+
+theorem check_halfSpaceBlowupModel : Spec_HalfSpaceBlowupModel := by
+  intro d n hn
+  exact ⟨fun x hx => ⟨contDiffAt_halfSpaceModel_pos hx, laplacian_halfSpaceModel_pos hn hx⟩,
+    fun x hx => halfSpaceModel_zero_and_grad_on_nonpos hx,
+    fun t x ht => halfSpaceModel_homog2 n x ht⟩
+
+theorem check_target7OfCKSFlatness : Spec_Target7OfCKSFlatness :=
+  @target7_of_cks_everywhere_asymptotic_flatness
+
+theorem check_schifferIntegralEqZero : Spec_SchifferIntegralEqZero :=
+  @schiffer_integral_eq_zero
+
+theorem check_schifferPohozaevMassIdentity : Spec_SchifferPohozaevMassIdentity :=
+  @schiffer_pohozaev_mass_identity
+
+theorem check_schifferExactRayleighNormEnergy : Spec_SchifferExactRayleighNormEnergy :=
+  @schiffer_exact_rayleigh_norm_energy
+
+theorem check_schifferScaleInvariance : Spec_SchifferScaleInvariance := by
+  intro d hd Ω u μ t ht hsch
+  exact ⟨isSchifferOverdetermined_scale ht hsch,
+    schiffer_scale_invariant_eigenvalue_volume hd Ω μ ht⟩
+
+theorem check_weightedLpUniversalPompeiu : Spec_WeightedLpUniversalPompeiu := by
+  intro d Ω hopen hne hbdd α p f hf hwp hsub hv
+  exact weighted_lp_universal_pompeiu_ae hopen hne hbdd hf hwp hsub hv
+
 end PompeiuMathlib.SolutionSpecCheck
 
 #print axioms PompeiuMathlib.SolutionSpecCheck.check_target6_finiteMeasurePompeiu
@@ -275,6 +340,21 @@ end PompeiuMathlib.SolutionSpecCheck
 #print axioms PompeiuMathlib.SolutionSpecCheck.check_target3ImpliesTarget2AndTarget1
 #print axioms PompeiuMathlib.SolutionSpecCheck.check_weightedL1DerivBounds
 #print axioms PompeiuMathlib.SolutionSpecCheck.check_targets123OfWeightedL1RadiiPolynomial
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_openBoundedSatisfiesGreenSecondId
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_target5ForwardIsC2Domain
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_target2ImpliesTarget1
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_target4ImpliesTarget2AndTarget1
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_derivWeightedOperatorExists
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_contDiffOnConformalJacobianSq
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_unitDiskBesselSeriesPDE
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_laplacianFBRescale
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_halfSpaceBlowupModel
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_target7OfCKSFlatness
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_schifferIntegralEqZero
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_schifferPohozaevMassIdentity
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_schifferExactRayleighNormEnergy
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_schifferScaleInvariance
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_weightedLpUniversalPompeiu
 #print axioms PompeiuMathlib.banach_ball_radii_polynomial_existence
 #print axioms PompeiuMathlib.chiral_asymmetry_open_ball_bridge
 #print axioms PompeiuMathlib.laplacian_const
@@ -299,3 +379,13 @@ end PompeiuMathlib.SolutionSpecCheck
 #print axioms PompeiuMathlib.chiralDomain_moment_five
 #print axioms PompeiuMathlib.target3_target2_target1_of_disk_radii_polynomial
 #print axioms PompeiuMathlib.verified_model_weightedL1_k0_contraction
+#print axioms PompeiuMathlib.open_bounded_schiffer_implies_fourierChar_sphere_zero
+#print axioms PompeiuMathlib.target5_forward_all_open_bounded
+#print axioms PompeiuMathlib.targets_1_2_3_of_disk_ansatz_radii_polynomial
+#print axioms PompeiuMathlib.targets_1_2_3_of_disk_ansatz_antipodal_radii_polynomial
+#print axioms PompeiuMathlib.concretePolyAnsatz_laplacian
+#print axioms PompeiuMathlib.unitDisk_j0Sq_mode_helmholtz_identity
+#print axioms PompeiuMathlib.blowup_nondegeneracy_persistence
+#print axioms PompeiuMathlib.radial_euler_identity_homog2
+#print axioms PompeiuMathlib.schiffer_exists_point_sq_ge_half_dim
+#print axioms PompeiuMathlib.weighted_lp_continuous_universal_pompeiu
