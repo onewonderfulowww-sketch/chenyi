@@ -5,28 +5,49 @@ import PompeiuMathlib.S2GreenAndSpectral
 import PompeiuMathlib.S2AnalyticBifurcation
 import PompeiuMathlib.S3SchurAndBanachCAP
 import PompeiuMathlib.S3CAP3AndCAP5Bridge
+import PompeiuMathlib.S4WeightedBanachAndDiskWitness
+import PompeiuMathlib.S4Target6MeasurePompeiu
+import PompeiuMathlib.S4ConformalGeometryAndGreen
 
 /-!
 # Statement-Fidelity Comparator (`SolutionSpecCheck`)
 
 ## Honest Scope Notice
-- This comparator checks **definitional type equality** for the **23 proved theorems in Part II**
-  of `PompeiuMathlib.ChallengeSpecs` (`check_*` theorems below), spanning `CoreDefinitions`,
-  `IntervalArithmetic`, `GeneratedCertificates`, `KrawczykAndCurvatureBridge`,
-  `S2BesselAndSturm`, `S2GreenAndSpectral`, `S2AnalyticBifurcation`, `S3SchurAndBanachCAP`, and
-  `S3CAP3AndCAP5Bridge`. If any of those 23 proofs weakens a specification or smuggles an extra
-  hypothesis, `lake build` fails immediately.
-- **Part I's 7 main open `Target_*` propositions have NO proof terms yet** in this repository
-  and are **NOT** checked by this comparator. Their statement fidelity is verified by human
-  inspection of the analytic definitions in `CoreDefinitions.lean` and `ChallengeSpecs.lean`.
+- **Part I Proved Target (1 / 7 Targets Proved)**:
+  `check_target6_finiteMeasurePompeiu` checks **definitional type equality** for Part I Target 6
+  (`Target_FiniteMeasurePompeiu`), proved unconditionally in
+  `S4Target6MeasurePompeiu.target6_finite_measure_pompeiu`.
+- **Part I Open Targets (6 / 7 Targets Remain Open)**:
+  Part I's remaining 6 main open `Target_*` propositions (`Targets 1, 2, 3, 4, 5, 7`) have
+  **NO proof terms yet** in this repository and are **NOT** discharged by this comparator.
+  Their statement fidelity is verified by human inspection of the analytic definitions in
+  `CoreDefinitions.lean` and `ChallengeSpecs.lean`.
+- **Part II Proved Theorems & Bridges (30 Theorems)**:
+  The 30 Part II `check_*` theorems below check **definitional type equality** across
+  `CoreDefinitions`, `IntervalArithmetic`, `GeneratedCertificates`, `KrawczykAndCurvatureBridge`,
+  `S2BesselAndSturm`, `S2GreenAndSpectral`, `S2AnalyticBifurcation`, `S3SchurAndBanachCAP`,
+  `S3CAP3AndCAP5Bridge`, `S4WeightedBanachAndDiskWitness`, `S4Target6MeasurePompeiu`, and
+  `S4ConformalGeometryAndGreen`.
+  In total this file verifies **31 `check_*` definitional comparator theorems** (1 Part I + 30
+  Part II). If any proof weakens a specification or smuggles an extra hypothesis, `lake build`
+  fails immediately.
 
-At the bottom, `#print axioms` audits every verified `check_*` theorem (plus key auxiliary
-S2/S3 bridge theorems) so CI enforces ZERO `sorryAx`, ZERO `native_decide`, and ZERO custom axioms.
+At the bottom, **40 `#print axioms` directives** audit all 31 `check_*` comparator theorems plus
+9 key auxiliary S2/S3 bridge theorems so CI enforces ZERO `sorryAx`, ZERO `native_decide`, and
+ZERO custom axioms.
 -/
 
 namespace PompeiuMathlib.SolutionSpecCheck
 
 open PompeiuMathlib PompeiuMathlib.ChallengeSpecs
+
+/-! ## Part I Proved Target Comparator (1 / 7 Targets Proved; Targets 1–5, 7 Remain Open) -/
+
+theorem check_target6_finiteMeasurePompeiu :
+    ∀ (d : ℕ) (hd : 2 ≤ d), Target_FiniteMeasurePompeiu d hd :=
+  target6_finite_measure_pompeiu
+
+/-! ## Part II Proved Theorems & Bridges Comparator (30 Theorems) -/
 
 theorem check_rigidMotionImageBall : Spec_RigidMotionImageBall :=
   fun σ c r => RigidMotion.image_ball σ c r
@@ -100,8 +121,32 @@ theorem check_cap5BanachRadiiInstantiation.{u} : Spec_CAP5BanachRadiiInstantiati
 theorem check_cap5TruncatedStrictlyConvex : Spec_CAP5TruncatedStrictlyConvex :=
   cap5TruncatedPhi_strictly_convex
 
+theorem check_signedL1UniversalPompeiu : Spec_SignedL1UniversalPompeiu :=
+  @signed_l1_universal_pompeiu_ae
+
+theorem check_finiteMeasureEqOfPompeiuEq : Spec_FiniteMeasureEqOfPompeiuEq :=
+  fun hopen hne hbdd ν₁ ν₂ _ _ heq =>
+    finite_measure_eq_of_pompeiu_eq hopen hne hbdd ν₁ ν₂ heq
+
+theorem check_cap5TruncatedDomainGeometry : Spec_CAP5TruncatedDomainGeometry :=
+  ⟨cap5TruncatedDomain_isC2Domain, cap5TruncatedDomain_not_ball,
+    cap5TruncatedDomain_frontier, cap5TruncatedPhi_strictly_convex⟩
+
+theorem check_laplacianCompConformal : Spec_LaplacianCompConformal :=
+  @laplacian_comp_conformal
+
+theorem check_target3ImpliesTarget1 : Spec_Target3ImpliesTarget1 :=
+  target3_implies_target1
+
+theorem check_weightedL1BanachAlgebraAndAnalytic : Spec_WeightedL1BanachAlgebraAndAnalytic :=
+  ⟨@WeightedL1.norm_cauchyMul_le, @WeightedL1.evalSeries_analyticOnNhd_closedBall⟩
+
+theorem check_unitDiskSchifferAndNonPompeiuWitness : Spec_UnitDiskSchifferAndNonPompeiuWitness :=
+  ⟨unitDisk_isC2Domain, unitDisk_isSchifferOverdetermined, unitDisk_not_pompeiu⟩
+
 end PompeiuMathlib.SolutionSpecCheck
 
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_target6_finiteMeasurePompeiu
 #print axioms PompeiuMathlib.SolutionSpecCheck.check_rigidMotionImageBall
 #print axioms PompeiuMathlib.SolutionSpecCheck.check_schifferSolutionNonconstant
 #print axioms PompeiuMathlib.SolutionSpecCheck.check_realOrderedFieldBridge
@@ -125,6 +170,13 @@ end PompeiuMathlib.SolutionSpecCheck
 #print axioms PompeiuMathlib.SolutionSpecCheck.check_cap3AllSectorsWeylIsolation
 #print axioms PompeiuMathlib.SolutionSpecCheck.check_cap5BanachRadiiInstantiation
 #print axioms PompeiuMathlib.SolutionSpecCheck.check_cap5TruncatedStrictlyConvex
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_signedL1UniversalPompeiu
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_finiteMeasureEqOfPompeiuEq
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_cap5TruncatedDomainGeometry
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_laplacianCompConformal
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_target3ImpliesTarget1
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_weightedL1BanachAlgebraAndAnalytic
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_unitDiskSchifferAndNonPompeiuWitness
 #print axioms PompeiuMathlib.banach_ball_radii_polynomial_existence
 #print axioms PompeiuMathlib.chiral_asymmetry_open_ball_bridge
 #print axioms PompeiuMathlib.laplacian_const

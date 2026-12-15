@@ -7,5 +7,8 @@ import PompeiuMathlib.S2GreenAndSpectral
 import PompeiuMathlib.S2AnalyticBifurcation
 import PompeiuMathlib.S3SchurAndBanachCAP
 import PompeiuMathlib.S3CAP3AndCAP5Bridge
+import PompeiuMathlib.S4WeightedBanachAndDiskWitness
 import PompeiuMathlib.ChallengeSpecs
+import PompeiuMathlib.S4Target6MeasurePompeiu
+import PompeiuMathlib.S4ConformalGeometryAndGreen
 import PompeiuMathlib.SolutionSpecCheck

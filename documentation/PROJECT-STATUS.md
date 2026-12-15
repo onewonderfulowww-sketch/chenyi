@@ -12,7 +12,7 @@
 |---|---|---|---|
 | Pure-`Init` 单文件库 | `lean -DautoImplicit=false Pompeiu_Complete_Formalization.lean` | 通过 | 0 error, 0 warning, 0 `sorryAx`；128 条声明（42 纯代数 + 52 显式外部假设条件推论 + 34 `decide` 有理常数证书；不称作「主定理」或「Complete Formalization」） |
 | Pure-`Init` 模块化库 | `cd lean_formalization && lake build` | 通过 | 22 个零依赖 `Pompeiu.*` 模块 |
-| Mathlib 4 分析与 S2/S3 桥接库（11 模块） | `cd mathlib_formalization && lake build` | 通过 | 0 error, 0 warning, 0 `sorryAx`；含 Part I 的 **7 条开放主命题规格（尚无证明项）**、机生证书 `GeneratedCertificates`、S2 分析库（45 条定理）、S3 无穷维 Schur/Banach/CAP-3/CAP-5 桥与无条件 `cap5TruncatedPhi_strictly_convex`；`SolutionSpecCheck.lean` 强类型比对器目前**仅覆盖 Part II 的 23 条已证引理与 S2/S3 桥接定理**（32 条 `#print axioms` 全部标准三公理），Part I 7 条主目标保真性由人工审读定义核验 |
+| Mathlib 4 分析与 S2/S3/S4 形式化库（14 模块） | `cd mathlib_formalization && lake build` | 通过 | 0 error, 0 warning, 0 `sorryAx`；**Part I Target 6（`Target_FiniteMeasurePompeiu`）已全维无条件证毕并通过 Comparator**（其余 6 条 Part I 目标 `1–5, 7` 尚无证明项）；同时证毕全维有号 $L^1$/有限测度庞佩乌定理 B2a.1、机生 `cap5TruncatedDomain` 四项几何认证、共形拉普拉斯、`Target 3 → Target 1`、`WeightedL1 ν` 卷积 Banach 代数与单位圆盘完整 Schiffer/非庞佩乌见证，并修补了 `IsSchifferOverdetermined` 原裸 `fderiv` 跳变漏洞；`SolutionSpecCheck.lean` 现覆盖 **31 条 `check_*`（1 Part I + 30 Part II）/ 40 条 `#print axioms`**（全部标准三公理） |
 | 假设与分类自动审计 | `python scripts/audit_lean_claims.py` | 通过 | 128/128 全部解析，`sorry=0, admit=0, native_decide=0, axiom=0`；完整结构假设披露见 [`THEOREM_ASSUMPTION_AUDIT.md`](./THEOREM_ASSUMPTION_AUDIT.md) |
 | Python CAP 流水线、机生证书与负向测试 | `python scripts/verify_cap_pipeline.py && python tests/test_negative.py` | 通过 | 18/18 份脚本 Py3.11+ 语法通过、零硬编码路径、4 份机生 `certificates/*.json` 与 `GeneratedCertificates.lean` 哈希同步一致、G5 连续两次运行逐字节一致、4/4 真实扰动负向用例触发非零失败（注：Python 断言不等价于 Lean 端到端主定理证明） |
 

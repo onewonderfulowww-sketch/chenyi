@@ -6,33 +6,40 @@ import PompeiuMathlib.S2GreenAndSpectral
 import PompeiuMathlib.S2AnalyticBifurcation
 import PompeiuMathlib.S3SchurAndBanachCAP
 import PompeiuMathlib.S3CAP3AndCAP5Bridge
+import PompeiuMathlib.S4WeightedBanachAndDiskWitness
 
 /-!
 # Challenge Specifications (`ChallengeSpecs`) — Anti-Smuggling & Statement-Fidelity Target File
 
 This file contains TWO cleanly separated sections:
 
-## Part I: Unproved Open Formalization Challenges (Target Statements ONLY)
-These are the exact, unweakened Mathlib 4 statements of the main Pompeiu / Schiffer theorems
+## Part I: End-to-End Formalization Challenges (1 of 7 Proved; 6 of 7 Remain Open)
+These are the exact, unweakened Mathlib 4 statements of the 7 main Pompeiu / Schiffer theorems
 from `pompeiu_lean_gaps.md` (`P1 / S1`). They are defined strictly as `Prop` values using only
 the core analytic definitions in `CoreDefinitions.lean` — **NO `sorry`, NO custom `axiom`,
 NO bundled structure hypotheses**.
-Proving them end-to-end inside Mathlib 4 is the multi-month S2–S4 formalization roadmap.
+- **1 of 7 Part I Targets (`Target_FiniteMeasurePompeiu`, Target 6) is NOW UNCONDITIONALLY PROVED**
+  in `S4Target6MeasurePompeiu.target6_finite_measure_pompeiu` and definitionally checked by
+  `SolutionSpecCheck.check_target6_finiteMeasurePompeiu`.
+- **6 of 7 Part I Targets (`Targets 1, 2, 3, 4, 5, 7`) remain OPEN** (no proof terms yet; their
+  statement fidelity is verified by human inspection of `CoreDefinitions.lean` and this file).
 
-## Part II: Verified Challenge Specifications (Proved in this Repository)
-These are the exact target types of the 23 genuine Mathlib 4 theorems that ARE completely proved
+## Part II: Verified Challenge Specifications (30 Proved Theorems in this Repository)
+These are the exact target types of the 30 genuine Mathlib 4 theorems that ARE completely proved
 in `CoreDefinitions.lean`, `IntervalArithmetic.lean`, `GeneratedCertificates.lean`,
 `KrawczykAndCurvatureBridge.lean`, `S2BesselAndSturm.lean`, `S2GreenAndSpectral.lean`,
-`S2AnalyticBifurcation.lean`, `S3SchurAndBanachCAP.lean`, and `S3CAP3AndCAP5Bridge.lean`.
-`SolutionSpecCheck.lean` acts as a strict definitional comparator asserting that every solved
-theorem matches its challenge specification identically.
+`S2AnalyticBifurcation.lean`, `S3SchurAndBanachCAP.lean`, `S3CAP3AndCAP5Bridge.lean`,
+`S4WeightedBanachAndDiskWitness.lean`, `S4Target6MeasurePompeiu.lean`, and
+`S4ConformalGeometryAndGreen.lean`.
+`SolutionSpecCheck.lean` acts as a strict definitional comparator asserting that Target 6 plus
+every solved Part II theorem matches its challenge specification identically.
 -/
 
 namespace PompeiuMathlib.ChallengeSpecs
 
 open Set MeasureTheory
 
-/-! ## Part I: Open End-to-End Formalization Targets (Stated in Full Mathlib 4, NOT YET PROVED) -/
+/-! ## Part I: End-to-End Formalization Targets (Target 6 PROVED; Targets 1–5, 7 OPEN) -/
 
 /--
 **Target 1 (Main 2D Pompeiu Counterexample Existence)**:
@@ -55,8 +62,10 @@ def Target_MainPompeiuCounterexample2D : Prop :=
 There exists a bounded open connected `C²` domain `Ω ⊂ ℝ²` with connected exterior
 (`IsC2Domain Ω`), NOT congruent to a ball (`¬ CongruentToBall Ω`), admitting a positive
 eigenvalue `μ > 0` and a `C²(Ω̄)` solution `u` of the overdetermined Schiffer problem
-`Δu + μu = 0` in `Ω`, `u = 1` and `∇u = 0` on `∂Ω` (`IsSchifferOverdetermined Ω u μ`, where
-`∇u = 0` on `∂Ω` is equivalent to `∂_ν u = 0` because `Ω` has a `C²` boundary).
+`Δu + μu = 0` in `Ω`, `u = 1` and intrinsic closure gradient
+`HasFDerivWithinAt u (0 : Euc 2 →L[ℝ] ℝ) (closure Ω) x` on `∂Ω` (`IsSchifferOverdetermined Ω u μ`,
+which prevents Mathlib's `fderiv` junk-value loophole and is equivalent to `∂_ν u = 0` because
+`Ω` has a `C²` boundary).
 
 **Non-triviality check**: `(Ω, u, μ)` are tightly coupled: balls fail `¬ CongruentToBall Ω`,
 constant `u` is ruled out mechanically by `schiffer_solution_nonconstant` (`0 < μ`, `u|_{∂Ω} = 1`,
@@ -133,7 +142,9 @@ def Target_SchifferPompeiuEquivalence (d : ℕ) (_hd : 2 ≤ d) : Prop :=
     (¬ HasPompeiuProperty Ω ↔ ∃ (u : Euc d → ℝ) (μ : ℝ), IsSchifferOverdetermined Ω u μ)
 
 /--
-**Target 6 (Universal Positive Finite Radon Measure Pompeiu Property — Theorem B2a.1)**:
+**Target 6 (Universal Positive Finite Radon Measure Pompeiu Property — Theorem B2a.1)**
+`[STATUS: UNCONDITIONALLY PROVED in S4Target6MeasurePompeiu.target6_finite_measure_pompeiu and
+verified by SolutionSpecCheck.check_target6_finiteMeasurePompeiu]`:
 For every dimension `d ≥ 2` (`2 ≤ d`), every bounded open connected domain `Ω ⊂ ℝ^d` with
 connected exterior (`IsBoundedDomain Ω`, without requiring `C²` boundary regularity) satisfies
 the positive finite Radon / Borel measure Pompeiu property
@@ -344,5 +355,46 @@ def Spec_CAP5BanachRadiiInstantiation.{u} : Prop :=
 
 def Spec_CAP5TruncatedStrictlyConvex : Prop :=
   IsStrictlyConvexConformalBoundary cap5TruncatedPhi (29 / 100)
+
+def Spec_SignedL1UniversalPompeiu : Prop :=
+  ∀ {d : ℕ} {Ω : Set (Euc d)},
+    IsOpen Ω → Ω.Nonempty → Bornology.IsBounded Ω →
+    ∀ {f : Euc d → ℝ}, Integrable f volume →
+      (∀ σ : RigidMotion d, σ.IsOrientationPreserving → pompeiuIntegral Ω f σ = 0) →
+      f =ᵐ[volume] 0
+
+def Spec_FiniteMeasureEqOfPompeiuEq : Prop :=
+  ∀ {d : ℕ} {Ω : Set (Euc d)},
+    IsOpen Ω → Ω.Nonempty → Bornology.IsBounded Ω →
+    ∀ (ν₁ ν₂ : Measure (Euc d)) [IsFiniteMeasure ν₁] [IsFiniteMeasure ν₂],
+      (∀ b : Euc d, ν₁ ((fun x : Euc d => x + b) '' Ω) = ν₂ ((fun x : Euc d => x + b) '' Ω)) →
+      ν₁ = ν₂
+
+def Spec_CAP5TruncatedDomainGeometry : Prop :=
+  let Ω := (fun z : ℂ => complexToEuc2 (cap5TruncatedPhi z)) '' Metric.ball (0 : ℂ) 1
+  IsC2Domain Ω ∧
+  ¬ CongruentToBall Ω ∧
+  frontier Ω = (fun z : ℂ => complexToEuc2 (cap5TruncatedPhi z)) '' Metric.sphere (0 : ℂ) 1 ∧
+  IsStrictlyConvexConformalBoundary cap5TruncatedPhi (29 / 100)
+
+def Spec_LaplacianCompConformal : Prop :=
+  ∀ {Φ : ℂ → ℂ} {u : Euc 2 → ℝ} {z : ℂ},
+    AnalyticAt ℂ Φ z →
+    ContDiffAt ℝ 2 u (complexToEuc2 (Φ z)) →
+    laplacian (fun x : Euc 2 => u (complexToEuc2 (Φ (complexToEuc2.symm x)))) (complexToEuc2 z) =
+      ‖deriv Φ z‖ ^ 2 * laplacian u (complexToEuc2 (Φ z))
+
+def Spec_Target3ImpliesTarget1 : Prop :=
+  Target_StrictlyConvex2DCounterexample → Target_MainPompeiuCounterexample2D
+
+def Spec_WeightedL1BanachAlgebraAndAnalytic : Prop :=
+  (∀ {ν : ℝ} (a b : WeightedL1 ν), ‖WeightedL1.cauchyMul a b‖ ≤ ‖a‖ * ‖b‖) ∧
+  (∀ {ν : ℝ}, 1 < ν → ∀ a : WeightedL1 ν,
+    AnalyticOnNhd ℂ (WeightedL1.evalSeries a) (Metric.closedBall (0 : ℂ) 1))
+
+def Spec_UnitDiskSchifferAndNonPompeiuWitness : Prop :=
+  IsC2Domain (Metric.ball (0 : Euc 2) 1) ∧
+  (∃ (u : Euc 2 → ℝ) (μ : ℝ), IsSchifferOverdetermined (Metric.ball (0 : Euc 2) 1) u μ) ∧
+  ¬ HasPompeiuProperty (Metric.ball (0 : Euc 2) 1)
 
 end PompeiuMathlib.ChallengeSpecs

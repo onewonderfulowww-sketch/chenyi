@@ -259,23 +259,35 @@ noncomputable def laplacian {d : ℕ} (u : Euc d → ℝ) (x : Euc d) : ℝ :=
 /--
 Schiffer overdetermined Neumann eigenvalue problem on a domain `Ω`:
 `0 < μ`, `u ∈ C²(Ω̄)` (`ContDiffOn ℝ 2 u (closure Ω)`), `Δu + μu = 0` in `Ω`,
-`u = 1` on `∂Ω`, and `fderiv ℝ u = 0` on `∂Ω`.
+`u = 1` on `∂Ω`, and the intrinsic closure Fréchet derivative vanishes on `∂Ω`:
+`∀ x ∈ frontier Ω, HasFDerivWithinAt u (0 : Euc d →L[ℝ] ℝ) (closure Ω) x`.
 
-**Equivalence premise (`∂_ν u|_{∂Ω} = 0` vs. `fderiv ℝ u|_{∂Ω} = 0`)**:
+**Why `HasFDerivWithinAt u 0 (closure Ω) x` instead of bare `fderiv ℝ u x = 0`**:
+Under `ContDiffOn ℝ 2 u (closure Ω)`, a function `u : Euc d → ℝ` is unconstrained outside
+`closure Ω`. If `u` is extended discontinuously across `frontier Ω`, then `¬ DifferentiableAt ℝ u x`
+at every `x ∈ frontier Ω`, causing Mathlib's totalized `fderiv ℝ u x` to return the junk value `0`
+via `fderiv_zero_of_not_differentiableAt` even when the true interior normal derivative `∂_ν u` is
+nonzero (e.g., `u(x) = ‖x‖²` inside the unit disk and `u(x) = 2` outside would vacuously satisfy
+bare `fderiv ℝ u x = 0` on `∂B`, breaking Green's second identity). Using
+`HasFDerivWithinAt u (0 : Euc d →L[ℝ] ℝ) (closure Ω) x` is completely intrinsic to `closure Ω`,
+eliminates the discontinuous-extension junk-value loophole, and is implied by any globally
+differentiable extension with `fderiv ℝ u x = 0`.
+
+**Equivalence premise (`∂_ν u|_{∂Ω} = 0` vs. `HasFDerivWithinAt u 0 (closure Ω) x`)**:
 On a `C²` domain (`IsC2Domain Ω`) with `u ∈ C²(Ω̄)` (`ContDiffOn ℝ 2 u (closure Ω)`),
 the constant Dirichlet boundary condition `u|_{∂Ω} = 1` forces all tangential derivatives of `u`
 along the `C²` hypersurface `∂Ω` to vanish. Therefore the classical homogeneous Neumann
-condition `∂_ν u|_{∂Ω} = 0` is equivalent to the vanishing of the full Fréchet gradient
-`∀ x ∈ frontier Ω, fderiv ℝ u x = 0`. Without `C²` boundary regularity, the pointwise outward
-normal derivative `∂_ν u` may not even exist on `∂Ω`; this is why Targets 2–5 in
-`ChallengeSpecs.lean` explicitly assume `IsC2Domain Ω`.
+condition `∂_ν u|_{∂Ω} = 0` is equivalent to the vanishing of the full intrinsic closure Fréchet
+gradient `∀ x ∈ frontier Ω, HasFDerivWithinAt u (0 : Euc d →L[ℝ] ℝ) (closure Ω) x`. Without `C²`
+boundary regularity, the pointwise outward normal derivative `∂_ν u` may not even exist on `∂Ω`;
+this is why Targets 2–5 in `ChallengeSpecs.lean` explicitly assume `IsC2Domain Ω`.
 -/
 def IsSchifferOverdetermined {d : ℕ} (Ω : Set (Euc d)) (u : Euc d → ℝ) (μ : ℝ) : Prop :=
   0 < μ ∧
   ContDiffOn ℝ 2 u (closure Ω) ∧
   (∀ x ∈ Ω, laplacian u x + μ * u x = 0) ∧
   (∀ x ∈ frontier Ω, u x = 1) ∧
-  (∀ x ∈ frontier Ω, fderiv ℝ u x = 0)
+  (∀ x ∈ frontier Ω, HasFDerivWithinAt u (0 : Euc d →L[ℝ] ℝ) (closure Ω) x)
 
 /-! ## 4. Symmetry Group `Sym(Ω)`, Trivial Symmetry `Sym = {I}`, and 2D Conformal Curvature -/
 

@@ -296,17 +296,20 @@ theorem pompeiuIntegral_eq_pullback {d : ℕ} (Ω : Set (Euc d)) (f : Euc d → 
 
 /--
 **Green's Second Identity Predicate on `Ω ⊂ ℝ^d` for Schiffer Boundary Data**:
-For any `u ∈ C²(Ω̄)` with constant boundary value `u = 1` and vanishing gradient `∇u = 0` on `∂Ω`,
-and any globally `C²` test function `w : Euc d → ℝ`,
+For any `u ∈ C²(Ω̄)` with constant boundary value `u = 1` and vanishing intrinsic closure gradient
+`HasFDerivWithinAt u (0 : Euc d →L[ℝ] ℝ) (closure Ω) x` on `∂Ω`, and any globally `C²` test
+function `w : Euc d → ℝ`,
 `∫_Ω (u Δw - w Δu) = ∫_Ω Δw`.
 (Classically, Green's second identity yields `∫_Ω (u Δw - w Δu) = ∫_{∂Ω} (u ∂_ν w - w ∂_ν u) =
-∫_{∂Ω} ∂_ν w = ∫_Ω Δw` by the Divergence Theorem.)
+∫_{∂Ω} ∂_ν w = ∫_Ω Δw` by the Divergence Theorem. Using `HasFDerivWithinAt u 0 (closure Ω) x`
+avoids Mathlib's `fderiv_zero_of_not_differentiableAt` junk value on discontinuous extensions
+outside `closure Ω`.)
 -/
 def SatisfiesGreenSecondId {d : ℕ} (Ω : Set (Euc d)) : Prop :=
   ∀ (u w : Euc d → ℝ),
     ContDiffOn ℝ 2 u (closure Ω) →
     (∀ x ∈ frontier Ω, u x = 1) →
-    (∀ x ∈ frontier Ω, fderiv ℝ u x = 0) →
+    (∀ x ∈ frontier Ω, HasFDerivWithinAt u (0 : Euc d →L[ℝ] ℝ) (closure Ω) x) →
     ContDiff ℝ 2 w →
     ∫ x in Ω, (u x * laplacian w x - w x * laplacian u x) = ∫ x in Ω, laplacian w x
 
