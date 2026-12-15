@@ -6,7 +6,7 @@
 pompeiu-schiffer-lean4/
 ├── Pompeiu_Complete_Formalization.lean     # [Layer 1] 零依赖纯 Init 单文件版（42 代数引理 + 52 条件推论 + 34 decide 有理证书）
 ├── lean_formalization/                     # [Layer 1] 对应的 22 模块 Lake 包（与单文件同源）
-├── mathlib_formalization/                  # [Layer 2] Mathlib 4.16.0 真分析定义、S2/S3/S4 形式化库（14 模块）
+├── mathlib_formalization/                  # [Layer 2] Mathlib 4.16.0 真分析定义、S2/S3/S4 形式化库（16 模块）
 │   └── PompeiuMathlib/
 │       ├── CoreDefinitions.lean            #   ℝ, ℂ, Euc d, IsC2Domain, HasFDerivWithinAt, volume, ∫, laplacian, IsSchifferOverdetermined, HasPompeiuProperty, Sym(Ω), dimH
 │       ├── IntervalArithmetic.lean         #   RatInterval 有理端点实区间四则/除法/包含的真 ℝ 包容性定理
@@ -19,9 +19,11 @@ pompeiu-schiffer-lean4/
 │       ├── S3CAP3AndCAP5Bridge.lean        #   [S3] 机生 CAP-3 全 8 扇区 Weyl/Schur 桥、CAP-5 Banach 实例化与无条件 cap5TruncatedPhi_strictly_convex
 │       ├── S4Target6MeasurePompeiu.lean    #   [S4] 无条件证毕 Part I Target 6 + 全维有号 L¹ 与有号有限 Borel 测度庞佩乌定理（B2a.1）
 │       ├── S4ConformalGeometryAndGreen.lean #  [S4] 共形 IsC2Domain、cap5TruncatedDomain 四项认证、共形拉普拉斯、圆盘/共形 Green 与无条件 Target 3 → Target 1
-│       ├── S4WeightedBanachAndDiskWitness.lean # [S4] 完备加权卷积 Banach 代数 WeightedL1 ν + 单位圆盘完整 Schiffer/非庞佩乌见证（46 条）
-│       ├── ChallengeSpecs.lean             #   独立无夹带的目标命题（Part I：Target 6 已证，6 条开放；Part II：30 条已证规格）
-│       └── SolutionSpecCheck.lean          #   强类型定义等价比对器（1 条 Part I Target 6 + 30 条 Part II = 31 条 check_*）+ 40 条 #print axioms
+│       ├── S4WeightedBanachAndDiskWitness.lean # [S4] 完备加权卷积 Banach 代数 WeightedL1 ν + 2D 单位圆盘完整 Schiffer/非庞佩乌见证（46 条）
+│       ├── S4ConvexGreenAndHighDimWitness.lean # [S4] 全维凸域 Green 第二恒等式、Target 5 正向、全维球 IsC2Domain 与 3D 球完整见证（27 条）
+│       ├── S4DiskPolynomialInverseLaplacian.lean # [S4] 圆盘多项式拉普拉斯公式、调和正交逆算子 K₀、WeightedL1 范数界与共形推前等价（51 条）
+│       ├── ChallengeSpecs.lean             #   独立无夹带的目标命题（Part I：Target 6 已证，6 条开放；Part II：36 条已证规格）
+│       └── SolutionSpecCheck.lean          #   强类型定义等价比对器（1 条 Part I Target 6 + 36 条 Part II = 37 条 check_*）+ 50 条 #print axioms
 ├── cap_certifiers/                         # [Layer 3] 18 份 Python mpmath.iv CAP 脚本 + cert_utils.py + requirements.txt + requirements-lock.txt
 ├── certificates/                           # [C3] 实跑生成的机生 JSON 区间证书（cap3/cap5/f3/g5，含脚本 SHA-256）
 ├── tests/
@@ -50,5 +52,5 @@ pompeiu-schiffer-lean4/
 ## 三层信任边界（Trust Boundary）
 
 1. **Layer 1（Pure-`Init`）**：仅依赖 Lean 4.16.0 内核，编译约 8–20 秒；适合快速核验纯代数恒等式、显式带外部解析前提的条件结构推论与通分后的有理常数不等式，但**不包含 `ℝ`、测度或微分算子**，**不称作「主定理」或「Complete Formalization」**。完整假设字段披露见 [`THEOREM_ASSUMPTION_AUDIT.md`](./THEOREM_ASSUMPTION_AUDIT.md)。
-2. **Layer 2（Mathlib 4）**：建立在 `mathlib4 @ v4.16.0` 的真实实数、复数、欧氏空间、Lebesgue 测度、Bochner 积分、Fréchet 导数（内蕴 `HasFDerivWithinAt`）与 Hausdorff 维数之上；给出了无夹带假设的 7 条庞佩乌/Schiffer 主命题精确陈述（Part I：**其中 Target 6 `Target_FiniteMeasurePompeiu` 已全维无条件证毕**，其余 6 条 `Targets 1–5, 7` 仍开放），并在真 `ℝ` 上零 `sorry` 证出了 S2 真分析库（45 条）、S3 无穷维 Banach/Schur/Weyl/CAP-3/CAP-5 桥、S4 有号 $L^1$/测度定理 B2a.1、共形拉普拉斯、`Target 3 → Target 1`、`WeightedL1 ν` 与单位圆盘完整 Schiffer 见证。**Comparator 边界**：`SolutionSpecCheck.lean` 强类型比对器现覆盖 **1 条 Part I 已证目标（Target 6）+ 30 条 Part II 定理/桥 = 31 条 `check_*`（40 条 `#print axioms` 审计）**；其余 6 条未证 Part I 目标仅含 `Prop` 规格陈述，其保真性由人工审读定义核验。
+2. **Layer 2（Mathlib 4）**：建立在 `mathlib4 @ v4.16.0` 的真实实数、复数、欧氏空间、Lebesgue 测度、Bochner 积分、Fréchet 导数（内蕴 `HasFDerivWithinAt`）与 Hausdorff 维数之上；给出了无夹带假设的 7 条庞佩乌/Schiffer 主命题精确陈述（Part I：**其中 Target 6 `Target_FiniteMeasurePompeiu` 已全维无条件证毕**，其余 6 条 `Targets 1–5, 7` 仍开放），并在真 `ℝ` 上零 `sorry` 证出了 S2 真分析库（45 条）、S3 无穷维 Banach/Schur/Weyl/CAP-3/CAP-5 桥、S4 五模块（有号 $L^1$/测度定理 B2a.1、共形拉普拉斯/`Target 3 → Target 1`、`WeightedL1 ν`+2D 圆盘见证、全维凸域 Green/Target 5 正向+3D 球见证、圆盘多项式逆算子 `K₀`+共形推前等价）。**Comparator 边界**：`SolutionSpecCheck.lean` 强类型比对器现覆盖 **1 条 Part I 已证目标（Target 6）+ 36 条 Part II 定理/桥 = 37 条 `check_*`（50 条 `#print axioms` 审计）**；其余 6 条未证 Part I 目标仅含 `Prop` 规格陈述，其保真性由人工审读定义核验。
 3. **Layer 3（Python `mpmath.iv` CAP）**：负责高精度（35–490 dps）有向舍入 Bessel / ODE / Schur 补数值区间计算、生成机器可读 `certificates/*.json` 及冻结候选域几何核验；其脚本通过验证的是 **Python 运行时区间断言**，**不等价于 Lean 4 端到端内核证明**（完整高维 PDE/无穷级数残差内核验证属 S4 开放路线）。同时，G3（$\operatorname{Sym}=\{I\}$）脚本目前仅完成冻结候选域的几何、曲率、开球无对称性与 Noether–Gram 核验，**全无穷维 Stage-2 存在性 CAP-7 仍属开放问题**。

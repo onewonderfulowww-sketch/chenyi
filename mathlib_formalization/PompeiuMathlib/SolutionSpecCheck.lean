@@ -6,8 +6,10 @@ import PompeiuMathlib.S2AnalyticBifurcation
 import PompeiuMathlib.S3SchurAndBanachCAP
 import PompeiuMathlib.S3CAP3AndCAP5Bridge
 import PompeiuMathlib.S4WeightedBanachAndDiskWitness
+import PompeiuMathlib.S4ConvexGreenAndHighDimWitness
 import PompeiuMathlib.S4Target6MeasurePompeiu
 import PompeiuMathlib.S4ConformalGeometryAndGreen
+import PompeiuMathlib.S4DiskPolynomialInverseLaplacian
 
 /-!
 # Statement-Fidelity Comparator (`SolutionSpecCheck`)
@@ -22,18 +24,20 @@ import PompeiuMathlib.S4ConformalGeometryAndGreen
   **NO proof terms yet** in this repository and are **NOT** discharged by this comparator.
   Their statement fidelity is verified by human inspection of the analytic definitions in
   `CoreDefinitions.lean` and `ChallengeSpecs.lean`.
-- **Part II Proved Theorems & Bridges (30 Theorems)**:
-  The 30 Part II `check_*` theorems below check **definitional type equality** across
-  `CoreDefinitions`, `IntervalArithmetic`, `GeneratedCertificates`, `KrawczykAndCurvatureBridge`,
-  `S2BesselAndSturm`, `S2GreenAndSpectral`, `S2AnalyticBifurcation`, `S3SchurAndBanachCAP`,
-  `S3CAP3AndCAP5Bridge`, `S4WeightedBanachAndDiskWitness`, `S4Target6MeasurePompeiu`, and
-  `S4ConformalGeometryAndGreen`.
-  In total this file verifies **31 `check_*` definitional comparator theorems** (1 Part I + 30
+- **Part II Proved Theorems & Bridges (36 Theorems)**:
+  The 36 Part II `check_*` theorems below check **definitional type equality** across all 14
+  proof modules (`CoreDefinitions`, `IntervalArithmetic`, `GeneratedCertificates`,
+  `KrawczykAndCurvatureBridge`, `S2BesselAndSturm`, `S2GreenAndSpectral`,
+  `S2AnalyticBifurcation`, `S3SchurAndBanachCAP`, `S3CAP3AndCAP5Bridge`,
+  `S4WeightedBanachAndDiskWitness`, `S4ConvexGreenAndHighDimWitness`,
+  `S4Target6MeasurePompeiu`, `S4ConformalGeometryAndGreen`, and
+  `S4DiskPolynomialInverseLaplacian`).
+  In total this file verifies **37 `check_*` definitional comparator theorems** (1 Part I + 36
   Part II). If any proof weakens a specification or smuggles an extra hypothesis, `lake build`
   fails immediately.
 
-At the bottom, **40 `#print axioms` directives** audit all 31 `check_*` comparator theorems plus
-9 key auxiliary S2/S3 bridge theorems so CI enforces ZERO `sorryAx`, ZERO `native_decide`, and
+At the bottom, **50 `#print axioms` directives** audit all 37 `check_*` comparator theorems plus
+13 key auxiliary S2/S3/S4 theorems so CI enforces ZERO `sorryAx`, ZERO `native_decide`, and
 ZERO custom axioms.
 -/
 
@@ -144,6 +148,27 @@ theorem check_weightedL1BanachAlgebraAndAnalytic : Spec_WeightedL1BanachAlgebraA
 theorem check_unitDiskSchifferAndNonPompeiuWitness : Spec_UnitDiskSchifferAndNonPompeiuWitness :=
   ⟨unitDisk_isC2Domain, unitDisk_isSchifferOverdetermined, unitDisk_not_pompeiu⟩
 
+theorem check_convexSatisfiesGreenSecondId : Spec_ConvexSatisfiesGreenSecondId :=
+  @convex_satisfiesGreenSecondId
+
+theorem check_target5ForwardConvex : Spec_Target5ForwardConvex :=
+  @target5_forward_convex
+
+theorem check_unitBallAllDimIsC2Domain : Spec_UnitBallAllDimIsC2Domain :=
+  @unitBall_isC2Domain
+
+theorem check_unitBall3DSchifferAndNonPompeiuWitness :
+    Spec_UnitBall3DSchifferAndNonPompeiuWitness :=
+  ⟨unitBall3D_isC2Domain, unitBall3D_isSchifferOverdetermined, unitBall3D_not_pompeiu⟩
+
+theorem check_schifferAnsatzBoundaryConditions : Spec_SchifferAnsatzBoundaryConditions :=
+  @schiffer_ansatz_boundary_conditions
+
+theorem check_conformalSchifferOfDiskSolution : Spec_ConformalSchifferOfDiskSolution := by
+  intro Φ c hc0 hc hΦ0 hΦ_an hΦ_deriv U μ hμ hU_c2 hU_pde hU_bd hU_grad
+  exact ⟨conformalPushforward Φ U,
+    conformal_schiffer_of_disk_solution hc0 hc hΦ0 hΦ_an hΦ_deriv hμ hU_c2 hU_pde hU_bd hU_grad⟩
+
 end PompeiuMathlib.SolutionSpecCheck
 
 #print axioms PompeiuMathlib.SolutionSpecCheck.check_target6_finiteMeasurePompeiu
@@ -177,6 +202,12 @@ end PompeiuMathlib.SolutionSpecCheck
 #print axioms PompeiuMathlib.SolutionSpecCheck.check_target3ImpliesTarget1
 #print axioms PompeiuMathlib.SolutionSpecCheck.check_weightedL1BanachAlgebraAndAnalytic
 #print axioms PompeiuMathlib.SolutionSpecCheck.check_unitDiskSchifferAndNonPompeiuWitness
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_convexSatisfiesGreenSecondId
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_target5ForwardConvex
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_unitBallAllDimIsC2Domain
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_unitBall3DSchifferAndNonPompeiuWitness
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_schifferAnsatzBoundaryConditions
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_conformalSchifferOfDiskSolution
 #print axioms PompeiuMathlib.banach_ball_radii_polynomial_existence
 #print axioms PompeiuMathlib.chiral_asymmetry_open_ball_bridge
 #print axioms PompeiuMathlib.laplacian_const
@@ -186,3 +217,7 @@ end PompeiuMathlib.SolutionSpecCheck
 #print axioms PompeiuMathlib.cap3_block_schur_interval_bridge
 #print axioms PompeiuMathlib.cap3_k0_above_first_bessel_zeros
 #print axioms PompeiuMathlib.cap5TruncatedPhi_nonlinear
+#print axioms PompeiuMathlib.laplacian_diskModeRe
+#print axioms PompeiuMathlib.invLapK0Re_zero_trace_iff_harmonic_orthogonal
+#print axioms PompeiuMathlib.conformal_schiffer_iff_disk_weighted_helmholtz
+#print axioms PompeiuMathlib.opNorm_k0CLM_le

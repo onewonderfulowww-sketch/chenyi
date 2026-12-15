@@ -24,13 +24,14 @@ NO bundled structure hypotheses**.
 - **6 of 7 Part I Targets (`Targets 1, 2, 3, 4, 5, 7`) remain OPEN** (no proof terms yet; their
   statement fidelity is verified by human inspection of `CoreDefinitions.lean` and this file).
 
-## Part II: Verified Challenge Specifications (30 Proved Theorems in this Repository)
-These are the exact target types of the 30 genuine Mathlib 4 theorems that ARE completely proved
+## Part II: Verified Challenge Specifications (36 Proved Theorems in this Repository)
+These are the exact target types of the 36 genuine Mathlib 4 theorems that ARE completely proved
 in `CoreDefinitions.lean`, `IntervalArithmetic.lean`, `GeneratedCertificates.lean`,
 `KrawczykAndCurvatureBridge.lean`, `S2BesselAndSturm.lean`, `S2GreenAndSpectral.lean`,
 `S2AnalyticBifurcation.lean`, `S3SchurAndBanachCAP.lean`, `S3CAP3AndCAP5Bridge.lean`,
-`S4WeightedBanachAndDiskWitness.lean`, `S4Target6MeasurePompeiu.lean`, and
-`S4ConformalGeometryAndGreen.lean`.
+`S4WeightedBanachAndDiskWitness.lean`, `S4ConvexGreenAndHighDimWitness.lean`,
+`S4Target6MeasurePompeiu.lean`, `S4ConformalGeometryAndGreen.lean`, and
+`S4DiskPolynomialInverseLaplacian.lean`.
 `SolutionSpecCheck.lean` acts as a strict definitional comparator asserting that Target 6 plus
 every solved Part II theorem matches its challenge specification identically.
 -/
@@ -396,5 +397,49 @@ def Spec_UnitDiskSchifferAndNonPompeiuWitness : Prop :=
   IsC2Domain (Metric.ball (0 : Euc 2) 1) ∧
   (∃ (u : Euc 2 → ℝ) (μ : ℝ), IsSchifferOverdetermined (Metric.ball (0 : Euc 2) 1) u μ) ∧
   ¬ HasPompeiuProperty (Metric.ball (0 : Euc 2) 1)
+
+def Spec_ConvexSatisfiesGreenSecondId : Prop :=
+  ∀ {d : ℕ} {Ω : Set (Euc d)},
+    IsOpen Ω → Bornology.IsBounded Ω → Convex ℝ Ω → SatisfiesGreenSecondId Ω
+
+def Spec_Target5ForwardConvex : Prop :=
+  ∀ {d : ℕ}, 1 ≤ d →
+    ∀ {Ω : Set (Euc d)}, IsOpen Ω → Bornology.IsBounded Ω → Convex ℝ Ω →
+      (∃ (u : Euc d → ℝ) (μ : ℝ), IsSchifferOverdetermined Ω u μ) →
+      ¬ HasPompeiuProperty Ω
+
+def Spec_UnitBallAllDimIsC2Domain : Prop :=
+  ∀ {d : ℕ}, 2 ≤ d → IsC2Domain (Metric.ball (0 : Euc d) 1)
+
+def Spec_UnitBall3DSchifferAndNonPompeiuWitness : Prop :=
+  IsC2Domain (Metric.ball (0 : Euc 3) 1) ∧
+  (∃ (u : Euc 3 → ℝ) (μ : ℝ), IsSchifferOverdetermined (Metric.ball (0 : Euc 3) 1) u μ) ∧
+  ¬ HasPompeiuProperty (Metric.ball (0 : Euc 3) 1)
+
+def Spec_SchifferAnsatzBoundaryConditions : Prop :=
+  ∀ {g : Euc 2 → ℝ},
+    ContDiffOn ℝ 2 g (Metric.closedBall (0 : Euc 2) 1) →
+    let u : Euc 2 → ℝ := fun x => 1 + (1 - ‖x‖ ^ 2) ^ 2 * g x
+    ContDiffOn ℝ 2 u (closure (Metric.ball (0 : Euc 2) 1)) ∧
+    (∀ x ∈ frontier (Metric.ball (0 : Euc 2) 1), u x = 1) ∧
+    (∀ x ∈ frontier (Metric.ball (0 : Euc 2) 1),
+      HasFDerivWithinAt u (0 : Euc 2 →L[ℝ] ℝ) (closure (Metric.ball (0 : Euc 2) 1)) x)
+
+def Spec_ConformalSchifferOfDiskSolution : Prop :=
+  ∀ {Φ : ℂ → ℂ} {c : ℝ},
+    0 ≤ c → c < 1 / 4 →
+    Φ 0 = 0 →
+    AnalyticOnNhd ℂ Φ (Metric.closedBall (0 : ℂ) 1) →
+    (∀ z ∈ Metric.closedBall (0 : ℂ) 1, ‖deriv Φ z - 1‖ ≤ c) →
+    ∀ {U : Euc 2 → ℝ} {μ : ℝ},
+      0 < μ →
+      ContDiffOn ℝ 2 U (Metric.closedBall (0 : Euc 2) 1) →
+      (∀ x ∈ Metric.ball (0 : Euc 2) 1,
+        laplacian U x + μ * ‖deriv Φ (complexToEuc2.symm x)‖ ^ 2 * U x = 0) →
+      (∀ x ∈ Metric.sphere (0 : Euc 2) 1, U x = 1) →
+      (∀ x ∈ Metric.sphere (0 : Euc 2) 1,
+        HasFDerivWithinAt U (0 : Euc 2 →L[ℝ] ℝ) (Metric.closedBall (0 : Euc 2) 1) x) →
+      let Ω : Set (Euc 2) := (fun z : ℂ => complexToEuc2 (Φ z)) '' Metric.ball (0 : ℂ) 1
+      ∃ u : Euc 2 → ℝ, IsSchifferOverdetermined Ω u μ ∧ ¬ HasPompeiuProperty Ω
 
 end PompeiuMathlib.ChallengeSpecs
