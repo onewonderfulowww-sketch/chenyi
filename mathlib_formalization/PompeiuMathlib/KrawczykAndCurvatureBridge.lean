@@ -2,6 +2,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Topology.MetricSpace.Contracting
 import PompeiuMathlib.CoreDefinitions
 import PompeiuMathlib.IntervalArithmetic
+import PompeiuMathlib.GeneratedCertificates
 
 /-!
 # Verified CAP Bridge Theorems over Mathlib `ℝ`
@@ -17,8 +18,9 @@ This module closes the numerical-to-analytic bridge gap (`P1 / S3` in `pompeiu_l
    imply a **UNIQUE** true fixed point `x* ∈ closedBall x0 r`.
 3. **Conformal Curvature Positivity Bridge (`conformal_curvature_pos_of_interval_cert`)**:
    Bridges rational interval bounds on `‖Φ'‖` and `Re(e^{iθ} Φ'' / Φ')` directly to the
-   true real curvature `conformalCurvature Φ' Φ'' eθ ≥ c > 0`, instantiated with the
-   CAP-5 `D_182` certified rational floor `350255 / 1000000`.
+   true real curvature `conformalCurvature Φ' Φ'' eθ ≥ c > 0`, instantiated directly from the
+   machine-generated CAP-5 `D_182` certificate constants in `GeneratedCertificates.lean`
+   (`cap5_norm_phi_prime_interval`, `cap5_re_ratio_interval`, `cap5_kappa_floor_rat`).
 4. **Chiral Open-Ball Asymmetry Bridge (`chiral_asymmetry_open_ball_bridge`)**:
    Proves that a positive asymmetry lower bound `χ(r̄) ≥ c` plus a perturbation bound
    `‖r* - r̄‖ < δ` with `L * δ < c` guarantees strict asymmetry `χ(r*) > 0` across the
@@ -274,21 +276,27 @@ theorem conformal_curvature_pos_of_interval_cert
 
 /--
 **CAP-5 `D_182` Curvature Floor Instantiation**:
-When the certified rational bounds for `Ω_{D_{182}}^*` hold (`‖Φ'‖ ∈ [996235/10^6, 1003765/10^6]`
-and `1 + Re(e^{iθ} Φ''/Φ') ≥ 351574/10^6`), the bridge theorem produces the strict real curvature
-floor `350255 / 1000000 < κ(θ)` directly in `ℝ`.
+Directly consumes the machine-generated CAP-5 rational certificate enclosures
+`cap5_norm_phi_prime_interval`, `cap5_re_ratio_interval`, `cap5_kappa_floor_rat`, and
+`cap5_curvature_ratio_pos` from `GeneratedCertificates.lean` (zero hand-copied literals)
+to certify `(cap5_kappa_floor_rat : ℝ) ≤ κ(θ)` and strict positivity `0 < κ(θ)` in `ℝ`.
 -/
 theorem cap5_d182_curvature_bridge_cert (Φ' Φ'' eθ : ℂ)
-    (hnorm : RatInterval.mem ‖Φ'‖ ⟨996235 / 1000000, 1003765 / 1000000, by norm_num⟩)
-    (hre : RatInterval.mem (eθ * Φ'' / Φ').re ⟨-648426 / 1000000, 700000 / 1000000, by norm_num⟩) :
-    (350255 / 1000000 : ℝ) < conformalCurvature Φ' Φ'' eθ := by
+    (hnorm : RatInterval.mem ‖Φ'‖ cap5_norm_phi_prime_interval)
+    (hre : RatInterval.mem (eθ * Φ'' / Φ').re cap5_re_ratio_interval) :
+    (cap5_kappa_floor_rat : ℝ) ≤ conformalCurvature Φ' Φ'' eθ ∧
+    0 < conformalCurvature Φ' Φ'' eθ := by
+  have hcert := cap5_curvature_ratio_pos
   have h := conformal_curvature_pos_of_interval_cert Φ' Φ'' eθ
-    ⟨996235 / 1000000, 1003765 / 1000000, by norm_num⟩
-    ⟨-648426 / 1000000, 700000 / 1000000, by norm_num⟩
-    (by norm_num) (by norm_num) hnorm hre
-  have hcmp : (350255 / 1000000 : ℝ) < ((1 + (-648426 / 1000000 : ℚ)) / (1003765 / 1000000 : ℚ) : ℝ) := by
-    norm_num
-  exact lt_of_lt_of_le hcmp h.1
+    cap5_norm_phi_prime_interval cap5_re_ratio_interval
+    hcert.1 hcert.2.1 hnorm hre
+  have hfloor :
+      (cap5_kappa_floor_rat : ℝ) ≤
+        ((1 + cap5_re_ratio_interval.lo) / cap5_norm_phi_prime_interval.hi : ℝ) := by
+    have hq : cap5_kappa_floor_rat ≤
+        (1 + cap5_re_ratio_interval.lo) / cap5_norm_phi_prime_interval.hi := hcert.2.2.1
+    exact_mod_cast hq
+  exact ⟨le_trans hfloor h.1, h.2⟩
 
 /-! ## 4. Chiral Asymmetry Open-Ball Preservation Bridge (Frontier G3) -/
 

@@ -10,22 +10,105 @@ and Lean 4.16.0 OrderedField/Nat algebraic lemma in:
   Dirichlet: 0 < lam_1 < lam_2 <= lam_3 <= ...
 """
 
-import time
+import argparse
 import math
+import sys
+import time
 from fractions import Fraction
+from pathlib import Path
 import numpy as np
 import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 from scipy.optimize import minimize
 import sympy as sympy
 import mpmath as mp
+from mpmath import iv
 
+_CAP_DIR = Path(__file__).resolve().parent
+if str(_CAP_DIR) not in sys.path:
+    sys.path.insert(0, str(_CAP_DIR))
+from cert_utils import (
+    default_cert_path,
+    iv_to_rational_dict,
+    print_env_header,
+    rat_bound_floor,
+    write_certificate,
+)
+
+
+def _parse_args():
+    parser = argparse.ArgumentParser(
+        description="Frontier G5 symbolic, high-precision, and numerical verification suite."
+    )
+    parser.add_argument(
+        "--cert-out",
+        type=str,
+        default=None,
+        help="Path to write deterministic JSON certificate.",
+    )
+    parser.add_argument(
+        "--write-cert",
+        action="store_true",
+        help="Write deterministic JSON certificate to ../certificates/g5_certificate.json.",
+    )
+    parser.add_argument(
+        "--rectangle-floor-override",
+        type=str,
+        default="44/35",
+        help="Exact rational floor tested for min(lam_5/lam_3) over Schiffer-admissible rectangles (default: 44/35).",
+    )
+    return parser.parse_args()
+
+
+def _iv_besselj_small(k: int, x_iv):
+    """Rigorous mpmath.iv enclosure of J_k(x) for moderate x > 0 via alternating power series."""
+    x = iv.mpf(x_iv)
+    xc = x.mid
+    rad = (x.b - x.a) / 2
+    xc_iv = iv.mpf(xc)
+    hx = xc_iv / 2
+    hx2 = hx * hx
+    fk = iv.mpf(math.factorial(k))
+    term = (hx ** k) / fk
+    s = term
+    xa = abs(xc)
+    j = 0
+    while True:
+        j += 1
+        term = -term * hx2 / (j * (k + j))
+        s += term
+        ratio = (xa * xa) / (4 * (j + 1) * (k + j + 1))
+        th = iv.mpf(abs(term)).b
+        if ratio < mp.mpf("0.25") and th < mp.mpf("1e-45"):
+            rem = th * ratio / (1 - ratio) + rad
+            return s + iv.mpf([-rem, rem])
+        if j > 200:
+            raise RuntimeError(f"_iv_besselj_small failed for k={k}, x={x}")
+
+
+def _iv_enclose_bessel_zero_small(k: int, z_mp):
+    """Certify J_k zero via interval IVT in mpmath.iv at iv.dps = 50."""
+    eps = mp.mpf("1e-40")
+    zl = iv.mpf(z_mp - eps)
+    zr = iv.mpf(z_mp + eps)
+    fl = _iv_besselj_small(k, zl)
+    fr = _iv_besselj_small(k, zr)
+    if (fl.b < 0 and fr.a > 0) or (fl.a > 0 and fr.b < 0):
+        return iv.mpf([zl.a, zr.b])
+    raise RuntimeError(f"IVT failed for J_{k} zero near {z_mp}")
+
+
+ARGS = _parse_args()
+SEED = 0
+np.random.seed(SEED)
 t_start = time.time()
 mp.mp.dps = 50
+iv.dps = 50
 
 print("=" * 80)
 print("FRONTIER G5 VERIFICATION SUITE")
 print("=" * 80)
+print_env_header("g5_spectral_floors_verify.py", seed=SEED)
 
 # ============================================================================
 # MODULE 1: Theorem G5.1 (Unconditional 2D Exclusion of mu_2 ... mu_7)
@@ -70,6 +153,12 @@ assert neu_eigs[7][0] < dir_eigs[5][0], "mu_8(B_1) < lam_6(B_1) failed"
 
 ratio_j21_j11 = j21 / j11
 ratio_area = 3 * j01**2 / j11**2
+j01_iv = _iv_enclose_bessel_zero_small(0, j01)
+j11_iv = _iv_enclose_bessel_zero_small(1, j11)
+j21_iv = _iv_enclose_bessel_zero_small(2, j21)
+ratio_j21_j11_iv = j21_iv / j11_iv
+ratio_area_iv = iv.mpf(3) * (j01_iv * j01_iv) / (j11_iv * j11_iv)
+j11_sq_iv = j11_iv * j11_iv
 print(f"  Unit disk B_1 (1-based): mu_6 = lam_2 = lam_3 = j_{{1,1}}^2 = {mp.nstr(j11**2, 16)}")
 print(f"  mu_7(B_1) = {mp.nstr(neu_eigs[6][0], 12)} < lam_5(B_1) = {mp.nstr(dir_eigs[4][0], 12)} (Rohleder k=5 OK)")
 print(f"  mu_8(B_1) = {mp.nstr(neu_eigs[7][0], 12)} < lam_6(B_1) = {mp.nstr(dir_eigs[5][0], 12)} (Rohleder k=6 OK)")
@@ -236,13 +325,19 @@ print(f"  [Numeric] Peanut: kmin={kmin3:.4f}, maxN={mx3}; Banana: kmin={kmin4:.4
 def rect_eigs(b):
     return sorted([m*m + (n*n)/(b*b) for m in range(1, 6) for n in range(1, 20)])
 
-exact_rect_min = Fraction(44, 35)
+exact_rect_min = Fraction(ARGS.rectangle_floor_override)
 e_opt = rect_eigs(math.sqrt(8.0 / 3.0))
-assert abs(e_opt[4] / e_opt[2] - float(exact_rect_min)) < 1e-14
+assert e_opt[4] / e_opt[2] >= float(exact_rect_min) - 1e-12, (
+    f"Rectangle floor violation at b=sqrt(8/3): {e_opt[4]/e_opt[2]:.12f} < {float(exact_rect_min):.12f}"
+)
+if exact_rect_min == Fraction(44, 35):
+    assert abs(e_opt[4] / e_opt[2] - float(exact_rect_min)) < 1e-14
 for b_val in np.linspace(1.0, math.sqrt(7.0) - 1e-6, 2000):
     e_r = rect_eigs(b_val)
     assert e_r[2] > 2.0 * e_r[0] - 1e-12, f"Expected lam_3 > 2*lam_1 for b={b_val}"
-    assert e_r[4] / e_r[2] >= float(exact_rect_min) - 1e-12
+    assert e_r[4] / e_r[2] >= float(exact_rect_min) - 1e-12, (
+        f"Rectangle floor violation at b={b_val:.6f}: {e_r[4]/e_r[2]:.12f} < {float(exact_rect_min):.12f}"
+    )
 for b_val in np.linspace(math.sqrt(7.0) + 1e-4, 20.0, 500):
     e_r = rect_eigs(b_val)
     assert e_r[2] < 2.0 * e_r[0], f"Expected lam_3 < 2*lam_1 for b={b_val}"
@@ -306,7 +401,8 @@ def fem_eigs_xy(x, y, k_eigs=6):
     N = len(x)
     K = sp.coo_matrix((np.concatenate(kvals), (np.concatenate(rows), np.concatenate(cols))), shape=(N, N)).tocsc()
     M = sp.coo_matrix((np.concatenate(mvals), (np.concatenate(rows), np.concatenate(cols))), shape=(N, N)).tocsc()
-    eigs = spla.eigsh(K[INTERIOR, :][:, INTERIOR], k=k_eigs, M=M[INTERIOR, :][:, INTERIOR], sigma=0.0, which='LM', return_eigenvectors=False)
+    v0_det = np.ones(len(INTERIOR), dtype=float)
+    eigs = spla.eigsh(K[INTERIOR, :][:, INTERIOR], k=k_eigs, M=M[INTERIOR, :][:, INTERIOR], sigma=0.0, which='LM', v0=v0_det, return_eigenvectors=False)
     return np.sort(eigs)
 
 # Ellipses scan
@@ -503,7 +599,8 @@ def axisymmetric_3d_channels(pts_disk, tris_disk, interior_disk, rho_map, z_map,
                 mvals.append((area / 3.0) * (rm_all @ prod_phi))
         K = sp.coo_matrix((np.concatenate(kvals), (np.concatenate(rows), np.concatenate(cols))), shape=(N, N)).tocsc()
         M = sp.coo_matrix((np.concatenate(mvals), (np.concatenate(rows), np.concatenate(cols))), shape=(N, N)).tocsc()
-        vals, vecs = spla.eigsh(K[interior_disk, :][:, interior_disk], k=3, M=M[interior_disk, :][:, interior_disk], sigma=0.0, which='LM')
+        v0_ax = np.ones(len(interior_disk), dtype=float)
+        vals, vecs = spla.eigsh(K[interior_disk, :][:, interior_disk], k=3, M=M[interior_disk, :][:, interior_disk], sigma=0.0, which='LM', v0=v0_ax)
         order = np.argsort(vals)
         vals, vecs = vals[order], vecs[:, order]
         # Verify strict positivity (no sign change!) of ground state f_1
@@ -697,4 +794,41 @@ for d_val in range(3, 25):
         assert k_pi < 0
 
 print("  [PASS] Module 4 ALL Lean 4 core lemma assertions passed.")
+
+cert_target = None
+if ARGS.cert_out is not None:
+    cert_target = Path(ARGS.cert_out)
+elif ARGS.write_cert:
+    cert_target = default_cert_path(Path(__file__), "g5_certificate.json")
+
+if cert_target is not None:
+    g5_payload = {
+        "area_ratio_3j01sq_over_j11sq": iv_to_rational_dict(ratio_area_iv, scale_pow10=12),
+        "convex_fem_min_ratios": {
+            "cvx24_min_lo": rat_bound_floor(cvx_min, scale_pow10=6),
+            "ellipses_min_lo": rat_bound_floor(ell_min, scale_pow10=6),
+            "stadia_min_lo": rat_bound_floor(stad_min, scale_pow10=6),
+        },
+        "disk_mu6_eq_j11sq": iv_to_rational_dict(j11_sq_iv, scale_pow10=12),
+        "j01_interval": iv_to_rational_dict(j01_iv, scale_pow10=12),
+        "j11_interval": iv_to_rational_dict(j11_iv, scale_pow10=12),
+        "j21_interval": iv_to_rational_dict(j21_iv, scale_pow10=12),
+        "j21_over_j11_interval": iv_to_rational_dict(ratio_j21_j11_iv, scale_pow10=12),
+        "j21_over_j11_lo": rat_bound_floor(ratio_j21_j11_iv, scale_pow10=10),
+        "lean_core_lemmas_passed": [f"G5-L{i}" for i in range(1, 9)],
+        "rect_floor_exact": {
+            "den": int(exact_rect_min.denominator),
+            "num": int(exact_rect_min.numerator),
+        },
+        "rohleder_disk_verified_k_max": 10,
+        "subgroup_classification": {
+            "all_d_ge_6_unconditional_3d": True,
+            "d_max": 12,
+            "d_min": 2,
+            "dynkin_irrep_count": len(irred_nontrans_list),
+        },
+    }
+    cert_sha = write_certificate(cert_target, g5_payload, Path(__file__), seed=SEED)
+    print(f"  [CERT] Wrote deterministic G5 certificate -> {cert_target} (sha256={cert_sha})")
+
 print(f"\nALL FRONTIER G5 VERIFICATIONS PASSED (elapsed: {time.time() - t_start:.2f}s).")

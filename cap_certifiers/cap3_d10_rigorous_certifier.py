@@ -1,8 +1,23 @@
-import time
+import argparse
 import os
+import sys
+import time
 from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
 import mpmath as mp
 from mpmath import iv
+
+_CAP_DIR = Path(__file__).resolve().parent
+if str(_CAP_DIR) not in sys.path:
+    sys.path.insert(0, str(_CAP_DIR))
+from cert_utils import (
+    default_cert_path,
+    iv_to_rational_dict,
+    print_env_header,
+    rat_bound_ceil,
+    rat_bound_floor,
+    write_certificate,
+)
 
 # ==============================================================================
 # CAP-3: 100% RIGOROUS INFINITE-DIMENSIONAL mpmath.iv SPECTRAL ISOLATION
@@ -180,14 +195,48 @@ def exact_ang_coupling(par, m1, m2, d):
         if K == m1 + m2: c -= iv.mpf('0.5')
         return c
 
+def _parse_args():
+    parser = argparse.ArgumentParser(
+        description="CAP-3 rigorous infinite-dimensional mpmath.iv spectral isolation certifier for Omega_{D10}."
+    )
+    parser.add_argument(
+        "--cert-out",
+        type=str,
+        default=None,
+        help="Path to write deterministic JSON certificate.",
+    )
+    parser.add_argument(
+        "--write-cert",
+        action="store_true",
+        help="Write deterministic JSON certificate to ../certificates/cap3_certificate.json.",
+    )
+    parser.add_argument(
+        "--perturbation-override",
+        type=float,
+        default=None,
+        help="Optional relative potential perturbation ||V - V_bar||_inf / V_min to test against certified Weyl gap delta_rel.",
+    )
+    parser.add_argument(
+        "--tau-margin-scale",
+        type=float,
+        default=1.0,
+        help="Scale factor for spectral shift placement (default: 1.0; >2.0 shifts tau_lo above the certified eigenvalue).",
+    )
+    return parser.parse_args()
+
+
 def main():
     import numpy as np
     from scipy.linalg import eigh
     from scipy.special import jn_zeros
+    args = _parse_args()
+    seed = 0
+    np.random.seed(seed)
     t0 = time.time()
     print("==========================================================================")
     print("  CAP-3 RIGOROUS INFINITE-DIMENSIONAL mpmath.iv ISOLATION: Omega_{D10}")
     print("==========================================================================")
+    print_env_header("cap3_d10_rigorous_certifier.py", seed=seed)
 
     # Step 0: 35-digit D_10 polar solution + conformal map Phi_bar (M_a = 16)
     thetas = [(mp.mpf(j) + mp.mpf('0.5')) * mp.pi / (N_sym * (M_d10 + 1)) for j in range(M_d10 + 1)]
@@ -319,14 +368,15 @@ def main():
     bessel_cache = {}
     max_inv_norm = mp.mpf(0); max_z = mp.mpf(0)
     with ProcessPoolExecutor(max_workers=n_workers) as ex:
-        for m_ord, rows, inv_n_t, mz_t in ex.map(_worker_bessel_m, tasks):
-            max_inv_norm = max(max_inv_norm, iv_hi(unpack_iv(inv_n_t)))
-            max_z = max(max_z, iv_hi(unpack_iv(mz_t)))
-            if rows:
-                bessel_cache[m_ord] = [
-                    (n_idx, unpack_iv(zp), unpack_iv(npk), [unpack_iv(p) for p in pr])
-                    for (n_idx, zp, npk, pr) in rows
-                ]
+        bessel_results = sorted(ex.map(_worker_bessel_m, tasks), key=lambda item: item[0])
+    for m_ord, rows, inv_n_t, mz_t in bessel_results:
+        max_inv_norm = max(max_inv_norm, iv_hi(unpack_iv(inv_n_t)))
+        max_z = max(max_z, iv_hi(unpack_iv(mz_t)))
+        if rows:
+            bessel_cache[m_ord] = [
+                (n_idx, unpack_iv(zp), unpack_iv(npk), [unpack_iv(p) for p in pr])
+                for (n_idx, zp, npk, pr) in sorted(rows, key=lambda r: r[0])
+            ]
     # Note: for m >= 58, j_{m,1} > m >= 58 > sqrt(3200) = 56.5685 automatically!
     total_modes = sum(len(v) for v in bessel_cache.values())
     exp_zq = iv.exp(iv.mpf(max_z) * R_gl_iv)
@@ -350,7 +400,9 @@ def main():
         (5, 'sin', False, 'Non-Killing (1D irrep B2)'),
     ]
 
-    for q, par, is_killing, role in sectors:
+    sector_records = []
+    sectors_ordered = sorted(sectors, key=lambda s: (s[0], 0 if s[1] == 'cos' else 1))
+    for q, par, is_killing, role in sectors_ordered:
         basis = []
         m_list = []
         for m_ord in sorted(bessel_cache.keys()):
@@ -415,7 +467,7 @@ def main():
 
         # Exact midpoint placement for tau_lo (> 1) and fixed-point midpoint for tau_hi (< 1)!
         lam_ab_mid = ev_lo_f[n_above - 1]
-        tau_lo_f = 0.5 * (1.0 + lam_ab_mid)
+        tau_lo_f = 1.0 + 0.5 * args.tau_margin_scale * (lam_ab_mid - 1.0)
 
         beta_f = float(iv_hi(beta_iv))
         tau_hi_f = 0.9999
@@ -424,7 +476,7 @@ def main():
             ev_up_est = np.sort(eigh(B_mid + c_s_est * R_mid, eigvals_only=True))[::-1]
             lam_bl_mid = ev_up_est[n_skip_hi]
             assert lam_bl_mid < 1.0, f"Sector q={q}{par} lam_bl_mid={lam_bl_mid} >= 1!"
-            tau_hi_f = max(0.5 * (1.0 + lam_bl_mid), beta_f + 0.02)
+            tau_hi_f = max(1.0 - 0.5 * args.tau_margin_scale * (1.0 - lam_bl_mid), beta_f + 0.02)
         assert tau_hi_f < 1.0 and tau_lo_f > 1.0
 
         tau_lo = iv.mpf(f"{tau_lo_f:.6f}")
@@ -447,17 +499,72 @@ def main():
         delta_lo = iv_lo((tau_lo - 1) / tau_lo)
         delta_hi = iv_lo((1 - tau_hi) / tau_hi)
         sec_rel = min(delta_lo, delta_hi)
+        if args.perturbation_override is not None:
+            pert_req = mp.mpf(str(args.perturbation_override))
+            assert pert_req < sec_rel, (
+                f"Weyl stability failed in sector q={q}{par}: perturbation {float(pert_req):.6f} >= certified delta_rel {float(sec_rel):.6f}"
+            )
         min_rel_gap = min(min_rel_gap, sec_rel)
 
-        tag = f"q={q}{'+' if par=='cos' else '-'}"
+        par_sign = '+' if par == 'cos' else '-'
+        par_id = 'p' if par == 'cos' else 'm'
+        tag = f"q={q}{par_sign}"
+        sector_records.append({
+            "delta_hi_lo": rat_bound_floor(delta_hi, scale_pow10=8),
+            "delta_lo_lo": rat_bound_floor(delta_lo, scale_pow10=8),
+            "id": f"{q}{par_id}",
+            "is_killing": bool(is_killing),
+            "nb": int(NB),
+            "parity": par,
+            "q": int(q),
+            "rel_gap_lo": rat_bound_floor(sec_rel, scale_pow10=8),
+            "role": role,
+            "spd_hi_bound": rat_bound_floor(spd_hi, digits=6),
+            "spd_lo_bound": rat_bound_floor(spd_lo, digits=6),
+            "tag": tag,
+            "tau_hi": iv_to_rational_dict(tau_hi, scale_pow10=8),
+            "tau_lo": iv_to_rational_dict(tau_lo, scale_pow10=8),
+        })
         print(f"{tag:<7} {NB:<4d} {to_f(tau_lo):<12.6f} {to_f(tau_hi):<12.6f} {to_f(spd_lo):<10.2e} {to_f(spd_hi):<10.2e} {role} | rel_gap={to_f(sec_rel):.5f} [PASS!]")
 
+    if args.perturbation_override is not None:
+        pert_req = mp.mpf(str(args.perturbation_override))
+        assert pert_req < min_rel_gap, (
+            f"Global Weyl stability failed: perturbation {float(pert_req):.6f} >= min_rel_gap {float(min_rel_gap):.6f}"
+        )
+
     delta_V_abs = iv_lo(iv.mpf(min_rel_gap) * iv.mpf(V_min_lo))
+    k0_iv = iv.sqrt(mu0_iv)
     print("\n==========================================================================")
     print(f"  ALL 12 IRREDUCIBLE D_10 BLOCKS 100% CERTIFIED IN {time.time()-t0:.1f} SECONDS!!")
     print(f"  Certified dim E_{{mu_0}}^{{Dir}}(Omega) == 3  for ALL domains with:")
     print(f"    ||V - V_bar||_{{L^inf(D)}} / V_min < {to_f(min_rel_gap):.6f}  (i.e. ||V - V_bar||_{{L^inf}} <= {to_f(delta_V_abs):.4f}!!)")
     print("==========================================================================")
+
+    cert_target = None
+    if args.cert_out is not None:
+        cert_target = Path(args.cert_out)
+    elif args.write_cert:
+        cert_target = default_cert_path(Path(__file__), "cap3_certificate.json")
+
+    if cert_target is not None:
+        sector_records.sort(key=lambda s: (s["q"], 0 if s["parity"] == "cos" else 1))
+        cap3_payload = {
+            "delta_v_abs_lo": rat_bound_floor(delta_V_abs, scale_pow10=6),
+            "k0_interval": iv_to_rational_dict(k0_iv, scale_pow10=12),
+            "lambda_cut": {"den": 1, "num": int(Lambda_cut_f)},
+            "m_a": int(M_a),
+            "min_delta_rel_lo": rat_bound_floor(min_rel_gap, scale_pow10=8),
+            "min_re_phi_prime_lo": rat_bound_floor(min_Re_Pp, scale_pow10=8),
+            "mu0_interval": iv_to_rational_dict(mu0_iv, scale_pow10=12),
+            "n_sym": int(N_sym),
+            "sectors": sector_records,
+            "total_bessel_modes": int(total_modes),
+            "v_max_hi": rat_bound_ceil(V_max_hi, scale_pow10=6),
+            "v_min_lo": rat_bound_floor(V_min_lo, scale_pow10=6),
+        }
+        cert_sha = write_certificate(cert_target, cap3_payload, Path(__file__), seed=seed)
+        print(f"  [CERT] Wrote deterministic CAP-3 certificate -> {cert_target} (sha256={cert_sha})")
 
 if __name__ == '__main__':
     main()

@@ -6,43 +6,76 @@
 ![Pure-Init Audit](https://img.shields.io/badge/Pure--Init-42%20Algebra%20%7C%2052%20Conditional%20%7C%2034%20CAP%20Certs-brightgreen)
 ![License](https://img.shields.io/badge/License-MIT-lightgrey)
 
-庞佩乌问题（Pompeiu Problem）、Schiffer 过定特征值问题与广义后反例纲领的**完整自然语言研究专著**、**三层分离验证仓库**：
-1. **Layer 1（Pure-`Init` 零依赖层）**：42 条纯代数/组合引理 + 52 条显式标注外部解析假设的条件结构推论 + 34 条 `decide` 整数/有理 CAP 内核证书（合计 128 条 `#print axioms` 声明）；
-2. **Layer 2（Mathlib 4.16.0 真分析层）**：真正基于 Mathlib `ℝ`、`ℂ`、`EuclideanSpace ℝ (Fin d)`、`MeasureTheory.volume`、Bochner 积分、Fréchet `laplacian` 与 `dimH` 写出的**庞佩乌/Schiffer 主命题本体**（7 条无夹带开放目标规格），以及零 `sorry` 证毕的真 `ℝ` 有理区间算术库、**1D Krawczyk 唯一零点存在性定理**、**Banach 球半径多项式桥**、**共形曲率正性桥（含 CAP-5 $D_{182}$ 实例化）**、**开球无对称保持桥**与 **Statement-Fidelity Comparator**；
-3. **Layer 3（Python `mpmath.iv` CAP 套件）**：18 份完整可审计、可独立复算的 Python 高精度区间认证与数值/符号复核脚本。
+庞佩乌问题（Pompeiu Problem）、Schiffer 过定特征值问题与广义后反例纲领的**自然语言研究专著**与**三层分离验证仓库**：
+1. **Layer 1（Pure-`Init` 零依赖层）**：42 条纯代数/组合引理 + 52 条显式标注外部解析假设的条件结构推论 + 34 条 `decide` 整数/有理常数 CAP 证书（合计 128 条 `#print axioms` 声明；不称作「主定理」或「Complete Formalization」，逐条假设审计见 [`documentation/THEOREM_ASSUMPTION_AUDIT.md`](documentation/THEOREM_ASSUMPTION_AUDIT.md)）；
+2. **Layer 2（Mathlib 4.16.0 真分析与 S2/S3 桥接层，11 模块）**：基于 Mathlib `ℝ`、`ℂ`、`EuclideanSpace ℝ (Fin d)`、`MeasureTheory.volume`、Bochner 积分、Fréchet `laplacian`、`IsC2Domain` 与 `dimH` 精确陈述的 **7 条开放主命题规格**（Part I，`Target_*`，尚无证明项），以及零 `sorry` 证毕的真 `ℝ` 有理区间算术、机生常量证书（`GeneratedCertificates`）、**S2 真分析定理库（45 条定理：实 `besselJ` 与首个正零点、Sturm 比较、1D Green 与平面波 `schiffer_implies_not_pompeiu_of_green`、1D Rellich、Noshiro–Warschawski 单叶性、Crandall–Rabinowitz、Fourier 球面零点 $\Rightarrow\neg$Pompeiu）**、**S3 无穷维 Banach/Schur 补 CAP 引擎（23 条定理 + CAP-3 全 8 扇区 Weyl/Schur 桥 + CAP-5 截断共形映射无条件 `IsStrictlyConvexConformalBoundary` 证明）**与 Part II 强类型比对器（[`SolutionSpecCheck.lean`](mathlib_formalization/PompeiuMathlib/SolutionSpecCheck.lean)，23 条 `check_*` / 32 条 `#print axioms`）；
+3. **Layer 3（Python `mpmath.iv` CAP 套件与可复现性流水线）**：18 份完整可审计脚本 + 精确锁定依赖 [`cap_certifiers/requirements-lock.txt`](cap_certifiers/requirements-lock.txt) + 4 份实跑机生 JSON 证书 [`certificates/`](certificates/) + 自动 Lean 证书生成器 [`scripts/generate_lean_certificates.py`](scripts/generate_lean_certificates.py) + 4 项真实负向扰动测试 [`tests/test_negative.py`](tests/test_negative.py) + 定时实跑工作流 [`.github/workflows/cap-nightly.yml`](.github/workflows/cap-nightly.yml)。
 
-> **严格认识论声明（Epistemic Honesty & Scope Boundary）**：
-> 1. **关于 Lean 形式化真实边界的坦诚说明**：
->    - 本仓库**尚未**在 Mathlib 4 中端到端无假设证出「`∃ Ω u μ, ...` 存在非球庞佩乌/Schiffer 反例」（该命题已无任何夹带地精确陈述于 [`mathlib_formalization/PompeiuMathlib/ChallengeSpecs.lean`](mathlib_formalization/PompeiuMathlib/ChallengeSpecs.lean) 的 Part I，记作 `Target_MainPompeiuCounterexample2D` / `Target_MainSchifferOverdetermined2D`）；
->    - Layer 1（`Pompeiu_Complete_Formalization.lean`）不引入 Mathlib，因此不包含 `ℝ`、测度或微分算子，其中 `HelmholtzDoubleLayerData` 与 `SchifferMomentData` 等结构将 Rellich 唯一性、Green 恒等式、Pohozaev 质量恒等式等解析定理作为显式前置字段，完整逐条审计见 [`documentation/THEOREM_ASSUMPTION_AUDIT.md`](documentation/THEOREM_ASSUMPTION_AUDIT.md)；
->    - 仓库全部已编入的 Lean 代码（Layer 1 + Layer 2）均保持 **0 个 `sorry`、0 个 `admit`、0 个 `native_decide`、0 个自定义 `axiom`**，且所有已证 Mathlib 定理均通过 `SolutionSpecCheck.lean` 强类型定义等价比对。
-> 2. **2026 年学界公开基线**：1929 年经典庞佩乌猜想与 1954 年 Schiffer 猜想已在 2026 年被学界三篇里程碑预印本彻底证伪——**Colbrook–Stepaniants**（`arXiv:2608.01579`，含配套 Lean 4 仓库 `MColbrook/Pompeiu_Schiffer`）在二维构造了实解析非凸 $D_{10}$ 反例；**Cao-Labora–de Dios Pont**（`arXiv:2608.05114`）经实参数 $N$ 松弛分岔理论解析证得二维存在无穷多 $N$-重对称反例；**Jizhou Guo**（`arXiv:2609.35419`）在二维及高维（$d = 2, \dots, 18, 20, 21$）构造了严格凸实解析反例。同期重要相关文献还包括 **Rohleder**（*Math. Ann.* 392, 2025, `arXiv:2306.12922` 及严格化 `arXiv:2611.31134`）、**Seck**（`arXiv:2611.11615`）、`arXiv:2611.11620` 及 **Puls**（`arXiv:2505.03048`）。
-> 3. **未经同行评议声明**：本专著在 2026 年基线之上推导的新解析定理、独立 `mpmath.iv` CAP 认证脚本及双层 Lean 4 代码均为本研究会话独立产出的未经同行评议的研究资料。
+---
+
+## 优先权、文献定位与局限性声明（Priority, Attribution & Limitations）
+
+> 本节旨在让外部数学家与形式化验证审稿人在 **5 分钟内**清楚判断本仓库相对 2026 年先行公开文献的定位、证据层级与真实开放边界；完整逐条对账表见 **[`documentation/LITERATURE_COMPARISON.md`](documentation/LITERATURE_COMPARISON.md)**，原始外部缺口审计归档见 **[`documentation/GAP_AUDIT_2026-12-14.md`](documentation/GAP_AUDIT_2026-12-14.md)**。
+
+### 1. 2026 年学界先行基线与优先权归属
+
+1929 年经典庞佩乌猜想与 1954 年 Schiffer 猜想已被学界三篇里程碑预印本证伪，**凡与下列文献重叠的存在性结果，优先权均归先行公开文献所有**：
+- **Colbrook & Stepaniants**（`arXiv:2608.01579`, 2026 年 8 月；配套 Lean 4 仓库 `MColbrook/Pompeiu_Schiffer`）：在二维构造了实解析非凸 $D_{10}$ 反例，并给出了**无条件 Lean 4 形式化反例见证**；
+- **Cao-Labora & de Dios Pont**（`arXiv:2608.05114`, 2026 年 8 月）：通过实参数 $N$ 松弛分岔理论证明二维存在**无穷多**光滑单连通星形 $N$-重对称反例（对一切充分大整数 $N$ 成立，**未限制奇偶性**，覆盖偶阶与奇阶大 $N$），并含 Lean 4 形式化组件；
+- **Jizhou Guo**（`arXiv:2609.35419`, 2026 年 9 月）：利用加权多项式空间 Arb 区间算术、Harish-Chandra 径向部分公式与 Kostant 凸性定理，在维数 $d = 2, \dots, 18, 20, 21$ 构造了**已知首批严格凸**实解析反例。
+
+同期重要相关文献还包括：**Jonathan Rohleder**（*Math. Ann.* **392**, 2025, `arXiv:2306.12922` 及严格版 `arXiv:2611.31134`，为本仓库二维低阶谱地板的关键外部输入）、**Diaraf Seck**（`arXiv:2611.11615`、`arXiv:2611.11620`，全维 Talenti 型刚性与 $P$-函数约束）、**Michael J. Puls**（`arXiv:2505.03048`, *Acta Math. Hungar.* 2026，球面谱分析与庞佩乌问题）以及 **Fengyang Wang, Konstantin Mischaikow, Marcio Gameiro**（`arXiv:2610.02335`，Lean 4 半径多项式框架）。
+
+### 2. 本仓库的定位速览（重证 vs 加细 vs 独立新探索 vs 开放）
+
+| 类别 | 本仓库对应内容（完整逐条对账见 [`LITERATURE_COMPARISON.md`](documentation/LITERATURE_COMPARISON.md)） |
+| :--- | :--- |
+| **独立重证 / 换方法重证**（优先权归 2026 先行文献） | 二维 $D_{10}$ 存在性（优先权归 `2608.01579`）；奇数阶对称二维反例存在性（优先权归 `2608.05114`）；二维严格凸实解析反例存在性（优先权归 Guo `2609.35419`）；二维无穷多 $D_N$ 族存在性 F3（优先权归 `2608.05114`，本仓库给出零 CAP 的共形 NtD + Legendre $\pi^2\notin\mathbb{Q}$ 替代路线） |
+| **显式加细（新限定 / 新常数 / 无对称孤立）** | CAP-3（$D_{10}$ 全 8 扇区无对称刚性孤立 $\in \mathcal{M}_0(2)$）；CAP-4A（显式有限阶奇对称 $D_{23}$ 零-Rayleigh MFS 认证）；CAP-4B（亚阈值负失谐 $D_{42}$ 全 24-irrep 无对称孤立）；CAP-5 & CAP-5B（独立 `mpmath.iv` 严格凸 $D_{182}$ 显式曲率下界 $\min\kappa \ge +0.350255$ 及全 94-irrep 无对称孤立）；在 Rohleder (`2306.12922`/`2611.31134`) 与 Filonov 基础上推进 2D 无约束 $\mu_2\dots\mu_7$、$\ge 6$-法线 $\mu_8$ 与 $d\ge 6$ 无凸性 $\mu_{3d}$ 谱地板 |
+| **独立新构造 / 理论推进**（未经同行评议） | 零未知函数出射双层位势充要判据（C1）、全维球体全域孤立（C2）、普适 Pohozaev 等谱守恒与全维双图 Legendre 领圈 Kuranishi 分层（G1.1–G1.2）；全权 $L^p_\alpha$ / 有限 Radon 测度 / 超越型 Sakai 尖点（G4）/ 闭开 Osgood 胖边界与 Jones $\beta_\infty$ / $\dim_P > n-1$ 排除（G7）；$SU(2)/SO(3)$ 覆盖分离、不可约二秩 $SL(3,\mathbb{C})/SU(3)$ 四族 6-连通非 $K$-不变/零对称空腔反例（58-dps 2D Krawczyk CAP）与整数二球 $\{B_1, B_2\}$ 证伪（G6.1–G6.4）；手性 $\operatorname{Sym}=\{I\}$ 解析理论与 $3\times 3$ Noether 增边框架（F2.0–F2.2, G3.1–G3.4） |
+| **真实开放前沿（尚未闭环）** | ① 专著 §7.3 列出的全部 7 项数学/计算残余（含模空间 $\mathcal{M}_{\ge 1}(d)=\emptyset$、无条件无穷多严格凸二维域、2D $\mu_8$ 细长 4-法线窄窗与 $d=3,4,5$ 非凸残余、自然边界 Sakai 尖点、处处 $\beta_\infty\to 0$ 变号边界、高秩拓扑 8-球等）；② **G3 手性存在性**：G3.1–G3.4 为解析证明，48-dps 仅完成了冻结候选域（`m=27` $\Omega_{\{I\}}^{\mathrm{Eq2}}$ 与 $\Omega_{D_1}^{(63,109)}$）的几何、曲率、开球无对称性与 Noether–Gram 非退化核验，**全无穷维 Stage-2 存在性 CAP-7 仍属开放问题**；③ **Lean 4 端到端主定理证明**（S2–S4，见下） |
+
+### 3. 机器核验与认识论边界声明
+
+1. **Lean 4 端到端主定理尚未证明**：本仓库**尚未**在 Mathlib 4 中端到端证出「`∃ Ω u μ, ...` 存在非球庞佩乌/Schiffer 反例」（相对地，`MColbrook/Pompeiu_Schiffer` 已为 $D_{10}$ 提供无条件 Lean 4 见证）。本仓库仅在 [`ChallengeSpecs.lean`](mathlib_formalization/PompeiuMathlib/ChallengeSpecs.lean) Part I 精确陈述了 7 条开放目标（`Target_1..7`），**尚未构造任何一条 Part I 目标的证明项**。
+2. **Comparator 真实覆盖范围**：`SolutionSpecCheck.lean` 强类型比对器目前仅覆盖 Part II 的 **23 条已证引理与 S2/S3 桥接定理**（含 32 条 `#print axioms` 审计，确保其陈述未被削弱）；Part I 的 7 条主目标目前仅含 `Prop` 规格陈述、尚无证明项，其保真性由人工审读定义核验。
+3. **Pure-`Init` 与 Python CAP 信任边界**：
+   - Layer 1（`Pompeiu_Complete_Formalization.lean`）不引入 Mathlib，不包含 `ℝ`、测度或微分算子，其中 `HelmholtzDoubleLayerData` 与 `SchifferMomentData` 将 Rellich 唯一性、Green 恒等式、Pohozaev 恒等式等解析定理作为显式前置字段（完整披露见 [`documentation/THEOREM_ASSUMPTION_AUDIT.md`](documentation/THEOREM_ASSUMPTION_AUDIT.md)，绝不隐藏）；
+   - Layer 3 Python `mpmath.iv` 脚本通过代表脚本自身的 Python 区间算术断言成立，**不等价于**「Lean 已端到端验证该 PDE 反例」；
+   - 仓库全部已编入 Lean 代码（Layer 1 + Layer 2）保持 **0 个 `sorry`、0 个 `admit`、0 个 `native_decide`、0 个自定义 `axiom`**。
+4. **未经同行评议声明**：本仓库的自然语言专著、Python CAP/复核脚本及双层 Lean 4 代码均为**未经同行评议的研究资料**。
 
 ---
 
 ## 核心交付物总览
 
-| 路径 | 层级 | 说明 |
+| 路径 | 层级 / 类别 | 说明 |
 |---|---|---|
-| [`Pompeiu_Complete_Proofs_Monograph.pdf`](Pompeiu_Complete_Proofs_Monograph.pdf) | 自然语言专著（PDF，推荐阅读） | 33 页 A4 学术排版 PDF，全书 2,297 个 KaTeX 公式零错误渲染 |
-| [`Pompeiu_Complete_Proofs_Monograph.md`](Pompeiu_Complete_Proofs_Monograph.md) | 自然语言专著（Markdown） | GitHub MathJax 全渲染优化版完整论证专著 |
-| [`mathlib_formalization/`](mathlib_formalization/) | **Layer 2：Mathlib 4.16.0** | 真分析定义（`ℝ, ℂ, Euc d, ∫, Δ, Sym(Ω), dimH`）、7 条主命题本体、真 `ℝ` 区间算术、Krawczyk/Banach/曲率桥接定理与 Comparator 保真检查 |
-| [`Pompeiu_Complete_Formalization.lean`](Pompeiu_Complete_Formalization.lean) | **Layer 1：Pure-`Init` 单文件** | 7,955 行零外部依赖库：42 条纯代数/组合引理 + 52 条条件结构推论 + 34 条 `decide` 有理内核证书 |
-| [`lean_formalization/`](lean_formalization/) | **Layer 1：Pure-`Init` 模块化** | 22 个 `Pompeiu.*` Lake 模块（与单文件同源） |
-| [`cap_certifiers/`](cap_certifiers/) | **Layer 3：Python CAP 套件** | 18 份完整 `mpmath.iv` 区间算术 CAP 认证与数值/符号复核脚本 + `requirements.txt` |
+| [`Pompeiu_Complete_Proofs_Monograph.pdf`](Pompeiu_Complete_Proofs_Monograph.pdf) | 自然语言专著（PDF） | A4 学术排版 PDF，全书 KaTeX 公式零错误渲染，与 `.md` 最新口径完全同步 |
+| [`Pompeiu_Complete_Proofs_Monograph.md`](Pompeiu_Complete_Proofs_Monograph.md) | 自然语言专著（Markdown） | 完整自然语言证明专著（§7.2 与 §7.3 严格对齐、全量文献优先权校准与四级认识论标注） |
+| [`documentation/LITERATURE_COMPARISON.md`](documentation/LITERATURE_COMPARISON.md) | **文献对账总表（D1）** | 逐条对照三篇 2026 先行预印本与 Rohleder / Seck / Puls / Wang–Mischaikow–Gameiro，列明重证 / 加细 / 新构造与证据层级 |
+| [`documentation/GAP_AUDIT_2026-12-14.md`](documentation/GAP_AUDIT_2026-12-14.md) | **外部审计归档（A3）** | `pompeiu_lean_gaps.md` 原始外部缺口核查清单的逐字节原样归档 |
+| [`documentation/GAP_CLOSURE_STATUS.md`](documentation/GAP_CLOSURE_STATUS.md) | 缺口闭环总表 | 逐项对照 [`GAP_AUDIT_2026-12-14.md`](documentation/GAP_AUDIT_2026-12-14.md) 标明已完成项、Comparator 真实范围与 S2–S4 开放路线 |
 | [`documentation/THEOREM_ASSUMPTION_AUDIT.md`](documentation/THEOREM_ASSUMPTION_AUDIT.md) | 逐条假设审计表 | 全部 128 条 Pure-`Init` 声明三分类清单与 4 个 `structure` 逐字段夹带审计 |
-| [`documentation/GAP_CLOSURE_STATUS.md`](documentation/GAP_CLOSURE_STATUS.md) | 缺口闭环总表 | 逐项对照 `pompeiu_lean_gaps.md` 标明已闭环项与 S2–S4 开放形式化路线 |
-| [`documentation/ARCHITECTURE.md`](documentation/ARCHITECTURE.md) | 架构与信任边界 | 三层目录结构与信任边界说明 |
-| [`scripts/`](scripts/) | 自动化审计脚本 | `audit_lean_claims.py`（假设分类）与 `verify_cap_pipeline.py`（CAP 流水线一致性） |
+| [`documentation/ARCHITECTURE.md`](documentation/ARCHITECTURE.md) | 架构与信任边界 | 三层目录结构与每层验证信任边界说明 |
+| [`documentation/PROJECT-STATUS.md`](documentation/PROJECT-STATUS.md) | 项目状态快照 | 工具链版本、实测验证状态与开放前沿摘要 |
+| [`documentation/PUBLIC-ASSET-MANIFEST.md`](documentation/PUBLIC-ASSET-MANIFEST.md) | 公开资产清单 | 全部公开可审计文件类别、排除项与许可说明 |
+| [`mathlib_formalization/`](mathlib_formalization/) | **Layer 2：Mathlib 4.16.0（11 模块）** | 真分析定义（`ℝ, ℂ, Euc d, IsC2Domain, ∫, Δ, Sym(Ω), dimH`）、7 条开放主命题规格、机生证书 `GeneratedCertificates`、S2 分析库（45 条）、S3 Banach/Schur/CAP-3/CAP-5 桥与 Part II Comparator（23 条） |
+| [`Pompeiu_Complete_Formalization.lean`](Pompeiu_Complete_Formalization.lean) | **Layer 1：Pure-`Init` 单文件** | 7,955 行零外部依赖库：42 条纯代数/组合引理 + 52 条条件结构推论 + 34 条 `decide` 有理常数证书 |
+| [`lean_formalization/`](lean_formalization/) | **Layer 1：Pure-`Init` 模块化** | 22 个 `Pompeiu.*` Lake 模块（与单文件同源） |
+| [`cap_certifiers/`](cap_certifiers/) | **Layer 3：Python CAP 套件** | 18 份 `mpmath.iv` CAP 认证与数值/符号复核脚本 + `cert_utils.py` + `requirements.txt` + 精确锁版本 [`requirements-lock.txt`](cap_certifiers/requirements-lock.txt) |
+| [`certificates/`](certificates/) | **机生 JSON 证书（C3）** | 实跑生成的 `cap3`、`cap5`、`f3`、`g5` 机器可读有理区间 JSON 证书（含 SHA-256 哈希绑定） |
+| [`scripts/`](scripts/) | 自动化审计与生成脚本 | `audit_lean_claims.py`、`verify_cap_pipeline.py` 与 `generate_lean_certificates.py`（JSON → Lean 零手抄同步器） |
+| [`tests/test_negative.py`](tests/test_negative.py) | **CAP 负向测试（C4）** | 4 项真实扰动负向用例（G5 / CAP-3 / CAP-5 / 证书篡改），实测全部触发非零失败 |
+| [`.github/workflows/cap-nightly.yml`](.github/workflows/cap-nightly.yml) | **Nightly CAP 实跑 CI（C2）** | 每日定时与手动触发实跑 4 份核心脚本 + 14 份扩展矩阵 + 负向测试 + 证书产物上传 |
 
 ---
 
 ## 一键复现与核验
 
-需安装 [elan](https://github.com/leanprover/elan)（自动匹配 `leanprover/lean4:v4.16.0`）与 Python 3.10+。
+需安装 [elan](https://github.com/leanprover/elan)（自动匹配 `leanprover/lean4:v4.16.0`）与 Python 3.12+（本地实测环境：`Python 3.14.7`, Windows 11 `AMD64 / x86_64`；CI 定时 CAP 实跑环境：`ubuntu-latest x86_64`, `Python 3.12`，锁定包版本见 [`cap_certifiers/requirements-lock.txt`](cap_certifiers/requirements-lock.txt)：`mpmath==1.3.0`, `numpy==2.5.4`, `scipy==1.18.1`, `sympy==1.14.0`）。
 
-### 1. 核验 Layer 2（Mathlib 4.16.0 分析定义、区间/Krawczyk 桥与 Comparator）
+### 1. 核验 Layer 2（Mathlib 4.16.0 分析定义、区间/Krawczyk 桥与 Part II Comparator）
 
 ```bash
 cd mathlib_formalization
@@ -50,9 +83,9 @@ lake exe cache get
 lake build
 ```
 
-预期结果：零错误、零警告，[`SolutionSpecCheck.lean`](mathlib_formalization/PompeiuMathlib/SolutionSpecCheck.lean) 全部 9 条强类型保真检查与 13 条 `#print axioms` 通过（仅依赖标准 `[propext, Classical.choice, Quot.sound]`，零 `sorryAx`）。
+预期结果：零错误、零警告，[`SolutionSpecCheck.lean`](mathlib_formalization/PompeiuMathlib/SolutionSpecCheck.lean) 全部 **23 条 Part II 强类型保真检查**与 **32 条 `#print axioms`** 通过（仅依赖标准 `[propext, Classical.choice, Quot.sound]`，零 `sorryAx`；注意 Part I 的 7 条开放主命题尚无证明项，由人工审读定义核验）。
 
-### 2. 核验 Layer 1（Pure-`Init` 代数引理、条件推论与 `decide` 有理证书）
+### 2. 核验 Layer 1（Pure-`Init` 代数引理、条件推论与 `decide` 有理常数证书）
 
 ```bash
 # 单文件一键编译（约 20 秒）
@@ -62,35 +95,44 @@ lean -DautoImplicit=false Pompeiu_Complete_Formalization.lean
 cd lean_formalization && lake build
 ```
 
-### 3. 运行假设分类审计与 Python CAP 流水线一致性检查
+### 3. 运行假设分类审计、JSON→Lean 证书同步与负向测试
 
 ```bash
 python scripts/audit_lean_claims.py
+python scripts/generate_lean_certificates.py --check
 python scripts/verify_cap_pipeline.py
+python tests/test_negative.py
 ```
 
 ### 4. 独立复算 Python `mpmath.iv` CAP 认证脚本
 
 ```bash
-pip install -r cap_certifiers/requirements.txt
-# 例如复算球面 S^2 CAP-1 或二维严格凸 D_182 CAP-5：
-python cap_certifiers/cap1_s2_rigorous_certifier.py
-python cap_certifiers/cap5_convex_2d_rigorous_certifier.py
+pip install -r cap_certifiers/requirements-lock.txt
+# 例如复算 G5（含两次运行逐字节一致校验）、CAP-3 或 CAP-5 并输出 JSON 证书：
+python cap_certifiers/g5_spectral_floors_verify.py --cert-out certificates/g5_certificate.json
+python cap_certifiers/cap3_d10_rigorous_certifier.py --cert-out certificates/cap3_certificate.json
+python cap_certifiers/cap5_convex_2d_rigorous_certifier.py --cert-out certificates/cap5_certificate.json
 ```
 
 ---
 
 ## 双层 Lean 4 核验清单摘要
 
-### Layer 2（Mathlib 4.16.0 — 真 `ℝ`/`ℂ`/PDE/区间桥，零假设夹带）
+### Layer 2（Mathlib 4.16.0 — 11 个模块，真 `ℝ`/`ℂ`/PDE/S2/S3 桥，零假设夹带）
 
 | 模块 | 证明/陈述内容 | 性质 |
 |---|---|---|
-| `PompeiuMathlib.CoreDefinitions` | `Euc d`, `IsBoundedDomain`, `CongruentToBall`, `RigidMotion`, `HasPompeiuProperty`, `InWeightedLp`, `HasPositiveFiniteMeasurePompeiuProperty`, `HasFractalBoundary`, `laplacian`, `IsSchifferOverdetermined`, `SymmetryGroup`, `HasTrivialSymmetry`, `conformalCurvature`；严证 `RigidMotion.image_ball`、`laplacian_const`、`laplacian_add`、`schiffer_solution_nonconstant`、`real_ordered_field_bridge` | 真实 Mathlib 定义与零夹带定理 |
+| `PompeiuMathlib.CoreDefinitions` | `Euc d`, `IsBoundedDomain`, `IsC2Domain`, `CongruentToBall`, `RigidMotion`, `HasPompeiuProperty`, `InWeightedLp`, `HasPositiveFiniteMeasurePompeiuProperty`, `HasFractalBoundary`, `laplacian`, `IsSchifferOverdetermined`, `SymmetryGroup`, `HasTrivialSymmetry`, `conformalCurvature`, `IsStrictlyConvexConformalBoundary`；严证 `RigidMotion.image_ball`、`RigidMotion.exists_reflection`、`id_conformal_gives_ball`、`laplacian_const`、`laplacian_add`、`schiffer_solution_nonconstant`、`real_ordered_field_bridge` | 真实 Mathlib 定义与零夹带引理 |
 | `PompeiuMathlib.IntervalArithmetic` | `RatInterval` 及 `add / neg / sub / mul / invPos / divPos / absUpper / subsetBool` 在真 `ℝ` 上的包容性定理 | 零 `sorry` 真 `ℝ` 区间算术 |
-| `PompeiuMathlib.KrawczykAndCurvatureBridge` | `krawczyk_1d_unique_zero`（1D Krawczyk 区间收缩 ⇒ 唯一真零点）、`banach_ball_radii_polynomial_existence`（完备度量空间半径多项式球唯一不动点）、`conformal_curvature_pos_of_interval_cert`（有理区间 ⇒ 严格正曲率）、`cap5_d182_curvature_bridge_cert`（实例化 CAP-5 $D_{182}$ 曲率下界 `350255/1000000`）、`chiral_asymmetry_open_ball_bridge`（开球手性保持） | 零 `sorry` CAP 数值↔几何桥 |
-| `PompeiuMathlib.ChallengeSpecs` | Part I：7 条端到端开放主命题本体（`Target_MainPompeiuCounterexample2D` 等）；Part II：9 条已证规格 | 无夹带挑战规格 |
-| `PompeiuMathlib.SolutionSpecCheck` | 9 条强类型定义等价比对器 + 13 条 `#print axioms` 审计 | Statement-Fidelity Comparator |
+| `PompeiuMathlib.GeneratedCertificates` | 由 `scripts/generate_lean_certificates.py` 从 `certificates/*.json` 自动生成的 CAP-3 / CAP-5 / F3 / G5 有理区间常量与 `norm_num` 检验（含 SHA-256 哈希绑定，消除重复手抄） | 零手抄机生证书层 |
+| `PompeiuMathlib.KrawczykAndCurvatureBridge` | `krawczyk_1d_unique_zero`、`banach_ball_radii_polynomial_existence`、`conformal_curvature_pos_of_interval_cert`、`cap5_d182_curvature_bridge_cert`（直接引用 `GeneratedCertificates`）、`chiral_asymmetry_open_ball_bridge` | 零 `sorry` CAP 基础数值↔几何桥 |
+| `PompeiuMathlib.S2BesselAndSturm` | **E1-1（16 条定理）**：实 Bessel 级数 `besselJ n x`、`continuous_besselJ`、几何尾项误差界、`exists_besselJ0_first_zero`（$j_{0,1}\in(2.40,2.41)$）、`exists_besselJ1_first_zero`（$j_{1,1}\in(3.83,3.84)$）与经典 Sturm 比较定理 `sturm_comparison_zero` | 零 `sorry` S2 特殊函数与振荡库 |
+| `PompeiuMathlib.S2GreenAndSpectral` | **E1-2/3/4（15 条定理）**：1D Green 第一/二恒等式、欧氏平面波 Helmholtz 方程 `cos_wave_helmholtz`、`RigidMotion.measurePreserving`、正向 Pompeiu 见证 `schiffer_implies_not_pompeiu_of_green`、特征函数正交性、正基态符号唯一性与 1D Rellich `rellich_1d_zero_of_l2_oscillation` | 零 `sorry` S2 PDE 与谱分析库 |
+| `PompeiuMathlib.S2AnalyticBifurcation` | **E1-5/6/7（14 条定理）**：Noshiro–Warschawski 全局单叶定理 `noshiro_warschawski_injOn`、闭盘级数支配单叶推论、复多项式解析性与导数、1D Crandall–Rabinowitz 横截变号分支、以及 Brown–Schreiber–Taylor `fourier_sphere_zero_implies_not_pompeiu` | 零 `sorry` S2 复分析与 Fourier 库 |
+| `PompeiuMathlib.S3SchurAndBanachCAP` | **E2-1/2（23 条定理）**：Neumann 级数近似逆与显式逆算子范数界、任意实 Banach 空间 2×2 分块算子 Schur 补可逆定理 `block_schur_invertible_of_tail_bound`、全 Banach 空间 Fréchet 导数半径多项式唯一零点定理 `banach_radii_polynomial_unique_zero`、对称 Gershgorin SPD、Weyl 乘性谱隙稳定与 Bessel 几何尾项界 | 零 `sorry` S3 无穷维 CAP 核心引擎 |
+| `PompeiuMathlib.S3CAP3AndCAP5Bridge` | **E2-1/3/4**：机生 CAP-3 全 8 扇区 Weyl 隔离桥（含精确中点与严格外向端点双版本）与区间分块 Schur 桥；机生 CAP-5 Banach 半径多项式实例化；**无条件零假设证毕机生截断共形映射 `cap5TruncatedPhi_strictly_convex : IsStrictlyConvexConformalBoundary cap5TruncatedPhi (29 / 100)` 与非线性性** | 零 `sorry` S3 机生证书↔几何/谱闭环桥 |
+| `PompeiuMathlib.ChallengeSpecs` | Part I：7 条端到端开放主命题本体（`Target_MainPompeiuCounterexample2D` 等，**尚无证明项**）；Part II：23 条已证引理与 S2/S3 桥接规格 | 无夹带挑战规格 |
+| `PompeiuMathlib.SolutionSpecCheck` | **23 条 Part II 强类型定义等价比对器 + 32 条 `#print axioms` 审计**（**仅覆盖 Part II 已证引理与桥接定理，不覆盖未证的 Part I 7 条主目标**） | Part II Statement-Fidelity Comparator |
 
 ### Layer 1（Pure-`Init` — 128 条 `#print axioms` 声明精确三分类）
 
@@ -98,16 +140,16 @@ python cap_certifiers/cap5_convex_2d_rigorous_certifier.py
 |---|---:|---|
 | **Class A**（纯代数 / 组合 / 有序域 / 抽象不动点） | **42** | 自包含无黑箱假设（含加权 Cauchy–Schwarz、Banach 不动点、6 行椭球 SOS、Heron 分解、矩形 `44/35`、3-adic 递推等） |
 | **Class B**（条件结构推论） | **52** | 显式标注所依赖的外部解析前提或 `structure` 字段（Rellich、Green、Bourget、Pohozaev、Rohleder、Filonov、CKS 等） |
-| **Class C**（`decide` 整数 / 有理内核证书） | **34** | 对 `cap_certifiers/*.py` 导出的通分整数/有理不等式执行零公理 `decide` 核验 |
+| **Class C**（`decide` 整数 / 有理常数证书） | **34** | 对 `cap_certifiers/*.py` 导出的通分整数/有理不等式执行零公理 `decide` 核验 |
 
 完整逐条明细与每个 `structure` 字段的审计结论见 [`documentation/THEOREM_ASSUMPTION_AUDIT.md`](documentation/THEOREM_ASSUMPTION_AUDIT.md) 与 [`audit/theorem_audit.json`](audit/theorem_audit.json)。
 
 ---
 
-## 诚实界定的后续开放形式化路线（S2–S4）
+## 诚实界定的后续开放形式化路线（S2 深化与 S4 端到端）
 
-- **S2（核心分析定理 Mathlib 形式化，月级 / 1 万–10 万行）**：Rellich 外域唯一性、Green 位势跳跃、Siegel（1929）Bourget 假设证明、Kinderlehrer–Nirenberg 实解析正则性、Crandall–Rabinowitz、Krein–Rutman、Courant 结域定理、Paley–Wiener–Chevalley 除法。
-- **S3–S4（全内核 Bessel/ODE 区间轨迹与主定理拼装，月级以上）**：将 `cap_certifiers/` 中的多精度计算步骤编译进 Lean 内核并与 `KrawczykAndCurvatureBridge.lean` 对接，最终在零自定义公理下构造 `Target_MainPompeiuCounterexample2D`、`Target_MainSchifferOverdetermined2D` 等开放主命题的证明项。
+- **S2 深化（高维重型 PDE/数论定理，月级 / 万行级）**：已在 `S2BesselAndSturm`、`S2GreenAndSpectral`、`S2AnalyticBifurcation` 建成 45 条基础定理；仍待形式化的高维核心包括一般 `IsC2Domain` 上的高维散度定理/双层位势跳跃、高维 Rellich 唯一性、高维 Courant 结域定理、Siegel（1929）Bourget 证明、Kinderlehrer–Nirenberg 实解析正则性、Banach 空间完整 Crandall–Rabinowitz 与 Paley–Wiener–Chevalley 除法。
+- **S4（端到端主定理闭环，月级以上）**：已在 `S3SchurAndBanachCAP` 与 `S3CAP3AndCAP5Bridge` 打通「机生 JSON 证书 → 无穷维分块 Schur 补 / Banach 半径多项式 / CAP-3 全 8 扇区 Weyl 隔离 / CAP-5 截断共形映射无条件 `IsStrictlyConvexConformalBoundary`」链路；后续仍需在 Lean 内核中完成真实无穷级数 Helmholtz PDE 残差与矩阵块的数值求值验证，并结合 S2 高维散度定理最终构造 `Target_MainPompeiuCounterexample2D`、`Target_MainSchifferOverdetermined2D`、`Target_StrictlyConvex2DCounterexample` 等 Part I 开放主命题的证明项。
 
 ## 许可证
 

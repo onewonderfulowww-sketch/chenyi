@@ -1,0 +1,196 @@
+{
+  "certificate": {
+    "Y0": {
+      "den": 100000000000000000000000000000000000000000000000000000000,
+      "num": 183
+    },
+    "Z0": {
+      "den": 62500000000000000,
+      "num": 9
+    },
+    "Z1": {
+      "den": 5000,
+      "num": 1167
+    },
+    "Z2": {
+      "den": 1,
+      "num": 116000000000000000000000000000000000000
+    },
+    "a1_norm_lo": {
+      "den": 100000000,
+      "num": 2020
+    },
+    "alpha_bar_leading": [
+      {
+        "normalized_interval": {
+          "hi_den": 10000000000000000,
+          "hi_num": 10000000000000001,
+          "lo_den": 10000000000000000,
+          "lo_num": 9999999999999999
+        },
+        "q": 0,
+        "raw_interval": {
+          "hi_den": 10000000000000000,
+          "hi_num": 9999998974080150,
+          "lo_den": 10000000000000000,
+          "lo_num": 9999998974080149
+        }
+      },
+      {
+        "normalized_interval": {
+          "hi_den": 10000000000000000,
+          "hi_num": 36974495750185,
+          "lo_den": 10000000000000000,
+          "lo_num": 36974495750184
+        },
+        "q": 1,
+        "raw_interval": {
+          "hi_den": 10000000000000000,
+          "hi_num": 36974491956898,
+          "lo_den": 10000000000000000,
+          "lo_num": 36974491956897
+        }
+      },
+      {
+        "normalized_interval": {
+          "hi_den": 10000000000000000,
+          "hi_num": 670569901456,
+          "lo_den": 10000000000000000,
+          "lo_num": 670569901455
+        },
+        "q": 2,
+        "raw_interval": {
+          "hi_den": 10000000000000000,
+          "hi_num": 670569832661,
+          "lo_den": 10000000000000000,
+          "lo_num": 670569832660
+        }
+      },
+      {
+        "normalized_interval": {
+          "hi_den": 10000000000000000,
+          "hi_num": 2356430283,
+          "lo_den": 10000000000000000,
+          "lo_num": 2356430282
+        },
+        "q": 3,
+        "raw_interval": {
+          "hi_den": 10000000000000000,
+          "hi_num": 2356430042,
+          "lo_den": 10000000000000000,
+          "lo_num": 2356430041
+        }
+      },
+      {
+        "normalized_interval": {
+          "hi_den": 10000000000000000,
+          "hi_num": 42338427,
+          "lo_den": 10000000000000000,
+          "lo_num": 42338426
+        },
+        "q": 4,
+        "raw_interval": {
+          "hi_den": 10000000000000000,
+          "hi_num": 42338422,
+          "lo_den": 10000000000000000,
+          "lo_num": 42338421
+        }
+      }
+    ],
+    "delta_rel_a1_lo": {
+      "den": 10000000000,
+      "num": 899
+    },
+    "delta_v_a1_lo": {
+      "den": 50000,
+      "num": 2963
+    },
+    "diff_v_star_hi": {
+      "den": 2000000000000000000000000000000000000000000,
+      "num": 27
+    },
+    "k_star_interval": {
+      "hi_den": 1000000000000,
+      "hi_num": 814457404590975,
+      "lo_den": 1000000000000,
+      "lo_num": 814457404590974
+    },
+    "kappa_envelope": {
+      "hi_den": 1000000,
+      "hi_num": 1688504,
+      "lo_den": 1000000,
+      "lo_num": 350255
+    },
+    "kappa_floor_rat": {
+      "den": 1000000,
+      "num": 347674
+    },
+    "m_a": 34,
+    "m_c": 39,
+    "mu0_int": 663341,
+    "mu_star_interval": {
+      "hi_den": 1000000000000,
+      "hi_num": 663340863893067008,
+      "lo_den": 1000000000000,
+      "lo_num": 663340863893067007
+    },
+    "n_cvx_intervals": 2048,
+    "n_sym": 182,
+    "n_window_modes": 274,
+    "norm_phi_prime_interval": {
+      "hi_den": 1000000,
+      "hi_num": 1003765,
+      "lo_den": 1000000,
+      "lo_num": 996369
+    },
+    "r_star": {
+      "den": 100000000000000000000000000000000000000000000000,
+      "exp10": -47,
+      "num": 1
+    },
+    "re_ratio_interval": {
+      "hi_den": 1000000,
+      "hi_num": 694861,
+      "lo_den": 1000000,
+      "lo_num": -651017
+    },
+    "tau_hi": {
+      "hi_den": 1000000000,
+      "hi_num": 999000001,
+      "lo_den": 1000000000,
+      "lo_num": 998999999
+    },
+    "tau_lo": {
+      "hi_den": 1000000000,
+      "hi_num": 1000000091,
+      "lo_den": 1000000000,
+      "lo_num": 1000000089
+    },
+    "unival_hi": {
+      "den": 100000,
+      "num": 377
+    },
+    "v_max_hi": {
+      "den": 1,
+      "num": 668345
+    },
+    "v_min_lo": {
+      "den": 1,
+      "num": 658532
+    }
+  },
+  "metadata": {
+    "mpmath_version": "1.3.0",
+    "numpy_version": "2.5.4",
+    "platform_machine": "AMD64",
+    "platform_system": "Windows",
+    "python_major_minor": "3.14",
+    "python_version": "3.14.7",
+    "scipy_version": "1.18.1",
+    "script_name": "cap5_convex_2d_rigorous_certifier.py",
+    "script_sha256": "58329cf46671df95b9e45c7ce20fc5d49d3ce2e7cb2c0a7f694ed22a191c2998",
+    "seed": 0,
+    "sympy_version": "1.14.0"
+  },
+  "schema_version": "1.0"
+}

@@ -1,5 +1,11 @@
 import PompeiuMathlib.CoreDefinitions
 import PompeiuMathlib.IntervalArithmetic
+import PompeiuMathlib.GeneratedCertificates
+import PompeiuMathlib.S2BesselAndSturm
+import PompeiuMathlib.S2GreenAndSpectral
+import PompeiuMathlib.S2AnalyticBifurcation
+import PompeiuMathlib.S3SchurAndBanachCAP
+import PompeiuMathlib.S3CAP3AndCAP5Bridge
 
 /-!
 # Challenge Specifications (`ChallengeSpecs`) — Anti-Smuggling & Statement-Fidelity Target File
@@ -8,13 +14,16 @@ This file contains TWO cleanly separated sections:
 
 ## Part I: Unproved Open Formalization Challenges (Target Statements ONLY)
 These are the exact, unweakened Mathlib 4 statements of the main Pompeiu / Schiffer theorems
-from `pompeiu_lean_gaps.md` (`P1 / S1`). They are defined strictly as `Prop` values —
-**NO `sorry`, NO custom `axiom`, NO bundled structure hypotheses**.
+from `pompeiu_lean_gaps.md` (`P1 / S1`). They are defined strictly as `Prop` values using only
+the core analytic definitions in `CoreDefinitions.lean` — **NO `sorry`, NO custom `axiom`,
+NO bundled structure hypotheses**.
 Proving them end-to-end inside Mathlib 4 is the multi-month S2–S4 formalization roadmap.
 
 ## Part II: Verified Challenge Specifications (Proved in this Repository)
-These are the exact target types of the genuine Mathlib 4 theorems that ARE completely proved
-in `CoreDefinitions.lean`, `IntervalArithmetic.lean`, and `KrawczykAndCurvatureBridge.lean`.
+These are the exact target types of the 23 genuine Mathlib 4 theorems that ARE completely proved
+in `CoreDefinitions.lean`, `IntervalArithmetic.lean`, `GeneratedCertificates.lean`,
+`KrawczykAndCurvatureBridge.lean`, `S2BesselAndSturm.lean`, `S2GreenAndSpectral.lean`,
+`S2AnalyticBifurcation.lean`, `S3SchurAndBanachCAP.lean`, and `S3CAP3AndCAP5Bridge.lean`.
 `SolutionSpecCheck.lean` acts as a strict definitional comparator asserting that every solved
 theorem matches its challenge specification identically.
 -/
@@ -25,61 +34,134 @@ open Set MeasureTheory
 
 /-! ## Part I: Open End-to-End Formalization Targets (Stated in Full Mathlib 4, NOT YET PROVED) -/
 
-/-- **Target 1 (Main 2D Pompeiu Counterexample Existence)**:
-    There exists a bounded connected open domain `Ω ⊂ ℝ²` with connected exterior that is
-    NOT congruent to a ball and fails the classic Pompeiu property. -/
+/--
+**Target 1 (Main 2D Pompeiu Counterexample Existence)**:
+There exists a bounded open connected domain `Ω ⊂ ℝ²` with connected exterior
+(`IsBoundedDomain Ω`) that is NOT congruent to a Euclidean ball (`¬ CongruentToBall Ω`) and
+fails the classic continuous-function Pompeiu property (`¬ HasPompeiuProperty Ω`).
+
+**Non-triviality check**: All three predicates constrain the same domain `Ω`: open balls fail
+`¬ CongruentToBall Ω`, disconnected / unbounded / annular sets fail `IsBoundedDomain Ω`, and
+generic non-balls (e.g., polygons or ellipses) satisfy `HasPompeiuProperty Ω`.
+-/
 def Target_MainPompeiuCounterexample2D : Prop :=
   ∃ (Ω : Set (Euc 2)),
     IsBoundedDomain Ω ∧
     ¬ CongruentToBall Ω ∧
     ¬ HasPompeiuProperty Ω
 
-/-- **Target 2 (Main 2D Schiffer Overdetermined Non-Ball Counterexample)**:
-    There exists a bounded connected open domain `Ω ⊂ ℝ²` with connected exterior, NOT congruent
-    to a ball, admitting a positive eigenvalue `μ > 0` and a `C²(Ω̄)` solution `u` of the
-    overdetermined Schiffer problem `Δu + μu = 0` in `Ω`, `u = 1` and `∇u = 0` on `∂Ω`. -/
+/--
+**Target 2 (Main 2D Schiffer Overdetermined Non-Ball Counterexample)**:
+There exists a bounded open connected `C²` domain `Ω ⊂ ℝ²` with connected exterior
+(`IsC2Domain Ω`), NOT congruent to a ball (`¬ CongruentToBall Ω`), admitting a positive
+eigenvalue `μ > 0` and a `C²(Ω̄)` solution `u` of the overdetermined Schiffer problem
+`Δu + μu = 0` in `Ω`, `u = 1` and `∇u = 0` on `∂Ω` (`IsSchifferOverdetermined Ω u μ`, where
+`∇u = 0` on `∂Ω` is equivalent to `∂_ν u = 0` because `Ω` has a `C²` boundary).
+
+**Non-triviality check**: `(Ω, u, μ)` are tightly coupled: balls fail `¬ CongruentToBall Ω`,
+constant `u` is ruled out mechanically by `schiffer_solution_nonconstant` (`0 < μ`, `u|_{∂Ω} = 1`,
+`Δu + μu = 0`), `μ ≤ 0` is forbidden by `0 < μ`, and `IsC2Domain Ω` excludes rough boundaries.
+-/
 def Target_MainSchifferOverdetermined2D : Prop :=
   ∃ (Ω : Set (Euc 2)) (u : Euc 2 → ℝ) (μ : ℝ),
-    IsBoundedDomain Ω ∧
+    IsC2Domain Ω ∧
     ¬ CongruentToBall Ω ∧
     IsSchifferOverdetermined Ω u μ
 
-/-- **Target 3 (Strictly Convex 2D Real-Analytic Counterexample — CAP-5 Target)**:
-    There exists a bounded non-ball 2D Schiffer domain whose boundary is parametrized by a
-    globally strictly convex conformal map `Φ` with uniform positive curvature floor `κ_min > 0`. -/
+/--
+**Target 3 (Strictly Convex 2D Real-Analytic Counterexample — CAP-5 Target)**:
+There exists a bounded `C²` non-ball 2D Schiffer domain `Ω ⊂ ℝ²` with connected exterior
+(`IsC2Domain Ω`, `¬ CongruentToBall Ω`, `IsSchifferOverdetermined Ω u μ`) explicitly coupled
+to a globally univalent conformal map `Φ : ℂ → ℂ` complex-analytic across the closed unit disk
+`Metric.closedBall (0 : ℂ) 1` (hence real-analytic boundary) via
+`Ω = (fun z => complexToEuc2 (Φ z)) '' Metric.ball (0 : ℂ) 1` and
+`frontier Ω = (fun z => complexToEuc2 (Φ z)) '' Metric.sphere (0 : ℂ) 1`, with uniform
+strictly positive boundary curvature floor `κ_min > 0`
+(`IsStrictlyConvexConformalBoundary Φ κ_min`).
+
+**Non-triviality check**: `Φ` is explicitly linked to `Ω` and `frontier Ω`; setting `Φ = id`
+forces `Ω = Metric.ball (0 : Euc 2) 1` (proved mechanically by `id_conformal_gives_ball`),
+contradicting `¬ CongruentToBall Ω` (and likewise for any disk automorphism or affine map).
+`AnalyticOnNhd ℂ Φ (Metric.closedBall 0 1)` and `Set.InjOn Φ (Metric.closedBall 0 1)` rule out
+non-analytic or self-intersecting parametrizations.
+-/
 def Target_StrictlyConvex2DCounterexample : Prop :=
   ∃ (Ω : Set (Euc 2)) (u : Euc 2 → ℝ) (μ : ℝ) (Φ : ℂ → ℂ) (κ_min : ℝ),
-    IsBoundedDomain Ω ∧
+    IsC2Domain Ω ∧
     ¬ CongruentToBall Ω ∧
     IsSchifferOverdetermined Ω u μ ∧
+    Ω = (fun z : ℂ => complexToEuc2 (Φ z)) '' Metric.ball (0 : ℂ) 1 ∧
+    frontier Ω = (fun z : ℂ => complexToEuc2 (Φ z)) '' Metric.sphere (0 : ℂ) 1 ∧
     IsStrictlyConvexConformalBoundary Φ κ_min
 
-/-- **Target 4 (Chiral Completely Asymmetric Counterexample — `Sym(Ω) = {I}`)**:
-    There exists a bounded non-ball 2D Schiffer domain with trivial Euclidean symmetry group
-    `Sym(Ω) = {I}` (zero nontrivial rotations and zero reflections). -/
+/--
+**Target 4 (Chiral Completely Asymmetric Counterexample — `Sym(Ω) = {I}`)**:
+There exists a bounded `C²` non-ball 2D Schiffer domain `Ω ⊂ ℝ²` with connected exterior
+(`IsC2Domain Ω`, `¬ CongruentToBall Ω`, `IsSchifferOverdetermined Ω u μ`) having trivial full
+Euclidean symmetry group `Sym(Ω) = {I}` (`HasTrivialSymmetry Ω`, ruling out all nontrivial
+rotations and all orientation-reversing reflections in `E(2) = ℝ² ⋊ O(2)`).
+
+**Non-triviality check**: `HasTrivialSymmetry Ω` quantifies over all `σ ∈ SymmetryGroup Ω`
+with `σ.image Ω = Ω`, and `RigidMotion.exists_reflection` proves mechanically that
+`RigidMotion 2` includes `det = -1` reflections (not merely `SO(2)` rotations). Thus balls,
+all `D_n`-symmetric Schiffer domains, and any domain with a reflection axis fail
+`HasTrivialSymmetry Ω`, while `(Ω, u, μ)` remain coupled via `IsSchifferOverdetermined Ω u μ`.
+-/
 def Target_ChiralAsymmetric2D : Prop :=
   ∃ (Ω : Set (Euc 2)) (u : Euc 2 → ℝ) (μ : ℝ),
-    IsBoundedDomain Ω ∧
+    IsC2Domain Ω ∧
     ¬ CongruentToBall Ω ∧
     IsSchifferOverdetermined Ω u μ ∧
     HasTrivialSymmetry Ω
 
-/-- **Target 5 (Pompeiu ↔ Schiffer Equivalence on Smooth Domains with Connected Exterior)**:
-    For every bounded `C²` domain with connected exterior, failure of the Pompeiu property is
-    equivalent to existence of a Schiffer overdetermined eigenfunction. -/
-def Target_SchifferPompeiuEquivalence (d : ℕ) : Prop :=
-  ∀ Ω : Set (Euc d), IsBoundedDomain Ω →
+/--
+**Target 5 (Pompeiu ↔ Schiffer Equivalence on `C²` Domains with Connected Exterior)**:
+For every dimension `d ≥ 2` (`2 ≤ d`) and every bounded open connected `C²` domain `Ω ⊂ ℝ^d`
+with connected exterior (`IsC2Domain Ω`), failure of the continuous-function Pompeiu property
+(`¬ HasPompeiuProperty Ω`) is equivalent to existence of a positive eigenvalue `μ > 0` and a
+`C²(Ω̄)` solution `u` of the Schiffer overdetermined Neumann problem
+(`IsSchifferOverdetermined Ω u μ`).
+
+**Non-triviality check**: Requiring `2 ≤ d` avoids the vacuous `d = 0, 1` cases where
+`IsBoundedDomain Ω` is uninhabited (the complement of a closed interval in `ℝ¹` is
+disconnected). For `d ≥ 2`, `IsC2Domain` is richly inhabited (balls fail Pompeiu and admit
+radial Bessel Schiffer eigenfunctions; non-ball ellipsoids satisfy Pompeiu and admit none),
+and `IsSchifferOverdetermined` bundles `0 < μ`, `u ∈ C²(Ω̄)`, PDE, and boundary conditions.
+-/
+def Target_SchifferPompeiuEquivalence (d : ℕ) (_hd : 2 ≤ d) : Prop :=
+  ∀ Ω : Set (Euc d), IsC2Domain Ω →
     (¬ HasPompeiuProperty Ω ↔ ∃ (u : Euc d → ℝ) (μ : ℝ), IsSchifferOverdetermined Ω u μ)
 
-/-- **Target 6 (Universal Positive Finite Radon Measure Pompeiu Property — Theorem B2a.1)**:
-    Every bounded open nonempty domain satisfies the positive finite measure Pompeiu property. -/
-def Target_FiniteMeasurePompeiu (d : ℕ) : Prop :=
+/--
+**Target 6 (Universal Positive Finite Radon Measure Pompeiu Property — Theorem B2a.1)**:
+For every dimension `d ≥ 2` (`2 ≤ d`), every bounded open connected domain `Ω ⊂ ℝ^d` with
+connected exterior (`IsBoundedDomain Ω`, without requiring `C²` boundary regularity) satisfies
+the positive finite Radon / Borel measure Pompeiu property
+(`HasPositiveFiniteMeasurePompeiuProperty Ω`).
+
+**Non-triviality check**: Requiring `2 ≤ d` avoids the vacuous `d = 0, 1` cases where
+`IsBoundedDomain` is empty. For `d ≥ 2`, `IsBoundedDomain` includes open balls (which FAIL
+the continuous-function `HasPompeiuProperty`) as well as non-smooth bounded connected domains,
+and `HasPositiveFiniteMeasurePompeiuProperty` quantifies over all finite Borel measures `ν`.
+-/
+def Target_FiniteMeasurePompeiu (d : ℕ) (_hd : 2 ≤ d) : Prop :=
   ∀ Ω : Set (Euc d), IsBoundedDomain Ω → HasPositiveFiniteMeasurePompeiuProperty Ω
 
-/-- **Target 7 (Fractal Boundary Exclusion — Theorem G7.3)**:
-    Every bounded domain whose boundary has Hausdorff dimension `dim_H(∂Ω) > d - 1`
-    satisfies the classic Pompeiu property. -/
-def Target_FractalBoundaryExclusion (d : ℕ) : Prop :=
+/--
+**Target 7 (Fractal Boundary Exclusion — Theorem G7.3)**:
+For every dimension `d ≥ 2` (`2 ≤ d`), every bounded open connected domain `Ω ⊂ ℝ^d` with
+connected exterior (`IsBoundedDomain Ω`, deliberately NOT assuming `IsC2Domain` because
+fractal boundaries are not `C²`) whose boundary has Hausdorff dimension `dim_H(∂Ω) > d - 1`
+(`HasFractalBoundary Ω`) satisfies the classic continuous-function Pompeiu property
+(`HasPompeiuProperty Ω`).
+
+**Non-triviality check**: Requiring `2 ≤ d` avoids the vacuous `d = 0, 1` cases where
+`IsBoundedDomain` is empty and ensures `d - 1 ≥ 1` is non-degenerate in `ℕ` subtraction. For
+`d ≥ 2`, fractal-boundary domains (e.g., Koch-snowflake domains in `ℝ²` with
+`dim_H(∂Ω) = log 4 / log 3 > 1`) inhabit `IsBoundedDomain Ω ∧ HasFractalBoundary Ω`, so the
+implication asserts a genuinely nontrivial analytic conclusion.
+-/
+def Target_FractalBoundaryExclusion (d : ℕ) (_hd : 2 ≤ d) : Prop :=
   ∀ Ω : Set (Euc d), IsBoundedDomain Ω → HasFractalBoundary Ω → HasPompeiuProperty Ω
 
 /-! ## Part II: Verified Specifications (Proved with ZERO `sorry` in `PompeiuMathlib`) -/
@@ -136,8 +218,131 @@ def Spec_ConformalCurvaturePosBridge : Prop :=
 
 def Spec_CAP5D182CurvatureFloor : Prop :=
   ∀ (Φ' Φ'' eθ : ℂ),
-    RatInterval.mem ‖Φ'‖ ⟨996235 / 1000000, 1003765 / 1000000, by norm_num⟩ →
-    RatInterval.mem (eθ * Φ'' / Φ').re ⟨-648426 / 1000000, 700000 / 1000000, by norm_num⟩ →
-    (350255 / 1000000 : ℝ) < conformalCurvature Φ' Φ'' eθ
+    RatInterval.mem ‖Φ'‖ cap5_norm_phi_prime_interval →
+    RatInterval.mem (eθ * Φ'' / Φ').re cap5_re_ratio_interval →
+    (cap5_kappa_floor_rat : ℝ) ≤ conformalCurvature Φ' Φ'' eθ ∧
+    0 < conformalCurvature Φ' Φ'' eθ
+
+def Spec_ComplexToEuc2UnitBall : Prop :=
+  ((fun z : ℂ => complexToEuc2 z) '' Metric.ball (0 : ℂ) 1) = Metric.ball (0 : Euc 2) 1
+
+def Spec_ExistsReflection : Prop :=
+  ∀ {d : ℕ}, 1 ≤ d → ∃ σ : RigidMotion d, LinearMap.det σ.linear.toLinearMap = -1
+
+def Spec_BesselJ0FirstZero : Prop :=
+  ∃ z ∈ Set.Ioo (240 / 100 : ℝ) (241 / 100 : ℝ), besselJ 0 z = 0
+
+def Spec_BesselJ1FirstZero : Prop :=
+  ∃ z ∈ Set.Ioo (383 / 100 : ℝ) (384 / 100 : ℝ), besselJ 1 z = 0
+
+def Spec_SturmComparisonZero : Prop :=
+  ∀ {a b : ℝ}, a < b →
+    ∀ {u u' v v' q₁ q₂ : ℝ → ℝ},
+      (∀ t ∈ Set.Icc a b, HasDerivAt u (u' t) t) →
+      (∀ t ∈ Set.Icc a b, HasDerivAt u' (-q₁ t * u t) t) →
+      (∀ t ∈ Set.Icc a b, HasDerivAt v (v' t) t) →
+      (∀ t ∈ Set.Icc a b, HasDerivAt v' (-q₂ t * v t) t) →
+      u a = 0 → u b = 0 →
+      (∀ t ∈ Set.Ioo a b, 0 < u t) →
+      0 < u' a → u' b < 0 →
+      (∀ t ∈ Set.Icc a b, q₁ t ≤ q₂ t) →
+      (∃ t₀ ∈ Set.Ioo a b, q₁ t₀ < q₂ t₀) →
+      ∃ c ∈ Set.Ioo a b, v c = 0
+
+def Spec_SchifferImpliesNotPompeiuOfGreen : Prop :=
+  ∀ {d : ℕ}, 1 ≤ d →
+    ∀ {Ω : Set (Euc d)} {u : Euc d → ℝ} {μ : ℝ},
+      IsSchifferOverdetermined Ω u μ →
+      SatisfiesGreenSecondId Ω →
+      ¬ HasPompeiuProperty Ω
+
+def Spec_Rellich1DZero : Prop :=
+  ∀ {k : ℝ}, 0 < k →
+    ∀ {u u' : ℝ → ℝ},
+      (∀ x ∈ Set.Ici (0 : ℝ), HasDerivAt u (u' x) x) →
+      (∀ x ∈ Set.Ici (0 : ℝ), HasDerivAt u' (-(k ^ 2) * u x) x) →
+      Filter.Tendsto u Filter.atTop (nhds 0) →
+      ∀ x ∈ Set.Ici (0 : ℝ), u x = 0
+
+def Spec_NoshiroWarschawskiInjOn : Prop :=
+  ∀ {S : Set ℂ}, Convex ℝ S →
+    ∀ {Φ : ℂ → ℂ}, (∀ z ∈ S, DifferentiableAt ℂ Φ z) →
+      ∀ {α : ℂ}, (∀ z ∈ S, 0 < (α * deriv Φ z).re) →
+        Set.InjOn Φ S
+
+def Spec_FourierSphereZeroImpliesNotPompeiu : Prop :=
+  ∀ {d : ℕ}, 1 ≤ d →
+    ∀ {Ω : Set (Euc d)}, Bornology.IsBounded Ω →
+      ∀ {k : ℝ}, 0 < k →
+        (∀ ξ : Euc d, ‖ξ‖ = k → fourierChar Ω ξ = 0) →
+        ¬ HasPompeiuProperty Ω
+
+def Spec_BlockSchurInvertibleOfTailBound.{u, v} : Prop :=
+  ∀ {X : Type u} {Y : Type v}
+    [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
+    [NormedAddCommGroup Y] [NormedSpace ℝ Y] [CompleteSpace Y]
+    (A : X →L[ℝ] X) (B : Y →L[ℝ] X) (C : X →L[ℝ] Y) (D : Y →L[ℝ] Y)
+    (YA : X →L[ℝ] X) (qA : ℝ),
+    qA < 1 →
+    ‖ContinuousLinearMap.id ℝ X - YA.comp A‖ ≤ qA →
+    ‖ContinuousLinearMap.id ℝ X - A.comp YA‖ ≤ qA →
+    ∀ (D0 : Y ≃L[ℝ] Y) (bB bC bDD bDinv : ℝ),
+      ‖B‖ ≤ bB → ‖C‖ ≤ bC →
+      ‖D - D0.toContinuousLinearMap‖ ≤ bDD →
+      ‖D0.symm.toContinuousLinearMap‖ ≤ bDinv →
+      bDinv * (bDD + bC * (‖YA‖ / (1 - qA)) * bB) < 1 →
+      let aB : ℝ := ‖YA‖ / (1 - qA)
+      let qS : ℝ := bDinv * (bDD + bC * aB * bB)
+      let sB : ℝ := bDinv / (1 - qS)
+      let C_M : ℝ := max (aB * (1 + bB * sB * (1 + bC * aB))) (sB * (1 + bC * aB))
+      ∃ (Ainv : X ≃L[ℝ] X) (Sinv : Y ≃L[ℝ] Y) (M_equiv : (X × Y) ≃L[ℝ] (X × Y)),
+        Ainv.toContinuousLinearMap = A ∧
+        Sinv.toContinuousLinearMap = D - C.comp (Ainv.symm.toContinuousLinearMap.comp B) ∧
+        M_equiv.toContinuousLinearMap = blockOp A B C D ∧
+        ‖M_equiv.symm.toContinuousLinearMap‖ ≤ C_M ∧
+        (∀ z : X × Y, ‖z‖ ≤ C_M * ‖blockOp A B C D z‖)
+
+def Spec_BanachRadiiPolynomialUniqueZero.{u} : Prop :=
+  ∀ {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    (F : E → E) (DF : E → (E →L[ℝ] E)) (x₀ : E) (A : E →L[ℝ] E)
+    (r Y₀ Z₁ Z₂ : ℝ),
+    Function.Injective A →
+    0 ≤ r → 0 ≤ Z₂ →
+    (∀ x ∈ Metric.closedBall x₀ r, HasFDerivAt F (DF x) x) →
+    ‖A (F x₀)‖ ≤ Y₀ →
+    (∀ x ∈ Metric.closedBall x₀ r,
+      ‖ContinuousLinearMap.id ℝ E - A.comp (DF x)‖ ≤ Z₁ + Z₂ * ‖x - x₀‖) →
+    Z₁ + Z₂ * r < 1 →
+    Y₀ + Z₁ * r + Z₂ * r ^ 2 ≤ r →
+    ∃! x : E, x ∈ Metric.closedBall x₀ r ∧ F x = 0
+
+def Spec_CAP3AllSectorsWeylIsolation : Prop :=
+  ∀ (δ lam lam_tilde : ℝ),
+    0 ≤ δ →
+    δ < (cap3_min_delta_rel_rat : ℝ) →
+    (1 - δ) * lam ≤ lam_tilde →
+    lam_tilde ≤ (1 + δ) * lam →
+    ((lam ≤ (cap3_sector_0p_tau_hi.hi : ℝ) ∨ (RatInterval.mid cap3_sector_0p_tau_lo : ℝ) ≤ lam) → lam_tilde ≠ 1) ∧
+    ((lam ≤ (cap3_sector_0m_tau_hi.hi : ℝ) ∨ (RatInterval.mid cap3_sector_0m_tau_lo : ℝ) ≤ lam) → lam_tilde ≠ 1) ∧
+    ((lam ≤ (cap3_sector_1p_tau_hi.hi : ℝ) ∨ (RatInterval.mid cap3_sector_1p_tau_lo : ℝ) ≤ lam) → lam_tilde ≠ 1) ∧
+    ((lam ≤ (cap3_sector_2p_tau_hi.hi : ℝ) ∨ (RatInterval.mid cap3_sector_2p_tau_lo : ℝ) ≤ lam) → lam_tilde ≠ 1) ∧
+    ((lam ≤ (cap3_sector_3p_tau_hi.hi : ℝ) ∨ (RatInterval.mid cap3_sector_3p_tau_lo : ℝ) ≤ lam) → lam_tilde ≠ 1) ∧
+    ((lam ≤ (cap3_sector_4p_tau_hi.hi : ℝ) ∨ (RatInterval.mid cap3_sector_4p_tau_lo : ℝ) ≤ lam) → lam_tilde ≠ 1) ∧
+    ((lam ≤ (cap3_sector_5p_tau_hi.hi : ℝ) ∨ (RatInterval.mid cap3_sector_5p_tau_lo : ℝ) ≤ lam) → lam_tilde ≠ 1) ∧
+    ((lam ≤ (cap3_sector_5m_tau_hi.hi : ℝ) ∨ (RatInterval.mid cap3_sector_5m_tau_lo : ℝ) ≤ lam) → lam_tilde ≠ 1)
+
+def Spec_CAP5BanachRadiiInstantiation.{u} : Prop :=
+  ∀ {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    (F : E → E) (DF : E → (E →L[ℝ] E)) (x₀ : E) (A : E →L[ℝ] E),
+    Function.Injective A →
+    (∀ x ∈ Metric.closedBall x₀ (cap5_r_star : ℝ), HasFDerivAt F (DF x) x) →
+    ‖A (F x₀)‖ ≤ (cap5_Y0 : ℝ) →
+    (∀ x ∈ Metric.closedBall x₀ (cap5_r_star : ℝ),
+      ‖ContinuousLinearMap.id ℝ E - A.comp (DF x)‖ ≤
+        (cap5_Z1 : ℝ) + (cap5_Z2 : ℝ) * ‖x - x₀‖) →
+    ∃! x : E, x ∈ Metric.closedBall x₀ (cap5_r_star : ℝ) ∧ F x = 0
+
+def Spec_CAP5TruncatedStrictlyConvex : Prop :=
+  IsStrictlyConvexConformalBoundary cap5TruncatedPhi (29 / 100)
 
 end PompeiuMathlib.ChallengeSpecs

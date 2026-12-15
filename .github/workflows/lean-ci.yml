@@ -102,4 +102,4 @@ jobs:
           fi
           SPEC_COUNT=$(grep -c "depends on axioms\|does not depend on any axioms" spec_check.log)
           echo "Verified Mathlib Comparator axioms count: $SPEC_COUNT"
-          test "$SPEC_COUNT" -eq 13
+          test "$SPEC_COUNT" -eq 32

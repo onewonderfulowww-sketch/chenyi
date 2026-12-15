@@ -1,23 +1,40 @@
 #!/usr/bin/env python3
 """
 Verify repository-wide CAP reproducibility pipeline:
-  1. Checks all 18 Python CAP/verification scripts exist in cap_certifiers/ and parse cleanly (AST).
-  2. Checks for accidental personal absolute paths in cap_certifiers/.
+  1. Checks all 18 Python CAP/verification scripts (plus cert_utils.py) exist in
+     cap_certifiers/ and parse cleanly (AST + Python 3.11 compatibility).
+  2. Checks for accidental personal absolute paths in cap_certifiers/, scripts/, tests/.
   3. Cross-checks exact rational/integer inequalities in Pompeiu_Complete_Formalization.lean
-     against independent Python rational arithmetic (fractions.Fraction) and mpmath.iv where applicable.
+     against independent Python rational arithmetic (fractions.Fraction).
+  4. Verifies all core JSON certificates in certificates/*.json exist and match
+     their producing script's exact SHA-256 digest.
+  5. Verifies `python scripts/generate_lean_certificates.py --check` passes so
+     GeneratedCertificates.lean stays strictly synchronized with certificates/*.json.
 """
 
 from __future__ import annotations
 
 import ast
+import hashlib
+import json
 import re
+import subprocess
 import sys
 from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CAP_DIR = ROOT / "cap_certifiers"
+CERT_DIR = ROOT / "certificates"
 LEAN_FILE = ROOT / "Pompeiu_Complete_Formalization.lean"
+GEN_CERT_SCRIPT = ROOT / "scripts" / "generate_lean_certificates.py"
+
+CORE_CERTIFICATES = [
+    ("g5_certificate.json", "g5_spectral_floors_verify.py"),
+    ("cap3_certificate.json", "cap3_d10_rigorous_certifier.py"),
+    ("cap5_certificate.json", "cap5_convex_2d_rigorous_certifier.py"),
+    ("f3_certificate.json", "f3_infinite_families_scaling.py"),
+]
 
 REQUIRED_SCRIPTS = [
     "cap1_s2_rigorous_certifier.py",
@@ -44,18 +61,30 @@ REQUIRED_SCRIPTS = [
 def check_scripts() -> tuple[list[str], dict[str, int]]:
     errors = []
     hardcoded = {}
-    for name in REQUIRED_SCRIPTS:
-        p = CAP_DIR / name
+    check_paths = [(name, CAP_DIR / name) for name in REQUIRED_SCRIPTS]
+    for extra_rel in [
+        "cap_certifiers/cert_utils.py",
+        "scripts/generate_lean_certificates.py",
+        "tests/test_negative.py",
+    ]:
+        check_paths.append((extra_rel, ROOT / extra_rel))
+
+    for label, p in check_paths:
         if not p.exists():
-            errors.append(f"Missing CAP script: {p}")
+            errors.append(f"Missing required script: {p}")
             continue
         src = p.read_text(encoding="utf-8", errors="replace")
         try:
-            ast.parse(src, filename=str(p))
+            tree = ast.parse(src, filename=str(p))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.FormattedValue):
+                    seg = ast.get_source_segment(src, node) or ""
+                    if chr(92) in seg:
+                        errors.append(f"Python 3.11 incompatible backslash in f-string expr in {label}: {seg}")
         except SyntaxError as exc:
-            errors.append(f"Syntax error in {name}: {exc}")
+            errors.append(f"Syntax error in {label}: {exc}")
         hits = re.findall(r"(?:[A-Za-z]:\\Users\\|[A-Za-z]:/Users/)[^\s\"']+", src)
-        hardcoded[name] = len(hits)
+        hardcoded[label] = len(hits)
     return errors, hardcoded
 
 
@@ -99,11 +128,64 @@ def check_key_rational_invariants() -> list[str]:
     return errors
 
 
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def check_certificates_and_lean_sync() -> list[str]:
+    """Verify core JSON certificates match script SHA-256s and sync with GeneratedCertificates.lean."""
+    errors: list[str] = []
+    for cert_name, script_name in CORE_CERTIFICATES:
+        cert_path = CERT_DIR / cert_name
+        script_path = CAP_DIR / script_name
+        if not cert_path.exists():
+            errors.append(f"Missing core JSON certificate: {cert_path}")
+            continue
+        try:
+            doc = json.loads(cert_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            errors.append(f"Invalid JSON in {cert_name}: {exc}")
+            continue
+        meta = doc.get("metadata", {})
+        recorded_name = meta.get("script_name")
+        recorded_sha = meta.get("script_sha256")
+        if recorded_name != script_name:
+            errors.append(
+                f"Certificate {cert_name} metadata.script_name={recorded_name!r}, expected {script_name!r}"
+            )
+        actual_sha = _sha256_file(script_path)
+        if recorded_sha != actual_sha:
+            errors.append(
+                f"Certificate {cert_name} script_sha256 mismatch: recorded={recorded_sha}, actual={actual_sha}"
+            )
+
+    if not GEN_CERT_SCRIPT.exists():
+        errors.append(f"Missing Lean certificate generator: {GEN_CERT_SCRIPT}")
+    else:
+        proc = subprocess.run(
+            [sys.executable, str(GEN_CERT_SCRIPT), "--check"],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if proc.returncode != 0:
+            msg = (proc.stderr or proc.stdout or "").strip()
+            errors.append(f"generate_lean_certificates.py --check failed (rc={proc.returncode}): {msg}")
+    return errors
+
+
 def main() -> int:
     errs, hc = check_scripts()
     errs.extend(check_key_rational_invariants())
+    errs.extend(check_certificates_and_lean_sync())
     hc_nonzero = {k: v for k, v in hc.items() if v > 0}
     print(f"Checked {len(REQUIRED_SCRIPTS)} CAP scripts in {CAP_DIR}")
+    print(f"Checked {len(CORE_CERTIFICATES)} core JSON certificates in {CERT_DIR} + GeneratedCertificates.lean sync")
     print(f"Scripts with hardcoded personal paths: {hc_nonzero}")
     if errs:
         for e in errs:

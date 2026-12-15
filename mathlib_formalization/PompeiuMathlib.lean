@@ -1,5 +1,11 @@
 import PompeiuMathlib.CoreDefinitions
 import PompeiuMathlib.IntervalArithmetic
+import PompeiuMathlib.GeneratedCertificates
 import PompeiuMathlib.KrawczykAndCurvatureBridge
+import PompeiuMathlib.S2BesselAndSturm
+import PompeiuMathlib.S2GreenAndSpectral
+import PompeiuMathlib.S2AnalyticBifurcation
+import PompeiuMathlib.S3SchurAndBanachCAP
+import PompeiuMathlib.S3CAP3AndCAP5Bridge
 import PompeiuMathlib.ChallengeSpecs
 import PompeiuMathlib.SolutionSpecCheck

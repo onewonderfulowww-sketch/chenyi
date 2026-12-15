@@ -3,20 +3,27 @@
 - **最后更新**：2026-12-15
 - **Lean 工具链**：`leanprover/lean4:v4.16.0`
 - **Mathlib 依赖**：`leanprover-community/mathlib4 @ v4.16.0`（位于 `mathlib_formalization/`）
-- **仓库性质**：庞佩乌问题、Schiffer 过定特征值问题与广义后反例纲领的自然语言研究专著 + 双层 Lean 4 形式化库 + Python `mpmath.iv` CAP 认证套件（未经同行评议的研究产出）
+- **Python 复现基线**：[`../cap_certifiers/requirements-lock.txt`](../cap_certifiers/requirements-lock.txt)（`mpmath==1.3.0`, `numpy==2.5.4`, `scipy==1.18.1`, `sympy==1.14.0`；本地实测 Python `3.14.7` on Windows 11 `AMD64 / x86_64`，CI 定时实跑 `ubuntu-latest x86_64` + Python `3.12`）
+- **仓库性质**：庞佩乌问题、Schiffer 过定特征值问题与广义后反例纲领的自然语言研究专著 + 双层 Lean 4 形式化库 + Python `mpmath.iv` CAP 认证套件（**未经同行评议的研究资料**；优先权逐条对账见 [`LITERATURE_COMPARISON.md`](./LITERATURE_COMPARISON.md)，原始外部缺口审计归档见 [`GAP_AUDIT_2026-12-14.md`](./GAP_AUDIT_2026-12-14.md)）
 
-## 实测验证快照
+## 1. 实测验证快照
 
-| 验证目标 | 工具链 / 命令 | 状态 | 说明 |
+| 验证目标 | 工具链 / 命令 | 状态 | 真实范围与说明 |
 |---|---|---|---|
-| Pure-`Init` 单文件库 | `lean -DautoImplicit=false Pompeiu_Complete_Formalization.lean` | 通过 | 0 error, 0 warning, 0 `sorryAx`；128 条审计声明（42 代数 + 52 条件 + 34 `decide`） |
-| Pure-`Init` 模块化库 | `cd lean_formalization && lake build` | 通过 | 22 个零依赖模块 |
-| Mathlib 4 分析定义与桥接库 | `cd mathlib_formalization && lake build` | 通过 | 0 error, 0 warning, 0 `sorryAx`；含 7 条开放主命题规格 + 9 条 Comparator 校验已证真 `ℝ` 定理 |
-| 假设与分类自动审计 | `python scripts/audit_lean_claims.py` | 通过 | 128/128 全部解析，`sorry=0, admit=0, native_decide=0, axiom=0` |
-| Python CAP 流水线一致性 | `python scripts/verify_cap_pipeline.py` | 通过 | 18/18 份 `cap_certifiers/*.py` 语法通过、零硬编码个人路径、核心有理界一致 |
+| Pure-`Init` 单文件库 | `lean -DautoImplicit=false Pompeiu_Complete_Formalization.lean` | 通过 | 0 error, 0 warning, 0 `sorryAx`；128 条声明（42 纯代数 + 52 显式外部假设条件推论 + 34 `decide` 有理常数证书；不称作「主定理」或「Complete Formalization」） |
+| Pure-`Init` 模块化库 | `cd lean_formalization && lake build` | 通过 | 22 个零依赖 `Pompeiu.*` 模块 |
+| Mathlib 4 分析与 S2/S3 桥接库（11 模块） | `cd mathlib_formalization && lake build` | 通过 | 0 error, 0 warning, 0 `sorryAx`；含 Part I 的 **7 条开放主命题规格（尚无证明项）**、机生证书 `GeneratedCertificates`、S2 分析库（45 条定理）、S3 无穷维 Schur/Banach/CAP-3/CAP-5 桥与无条件 `cap5TruncatedPhi_strictly_convex`；`SolutionSpecCheck.lean` 强类型比对器目前**仅覆盖 Part II 的 23 条已证引理与 S2/S3 桥接定理**（32 条 `#print axioms` 全部标准三公理），Part I 7 条主目标保真性由人工审读定义核验 |
+| 假设与分类自动审计 | `python scripts/audit_lean_claims.py` | 通过 | 128/128 全部解析，`sorry=0, admit=0, native_decide=0, axiom=0`；完整结构假设披露见 [`THEOREM_ASSUMPTION_AUDIT.md`](./THEOREM_ASSUMPTION_AUDIT.md) |
+| Python CAP 流水线、机生证书与负向测试 | `python scripts/verify_cap_pipeline.py && python tests/test_negative.py` | 通过 | 18/18 份脚本 Py3.11+ 语法通过、零硬编码路径、4 份机生 `certificates/*.json` 与 `GeneratedCertificates.lean` 哈希同步一致、G5 连续两次运行逐字节一致、4/4 真实扰动负向用例触发非零失败（注：Python 断言不等价于 Lean 端到端主定理证明） |
 
-## 下一阶段开放形式化路线（S2–S4）
+## 2. 专著前沿（G1–G7）与 G3 / CAP-7 诚实状态摘要
 
-1. **S2（分析基础设施）**：在 `mathlib_formalization/` 中逐步消除纯 `Init` 层 Class B 的外部解析前提（Rellich 唯一性、Green 恒等式、Bessel 零点与 Siegel 1929 Bourget 证明、椭圆/实解析正则性、Crandall–Rabinowitz 与 Krein–Rutman）。
-2. **S3（全内核区间计算）**：将 `cap_certifiers/` 中的多精度 Bessel 与 ODE Taylor 传播算子编译为可在 Lean 内核验证的有理区间轨迹，对接 `KrawczykAndCurvatureBridge.lean`。
-3. **S4（端到端主定理闭环）**：在零自定义公理前提下构造 `Target_MainPompeiuCounterexample2D` 与 `Target_MainSchifferOverdetermined2D` 的证明项。
+- 专著 [`../Pompeiu_Complete_Proofs_Monograph.md`](../Pompeiu_Complete_Proofs_Monograph.md) §7.2 已与 §7.3 的 7 项深水开放残余逐行严格对齐，所有 7 个前沿（G1–G7）均按实际状态标为**部分开放**并区分证据等级。
+- **G3（$\operatorname{Sym}=\{I\}$ 手性方向）专门说明**：G3 的理论阻塞与框架（定理 G3.1–G3.4）为自然语言解析证明；48-dps `mpmath.iv` 仅完成了冻结候选域（`m=27` $\Omega_{\{I\}}^{\mathrm{Eq2}}$ 与零旋转严格凸候选域 $\Omega_{D_1}^{(63,109)}$）的几何、曲率、开球无对称性与 Noether–Gram 非退化数值/区间核验；**全无穷维 Stage-2 存在性 CAP-7 仍属开放问题**。
+- **文献优先权摘要**：二维非凸 $D_{10}$ 存在性与无条件 Lean 4 见证归 Colbrook–Stepaniants（`arXiv:2608.01579`, `MColbrook/Pompeiu_Schiffer`）；二维无穷多 $N$-重对称反例（不限奇偶）归 Cao-Labora–de Dios Pont（`arXiv:2608.05114`）；二维及高维（$d=2,\dots,18,20,21$）严格凸反例归 Jizhou Guo（`arXiv:2609.35419`）。详表见 [`LITERATURE_COMPARISON.md`](./LITERATURE_COMPARISON.md)。
+
+## 3. 下一阶段开放形式化路线（S2–S4）
+
+1. **S2（分析基础设施，月级）**：在 `mathlib_formalization/` 中逐步证出纯 `Init` 层 Class B 的外部解析前提（一维 Bessel 零点、Green 恒等式与双层位势跳跃、Rellich 唯一性、Krein–Rutman 与 Courant 结域、Siegel 1929 Bourget 证明、Kinderlehrer–Nirenberg 实解析正则性、Crandall–Rabinowitz、Paley–Wiener–Chevalley）。
+2. **S3（CAP-3 最小闭环与全内核区间计算，月级）**：先在 Lean 4 中形式化 CAP-3（$D_{10}$ 8 扇区）的双侧 Schur 补 + Bessel 尾项界 + Banach 半径多项式，跑通「机器证书 → 几何/谱结论」最小闭环，再推广至 CAP-5。
+3. **S4（端到端主定理闭环，月级以上）**：在零自定义公理前提下构造 `Target_MainPompeiuCounterexample2D`、`Target_MainSchifferOverdetermined2D`、`Target_StrictlyConvex2DCounterexample` 等 Part I 开放主命题的证明项。

@@ -42,6 +42,29 @@ def IsBoundedDomain {d : ℕ} (Ω : Set (Euc d)) : Prop :=
   IsConnected Ω ∧
   IsConnected (closure Ω)ᶜ
 
+/--
+Intrinsic `C²` boundary regularity (`∂Ω` is locally the regular zero level set of a `C²`
+defining function; cf. Evans, *Partial Differential Equations*, Appendix C.1;
+Gilbarg–Trudinger, *Elliptic Partial Differential Equations of Second Order*, §6.2):
+for every boundary point `p ∈ frontier Ω`, there exist an open neighborhood `U` of `p`
+and a `C²` function `g : Euc d → ℝ` (`ContDiffOn ℝ 2 g U`) with non-vanishing gradient
+`fderiv ℝ g p ≠ 0` such that `Ω ∩ U = {x ∈ U | g x < 0}` and
+`frontier Ω ∩ U = {x ∈ U | g x = 0}`.
+-/
+def IsC2Boundary {d : ℕ} (Ω : Set (Euc d)) : Prop :=
+  ∀ p ∈ frontier Ω,
+    ∃ (U : Set (Euc d)) (g : Euc d → ℝ),
+      IsOpen U ∧
+      p ∈ U ∧
+      ContDiffOn ℝ 2 g U ∧
+      fderiv ℝ g p ≠ 0 ∧
+      Ω ∩ U = {x ∈ U | g x < 0} ∧
+      frontier Ω ∩ U = {x ∈ U | g x = 0}
+
+/-- A bounded open connected domain `Ω ⊂ ℝ^d` with connected exterior and `C²` boundary `∂Ω`. -/
+def IsC2Domain {d : ℕ} (Ω : Set (Euc d)) : Prop :=
+  IsBoundedDomain Ω ∧ IsC2Boundary Ω
+
 /-- `Ω` is congruent to an open Euclidean ball of positive radius. -/
 def CongruentToBall {d : ℕ} (Ω : Set (Euc d)) : Prop :=
   ∃ (c : Euc d) (r : ℝ), 0 < r ∧ Ω = Metric.ball c r
@@ -117,6 +140,66 @@ theorem image_ball {d : ℕ} (σ : RigidMotion d) (c : Euc d) (r : ℝ) :
       exact hy
     · simp [RigidMotion.apply]
 
+/--
+For every dimension `d ≥ 1`, `RigidMotion d` contains an orientation-reversing reflection
+with determinant `-1`. This proves mechanically that `RigidMotion d` (and hence
+`SymmetryGroup Ω`) is the full Euclidean isometry group `E(d) = ℝ^d ⋊ O(d)` including
+reflections, rather than only the orientation-preserving subgroup `M(d) = ℝ^d ⋊ SO(d)`.
+-/
+theorem exists_reflection {d : ℕ} (hd : 1 ≤ d) :
+    ∃ σ : RigidMotion d, LinearMap.det σ.linear.toLinearMap = -1 := by
+  let i0 : Fin d := ⟨0, hd⟩
+  let L : Euc d ≃ₗᵢ[ℝ] Euc d :=
+    { toFun := fun x => (WithLp.equiv 2 (Fin d → ℝ)).symm (fun i => if i = i0 then -x i else x i)
+      invFun := fun x => (WithLp.equiv 2 (Fin d → ℝ)).symm (fun i => if i = i0 then -x i else x i)
+      left_inv := fun x => by
+        ext i
+        by_cases h : i = i0
+        · subst h; simp
+        · simp [h]
+      right_inv := fun x => by
+        ext i
+        by_cases h : i = i0
+        · subst h; simp
+        · simp [h]
+      map_add' := fun x y => by
+        ext i
+        by_cases h : i = i0
+        · subst h; simp [add_comm]
+        · simp [h]
+      map_smul' := fun r x => by
+        ext i
+        by_cases h : i = i0
+        · subst h; simp
+        · simp [h]
+      norm_map' := fun x => by
+        rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
+        congr 1
+        refine Finset.sum_congr rfl fun i _ => ?_
+        by_cases h : i = i0
+        · subst h; simp
+        · simp [h] }
+  refine ⟨⟨L, 0⟩, ?_⟩
+  let b := (EuclideanSpace.basisFun (Fin d) ℝ).toBasis
+  rw [← LinearMap.det_toMatrix b]
+  have hmat : LinearMap.toMatrix b b L.toLinearMap =
+      Matrix.diagonal (fun i : Fin d => if i = i0 then (-1 : ℝ) else 1) := by
+    ext i j
+    rw [LinearMap.toMatrix_apply, Matrix.diagonal_apply]
+    simp only [b, OrthonormalBasis.coe_toBasis_repr_apply, OrthonormalBasis.coe_toBasis,
+      EuclideanSpace.basisFun_repr, EuclideanSpace.basisFun_apply]
+    change (L (EuclideanSpace.single j (1 : ℝ))) i = _
+    by_cases hij : i = j
+    · subst hij
+      by_cases hi : i = i0
+      · subst hi; simp [L, EuclideanSpace.single_apply]
+      · simp [L, hi, EuclideanSpace.single_apply]
+    · by_cases hi : i = i0
+      · subst hi; simp [L, hij, EuclideanSpace.single_apply]
+      · simp [L, hi, hij, EuclideanSpace.single_apply]
+  rw [hmat, Matrix.det_diagonal]
+  simp
+
 end RigidMotion
 
 /-! ## 2. Pompeiu Property, Weighted `L^p_α`, Finite Radon Measures & Fractal Boundary -/
@@ -126,7 +209,22 @@ noncomputable def pompeiuIntegral {d : ℕ} (Ω : Set (Euc d)) (f : Euc d → �
     (σ : RigidMotion d) : ℝ :=
   ∫ x in σ.image Ω, f x
 
-/-- Classic Pompeiu property on continuous functions `C(ℝ^d, ℝ)` under `M(d) = ℝ^d ⋊ SO(d)`. -/
+/--
+Classic Pompeiu property on the continuous test-function space `C(Euc d, ℝ)` under
+orientation-preserving rigid motions `M(d) = ℝ^d ⋊ SO(d)`: every continuous function `f` whose
+integral over every rigidly moved copy `σ(Ω)` (`σ ∈ M(d)`) vanishes must vanish identically.
+
+**Function-class strength relation**:
+- By inclusion `C_c^∞(ℝ^d) ⊂ C^∞(ℝ^d) ⊂ C(ℝ^d)`, `HasPompeiuProperty Ω` on `C(ℝ^d)` directly
+  implies the Pompeiu property on `C^∞(ℝ^d)` and on `C_c^∞(ℝ^d)`.
+- Conversely, on bounded domains `Ω`, convolution with a radial mollifier `φ_ε ∈ C_c^∞(ℝ^d)`
+  produces `f * φ_ε ∈ C^∞(ℝ^d)` and commutes with rigid-motion integrals over `σ(Ω)`. Thus if
+  a nonzero `f ∈ C(ℝ^d)` has vanishing `σ(Ω)`-integrals for all `σ ∈ M(d)`, then for small
+  `ε > 0` the smooth function `f * φ_ε ∈ C^∞(ℝ^d)` is also nonzero with vanishing
+  `σ(Ω)`-integrals. Hence failure of the Pompeiu property on `C(ℝ^d)` is equivalent to failure
+  on `C^∞(ℝ^d)` (Brown–Schreiber–Taylor 1973, *Ann. Inst. Fourier* 23(3), 125–154;
+  Williams 1976, *Indiana Univ. Math. J.* 25; Zalcman 1992).
+-/
 def HasPompeiuProperty {d : ℕ} (Ω : Set (Euc d)) : Prop :=
   ∀ f : C(Euc d, ℝ),
     (∀ σ : RigidMotion d, σ.IsOrientationPreserving → pompeiuIntegral Ω f σ = 0) →
@@ -159,10 +257,18 @@ noncomputable def laplacian {d : ℕ} (u : Euc d → ℝ) (x : Euc d) : ℝ :=
       (EuclideanSpace.single i (1 : ℝ))
 
 /--
-Schiffer overdetermined Neumann eigenvalue problem on a bounded domain `Ω`:
-`Δu + μu = 0` in `Ω`, `u = 1` on `∂Ω`, and `∇u = 0` on `∂Ω`
-(on `C²` boundaries, `u|_{∂Ω} = 1` and `∂_ν u|_{∂Ω} = 0` is equivalent to `u|_{∂Ω} = 1`
-and full gradient `fderiv ℝ u = 0` on `∂Ω`).
+Schiffer overdetermined Neumann eigenvalue problem on a domain `Ω`:
+`0 < μ`, `u ∈ C²(Ω̄)` (`ContDiffOn ℝ 2 u (closure Ω)`), `Δu + μu = 0` in `Ω`,
+`u = 1` on `∂Ω`, and `fderiv ℝ u = 0` on `∂Ω`.
+
+**Equivalence premise (`∂_ν u|_{∂Ω} = 0` vs. `fderiv ℝ u|_{∂Ω} = 0`)**:
+On a `C²` domain (`IsC2Domain Ω`) with `u ∈ C²(Ω̄)` (`ContDiffOn ℝ 2 u (closure Ω)`),
+the constant Dirichlet boundary condition `u|_{∂Ω} = 1` forces all tangential derivatives of `u`
+along the `C²` hypersurface `∂Ω` to vanish. Therefore the classical homogeneous Neumann
+condition `∂_ν u|_{∂Ω} = 0` is equivalent to the vanishing of the full Fréchet gradient
+`∀ x ∈ frontier Ω, fderiv ℝ u x = 0`. Without `C²` boundary regularity, the pointwise outward
+normal derivative `∂_ν u` may not even exist on `∂Ω`; this is why Targets 2–5 in
+`ChallengeSpecs.lean` explicitly assume `IsC2Domain Ω`.
 -/
 def IsSchifferOverdetermined {d : ℕ} (Ω : Set (Euc d)) (u : Euc d → ℝ) (μ : ℝ) : Prop :=
   0 < μ ∧
@@ -181,14 +287,86 @@ def SymmetryGroup {d : ℕ} (Ω : Set (Euc d)) : Set (RigidMotion d) :=
 def HasTrivialSymmetry {d : ℕ} (Ω : Set (Euc d)) : Prop :=
   ∀ σ ∈ SymmetryGroup Ω, ∀ x : Euc d, σ.apply x = x
 
+/-- Canonical real-linear isometric equivalence `ℂ ≃ₗᵢ[ℝ] Euc 2` mapping `z ↦ (z.re, z.im)`. -/
+noncomputable def complexToEuc2 : ℂ ≃ₗᵢ[ℝ] Euc 2 where
+  toFun z := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![z.re, z.im]
+  invFun x := ⟨x 0, x 1⟩
+  left_inv z := by
+    apply Complex.ext <;> rfl
+  right_inv x := by
+    ext i
+    fin_cases i <;> rfl
+  map_add' z w := by
+    ext i
+    fin_cases i <;> simp
+  map_smul' r z := by
+    ext i
+    fin_cases i <;> simp
+  norm_map' z := by
+    rw [EuclideanSpace.norm_eq]
+    simp only [Fin.sum_univ_two, Real.norm_eq_abs, sq_abs]
+    change √(z.re ^ 2 + z.im ^ 2) = ‖z‖
+    have hsq : z.re ^ 2 + z.im ^ 2 = ‖z‖ ^ 2 := by
+      rw [Complex.norm_eq_abs, Complex.sq_abs, Complex.normSq_apply]
+      ring
+    rw [hsq, Real.sqrt_sq (norm_nonneg z)]
+
+/-- `complexToEuc2` preserves the Euclidean norm: `‖complexToEuc2 z‖ = ‖z‖`. -/
+theorem norm_complexToEuc2 (z : ℂ) : ‖complexToEuc2 z‖ = ‖z‖ :=
+  complexToEuc2.norm_map z
+
+/-- `complexToEuc2` preserves Euclidean distances: `dist (complexToEuc2 z) (complexToEuc2 w) = dist z w`. -/
+theorem dist_complexToEuc2 (z w : ℂ) : dist (complexToEuc2 z) (complexToEuc2 w) = dist z w := by
+  rw [dist_eq_norm, dist_eq_norm, ← map_sub, complexToEuc2.norm_map]
+
+/-- `complexToEuc2` maps complex open balls onto Euclidean open balls of the same radius. -/
+theorem complexToEuc2_ball (c : ℂ) (r : ℝ) :
+    ((fun z : ℂ => complexToEuc2 z) '' Metric.ball c r) =
+      Metric.ball (complexToEuc2 c) r := by
+  ext y
+  simp only [Set.mem_image, Metric.mem_ball]
+  constructor
+  · rintro ⟨z, hz, rfl⟩
+    simpa [dist_complexToEuc2] using hz
+  · intro hy
+    refine ⟨complexToEuc2.symm y, ?_, complexToEuc2.apply_symm_apply y⟩
+    rw [← dist_complexToEuc2, complexToEuc2.apply_symm_apply]
+    exact hy
+
+/-- `complexToEuc2` maps complex spheres onto Euclidean spheres of the same radius. -/
+theorem complexToEuc2_sphere (c : ℂ) (r : ℝ) :
+    ((fun z : ℂ => complexToEuc2 z) '' Metric.sphere c r) =
+      Metric.sphere (complexToEuc2 c) r := by
+  ext y
+  simp only [Set.mem_image, Metric.mem_sphere]
+  constructor
+  · rintro ⟨z, hz, rfl⟩
+    simpa [dist_complexToEuc2] using hz
+  · intro hy
+    refine ⟨complexToEuc2.symm y, ?_, complexToEuc2.apply_symm_apply y⟩
+    rw [← dist_complexToEuc2, complexToEuc2.apply_symm_apply]
+    exact hy
+
 /-- Signed curvature formula `κ(θ) = (1 / ‖Φ'(e^{iθ})‖) * (1 + Re(e^{iθ} Φ''(e^{iθ}) / Φ'(e^{iθ})))`
     for a smooth conformal map `Φ` on the unit circle. -/
 noncomputable def conformalCurvature (Φ' Φ'' eθ : ℂ) : ℝ :=
   (1 / ‖Φ'‖) * (1 + (eθ * Φ'' / Φ').re)
 
-/-- Strictly convex 2D boundary curve given by a conformal parametrization `Φ : ℂ → ℂ`. -/
+/--
+Strictly convex real-analytic 2D boundary curve parametrized by a conformal map `Φ : ℂ → ℂ`
+on the closed unit disk `Metric.closedBall (0 : ℂ) 1`:
+1. uniform positive curvature lower bound `0 < κ_min`,
+2. complex analyticity across the closed unit disk
+   `AnalyticOnNhd ℂ Φ (Metric.closedBall (0 : ℂ) 1)` (guaranteeing a real-analytic boundary),
+3. global univalence (injectivity) on the closed unit disk
+   `Set.InjOn Φ (Metric.closedBall (0 : ℂ) 1)`,
+4. non-vanishing boundary derivative `deriv Φ eθ ≠ 0` and uniform strict convexity
+   `κ_min ≤ conformalCurvature (deriv Φ eθ) (deriv (deriv Φ) eθ) eθ` for all `θ : ℝ`.
+-/
 def IsStrictlyConvexConformalBoundary (Φ : ℂ → ℂ) (κ_min : ℝ) : Prop :=
   0 < κ_min ∧
+  AnalyticOnNhd ℂ Φ (Metric.closedBall (0 : ℂ) 1) ∧
+  Set.InjOn Φ (Metric.closedBall (0 : ℂ) 1) ∧
   ∀ θ : ℝ,
     let eθ : ℂ := Complex.exp (Complex.I * θ)
     deriv Φ eθ ≠ 0 ∧
@@ -284,6 +462,18 @@ theorem schiffer_solution_nonconstant {d : ℕ} {Ω : Set (Euc d)} {u : Euc d �
   have hpde := hsch.2.2.1 x0 hx0
   rw [hlap0, zero_add, hc x0 (subset_closure hx0), hc1, mul_one] at hpde
   exact (ne_of_gt hsch.1) hpde
+
+/--
+**Conformal Link Non-Triviality Sanity Check**:
+The trivial identity conformal map `Φ(z) = z` sends the complex unit disk `Metric.ball (0 : ℂ) 1`
+via `complexToEuc2` onto the Euclidean unit ball `Metric.ball (0 : Euc 2) 1`.
+Therefore any target specification linking `Ω = (fun z => complexToEuc2 (Φ z)) '' Metric.ball 0 1`
+with `¬ CongruentToBall Ω` CANNOT be satisfied trivially by `Φ = id`.
+-/
+theorem id_conformal_gives_ball :
+    ((fun z : ℂ => complexToEuc2 z) '' Metric.ball (0 : ℂ) 1) =
+      Metric.ball (0 : Euc 2) 1 := by
+  rw [complexToEuc2_ball, map_zero]
 
 /-- **Real OrderedField Instance Bridge**: Mathlib's genuine `ℝ` satisfies all algebraic
     ordered-field laws (`0 < 1`, inverse law, monotonicity of addition and multiplication),

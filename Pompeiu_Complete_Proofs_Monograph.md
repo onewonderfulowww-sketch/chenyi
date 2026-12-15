@@ -1,10 +1,10 @@
 # 庞佩乌问题（Pompeiu Problem）、Schiffer 过定特征值问题与广义后反例纲领：完整自然语言证明专著
 
-> **配套双层 Lean 4.16.0 代码与 Python CAP 套件**：Layer 1 纯 `Init` 零依赖库 [Pompeiu_Complete_Formalization.lean](./Pompeiu_Complete_Formalization.lean)（42 条代数/组合引理 + 52 条条件推论 + 34 条 `decide` 有理证书，逐条假设审计见 [THEOREM_ASSUMPTION_AUDIT.md](./documentation/THEOREM_ASSUMPTION_AUDIT.md)）；Layer 2 Mathlib 4 真分析定义、7 条主命题规格与真 $\mathbb{R}$ 区间/Krawczyk 桥见 [mathlib_formalization/](./mathlib_formalization/)（全部 `0 sorryAx`、`0` 警告、`0` 自定义公理；端到端无假设证明 `∃ Ω u μ` 仍属 S2–S4 开放形式化工程）；Layer 3 全部 18 份 Python `mpmath.iv` 脚本见 [cap_certifiers/](./cap_certifiers/)。
+> **配套双层 Lean 4.16.0 代码与 Python CAP 套件**：Layer 1 纯 `Init` 零依赖库 [Pompeiu_Complete_Formalization.lean](./Pompeiu_Complete_Formalization.lean)（42 条代数/组合引理 + 52 条条件推论 + 34 条 `decide` 证书，审计见 [THEOREM_ASSUMPTION_AUDIT.md](./documentation/THEOREM_ASSUMPTION_AUDIT.md)，外部清单归档见 [GAP_AUDIT_2026-12-14.md](./documentation/GAP_AUDIT_2026-12-14.md)）；Layer 2 Mathlib 4 真分析与 S2/S3 桥接库（11 模块）见 [mathlib_formalization/](./mathlib_formalization/)（`0 sorryAx`、`0` 警告、`0` 自定义公理；`SolutionSpecCheck.lean` 强类型比对器目前仅覆盖 Part II 的 23 条已证引理与 S2/S3 桥接定理，Part I 的 7 条主目标目前仅含 `Prop` 规格陈述、尚无证明项，端到端无假设证明 `∃ Ω u μ` 仍属 S4 开放工程）；Layer 3 全部 18 份 Python `mpmath.iv` 脚本、锁版本依赖与机生 JSON 证书见 [cap_certifiers/](./cap_certifiers/) 与 [certificates/](./certificates/)（其 `assert` 为 Python 运行时区间断言，不等价于 Lean 端到端证明）。
 >
-> **严格认识论声明（Epistemic Honesty & Attribution**）：
-> 1. **2026 年学界公开基线**：1929 年经典庞佩乌猜想与 1954 年 Schiffer 猜想已在 2026 年被学界三篇里程碑预印本彻底证伪——Colbrook–Stepaniants（`arXiv:2608.01579`，含配套 Lean 4 仓库 `MColbrook/Pompeiu_Schiffer`）构造了二维解析非凸 $D_{10}$ 反例；Cao-Labora–de Dios Pont（`arXiv:2608.05114`）经实参数 $N$ 松弛分岔理论解析证得二维存在无穷多 $N$-重对称反例；Jizhou Guo（`arXiv:2609.35419`）在二维及高维（$d = 2, \dots, 18, 20, 21$）构造了严格凸实解析反例。同期重要文献还包括 Rohleder（*Math. Ann.* **392**, 2025, `arXiv:2306.12922` 及严格化 `arXiv:2611.31134`）、Seck（`arXiv:2611.11615`）、`arXiv:2611.11620` 及 Puls（`arXiv:2505.03048`）。
-> 2. **本专著独立研究产出声明**：本文档中在 2026 年基线之上推导的全部新解析定理、纯 `mpmath.iv` 区间算术无穷维计算机辅助证明（CAP-1、CAP-3、CAP-4A、CAP-4B、CAP-5、CAP-5B、CAP-6A、高秩 2D Krawczyk CAP 及手性 CAP 探索）、高精度数值构造以及配套双层 Lean 4.16.0 代码（注：正文各定理框下的「Lean 4 核验」索引指向 Pure-`Init` 层的对应代数引理、条件推论或 `decide` 证书，精确三分类见 §7.1 与 [THEOREM_ASSUMPTION_AUDIT.md](./documentation/THEOREM_ASSUMPTION_AUDIT.md)）均为**本研究会话独立产出的未经同行评议的研究成果**。
+> **严格认识论、优先权与局限性声明（Priority, Attribution & Epistemic Honesty）**：
+> 1. **2026 年学界先行基线与优先权归属**：1929 年经典庞佩乌猜想与 1954 年 Schiffer 猜想已在 2026 年被学界三篇里程碑预印本证伪——**Colbrook–Stepaniants**（`arXiv:2608.01579`，含配套无条件 Lean 4 仓库 `MColbrook/Pompeiu_Schiffer`）在二维构造了实解析非凸 $D_{10}$ 反例；**Cao-Labora–de Dios Pont**（`arXiv:2608.05114`）经实参数 $N$ 松弛分岔理论证明二维存在无穷多 $N$-重对称反例（不限 $N$ 之奇偶）；**Jizhou Guo**（`arXiv:2609.35419`）在二维及高维（$d = 2, \dots, 18, 20, 21$）构造了已知首批严格凸实解析反例。同期重要文献还包括 **Jonathan Rohleder**（*Math. Ann.* **392**, 2025, `arXiv:2306.12922` 及严格化 `arXiv:2611.31134`）、**Diaraf Seck**（`arXiv:2611.11615`、`arXiv:2611.11620`）、**Michael J. Puls**（`arXiv:2505.03048`, *Acta Math. Hungar.* 2026）及 **Fengyang Wang, Konstantin Mischaikow, Marcio Gameiro**（`arXiv:2610.02335`）。本专著每一项结果相对上述文献究竟属于**重证、加细还是独立新构造**，均在逐条对账表 [LITERATURE_COMPARISON.md](./documentation/LITERATURE_COMPARISON.md) 中逐一列明；凡与先行公开文献重叠之存在性结论，**优先权均归先行公开文献所有**。
+> 2. **未经同行评议与开放边界声明**：本文档中在 2026 年基线之上推导的解析定理、独立 `mpmath.iv` 区间 CAP 脚本（CAP-1、CAP-3、CAP-4A、CAP-4B、CAP-5、CAP-5B、CAP-6A、高秩 2D Krawczyk CAP）、高精度数值候选探索（如 F2/G3 手性候选域与 $\Omega_{D_1}^{(63,109)}$，**其中全无穷维 Stage-2 存在性 CAP-7 仍属开放问题**）以及配套双层 Lean 4.16.0 代码（注：正文各定理框下的「Lean 4 核验」索引指向 Pure-`Init` 层的对应代数引理、条件推论或 `decide` 证书，精确三分类见 §7.1 与 [THEOREM_ASSUMPTION_AUDIT.md](./documentation/THEOREM_ASSUMPTION_AUDIT.md)）均为**未经同行评议的研究资料**。
 > 3. **四级严格认识论标注**：全文对每一项定理与结论均显式标明证明层级：
 >   - 【**严格解析证明**】：纯数学证明，零数值假设；
 >   - 【**纯 `mpmath.iv` 区间 CAP 严证**】：基于有向舍入区间算术的无穷维 Banach 收缩 / Krawczyk / Schur 补计算机辅助证明；
@@ -66,13 +66,13 @@ $$
 
   *(其中平移变换 $v := \frac{1}{\mu}(u - 1)$ 零延拓至 $\Omega^+$ 即满足全空间分布方程 $(\Delta + \mu)v = -\chi_\Omega$。)*
 
-2026 年 8–9 月，经典庞佩乌/Schiffer 猜想本身被三篇突破性预印本彻底证伪：Colbrook–Stepaniants（`arXiv:2608.01579` 及配套 Lean 4 仓库 `MColbrook/Pompeiu_Schiffer`）在平面 $\mathbb{R}^2$ 构造出带十重二面体对称性 $D_{10}$ 的实解析非凸单连通反例；Cao-Labora–de Dios Pont（`arXiv:2608.05114`）通过实-$N$ 松弛分岔理论解析证明了平面存在无穷多 $N$-重对称反例；Jizhou Guo（`arXiv:2609.35419`）在二维与高维（$d = 2, \dots, 18, 20, 21$）构造了严格凸实解析反例。经典猜想被推翻后，庞佩乌研究随之进入**广义后反例纲领**：刻画庞佩乌性质的完整充要几何判据、模空间结构与无对称刚性孤立、完全无对称（$\operatorname{Sym} = \{I\}$）手性反例、全局谱分布与低阶/高维无凸性谱地板、广义函数与奇异/分形边界正则性、以及非欧常曲率与高秩对称空间上的完整理论。
+2026 年 8–9 月，经典庞佩乌/Schiffer 猜想本身被三篇突破性预印本证伪：Colbrook–Stepaniants（`arXiv:2608.01579` 及配套 Lean 4 仓库 `MColbrook/Pompeiu_Schiffer`）在平面 $\mathbb{R}^2$ 构造出带十重二面体对称性 $D_{10}$ 的实解析非凸单连通反例；Cao-Labora–de Dios Pont（`arXiv:2608.05114`）通过实-$N$ 松弛分岔理论证明了平面存在无穷多 $N$-重对称反例（不限奇偶）；Jizhou Guo（`arXiv:2609.35419`）在二维与高维（$d = 2, \dots, 18, 20, 21$）构造了已知首批严格凸实解析反例。经典猜想被推翻后，庞佩乌研究随之进入**广义后反例纲领**：刻画庞佩乌性质的完整充要几何判据、模空间结构与无对称刚性孤立、完全无对称（$\operatorname{Sym} = \{I\}$）手性反例、全局谱分布与低阶/高维无凸性谱地板、广义函数与奇异/分形边界正则性、以及非欧常曲率与高秩对称空间上的完整理论。
 
 ---
 
 ## §1.2 定理 C1：五重严格等价网与“零未知函数”纯边界几何充要判据 【严格解析证明】
 
-经典 Schiffer 刻画 (1.1) 仍依赖一个定义在区域内部的未知函数 $u$。下面的定理 C1 利用满足 Sommerfeld 出射辐射条件的复值 Helmholtz 基本解，将内部未知函数 $u$ 彻底消去，得到对**一切正波数** $k > 0$ **均无例外**的纯边界充要几何判据。
+经典 Schiffer 刻画 (1.1) 仍依赖一个定义在区域内部的未知函数 $u$。下面的定理 C1 利用满足 Sommerfeld 出射辐射条件的复值 Helmholtz 基本解，将内部未知函数 $u$ 消去，得到对**一切正波数** $k > 0$ **均无例外**的纯边界充要几何判据。
 
 设 $\Omega \subset \mathbb{R}^d$（$d \ge 2$）为有界 $C^2$ 区域，其外部 $\Omega^+ := \mathbb{R}^d \setminus \overline{\Omega}$ 连通。令 $G_k^+(r)$ 为 $\mathbb{R}^d$ 上满足 Sommerfeld 出射条件的 Helmholtz 基本解：
 
@@ -343,16 +343,18 @@ $$
    在共形拉回 Dirichlet 算子 $B[V] = (-\Delta)^{-1/2} M_V (-\Delta)^{-1/2}$ 上，将 $H_0^1(\mathbb{D})$ 按 $D_{10}$ 全部 8 个不可约表示（12 个谐波宇称子空间）正交分解，以 45-dps `mpmath.iv` 对全部 8 扇区同时完成有限维主块 + 无穷维尾块 Schur 补认证，严证 $\dim E_{\mu_0}^{\mathrm{Dir}}(\Omega_{D_{10}}^*) = 1(A_2) + 2(E_1) + 0(\text{其余 }6\text{ 扇区}) = 3 = \dim\mathrm{Isom}(\mathbb{R}^2)$，Weyl 稳定裕度 $\|V - \bar{V}\|_\infty \le 0.3446$，从而 $\Omega_{D_{10}}^* \in \mathcal{M}_0(2)$ 在零对称限制下严格局部孤立！
 2. **CAP-4B（亚阈值负失谐分支** $\Omega_{D_{42}}^*$：**存在性与全 24 不可约表示无对称孤立一次性闭环**）：
    位于亚阈值区 $\gamma = k/42 \approx 1.29 < 2$、负失谐 $\Delta k = -0.00214 < 0$（$(m,m')=(17,2)$）。采用固定整数尺度 $\mu_0 = 2936$ 零截断尾共形展开 + 零包裹 Hansen/Poisson 复带界 + Bernstein 椭圆复合 GL 全 24 不可约表示（44 块）Schur 补，在 85/55-dps `mpmath.iv` 中证得 $Y_0 \le 7.28\times 10^{-32}$、$Z_1 \le 0.4971 < 1$、$r^* = 10^{-28}$（收缩窗宽比 $4.96\times 10^5\times$），且全局实解析、单叶（$\sup|\Phi^{*\prime}-1| \le 0.0956 < 1$）、非凸（$\kappa(\pi/42) = -3.4702 < 0$），同时一次性严证全部 24 个 $D_{42}$ 不可约表示满足 $\dim E_{\mu^*}^{\mathrm{Dir}}(\Omega_{D_{42}}^*) = 3 \implies \Omega_{D_{42}}^* \in \mathcal{M}_0(2)$（Weyl 裕度 $1.44\times 10^{23}\times$）！
-3. **CAP-4A（首例奇对称二维反例** $\Omega_{D_{23}}^*$ **突破 Rayleigh 假设障碍**）：
-   在奇对称超阈值分支 $(N=23, m=27, m'=17, \gamma = 3.72)$ 中，反例边界的外部解析奇点位于 $|z_{\mathrm{sing}}| \approx 1.003 < r_{\max} = 1.0163$，直接违背经典 Rayleigh 假设！我们发明**零-Rayleigh 共形基本解方法（Conformal MFS**）配对 48-dps 有向舍入 Maclaurin/Olver–Hankel 引擎，严证 $Y_0 \le 1.04\times 10^{-28}$、$Z_1 \le 0.3207 < 1$、$r^* = 10^{-27}$（收缩窗 $712\times$），单叶（$\sup|\hat{\Phi}^{*\prime}-1|\le 0.6183 < 1$）、实解析且强非凸（$\kappa(\pi/23) = -8.6329 < 0$），彻底证明奇数阶对称二维非圆盘反例严格存在。
+3. **CAP-4A（本构造给出的一例显式认证奇对称二维反例** $\Omega_{D_{23}}^*$，**突破 Rayleigh 假设障碍**；注：Cao-Labora–de Dios Pont `arXiv:2608.05114` 已对一切充分大整数 $N$ 含奇数建立存在性，本条增量在于显式有限阶 $N=23$ 与零-Rayleigh MFS 认证，详见 [LITERATURE_COMPARISON.md](./documentation/LITERATURE_COMPARISON.md)）：
+   在奇对称超阈值分支 $(N=23, m=27, m'=17, \gamma = 3.72)$ 中，反例边界的外部解析奇点位于 $|z_{\mathrm{sing}}| \approx 1.003 < r_{\max} = 1.0163$，直接违背经典 Rayleigh 假设！我们采用**零-Rayleigh 共形基本解方法（Conformal MFS**）配对 48-dps 有向舍入 Maclaurin/Olver–Hankel 引擎，严证 $Y_0 \le 1.04\times 10^{-28}$、$Z_1 \le 0.3207 < 1$、$r^* = 10^{-27}$（收缩窗 $712\times$），单叶（$\sup|\hat{\Phi}^{*\prime}-1|\le 0.6183 < 1$）、实解析且强非凸（$\kappa(\pi/23) = -8.6329 < 0$），为奇数阶有限对称阶 $N=23$ 给出了显式存在性区间认证。
 
 *(Lean 4 核验：`Pompeiu.CAP3Isolation.theorem_CAP3_d10_all_8_sectors_kernel_certificate`、`Pompeiu.CAP4Atlas.theorem_CAP4B_d42_complete_kernel_certificate`、`theorem_CAP4A_d23_complete_kernel_certificate`)*
 
 ---
 
-## §3.2 定理 CAP-5 与 CAP-5B：二维欧氏严格凸实解析非圆盘反例 $\Omega_{D_{182}}^*$ 的存在性与全 94 不可约表示无对称刚性孤立 【纯 `mpmath.iv` CAP 严证 + Lean 4 `[]`】
+## §3.2 定理 CAP-5 与 CAP-5B：二维欧氏严格凸实解析非圆盘反例 $\Omega_{D_{182}}^*$ 的独立共形 CAP 构造与全 94 不可约表示无对称刚性孤立 【纯 `mpmath.iv` CAP 严证 + Lean 4 `[]`】
 
-利用定理 B1a.1 揭示的 Debye 楔区 $2N$-极点曲率抬升机制（在 $2 < \gamma$ 处当 $J_{2N}(k_0) \approx 0$ 时 $|R_{2N}| \to \infty$ 强压 $N^2 c_1^*$ 且经正二次谐波 $c_2^* > 0$ 抬升曲率波谷），我们在二维欧氏平面 $\mathbb{R}^2$ 定位了最低波数严格凸反例 $\Omega_{D_{182}}^*$（$N = 182, m = 259, m' = 175, k^* \approx 814.4574$），并通过两阶段无穷维纯 `mpmath.iv` 计算机辅助证明彻底闭环其存在性、全局严格凸性与无任何对称性限制的模空间刚性孤立性！
+> **文献优先权说明**：二维及高维（$d = 2, \dots, 18, 20, 21$）严格凸实解析反例的首发优先权属于 **Jizhou Guo**（`arXiv:2609.35419`）。本节贡献在于采用独立的 `mpmath.iv` 共形映射路线认证了一例严格凸二维域 $\Omega_{D_{182}}^*$（给出显式全局曲率下界 $\min\kappa \ge +0.350255$ 及 Mathlib 4 曲率下界实数桥），并进一步经由 CAP-5B 证毕其在**全无对称限制**下的 94 不可约表示模空间刚性孤立（详见 [LITERATURE_COMPARISON.md](./documentation/LITERATURE_COMPARISON.md)）。
+
+利用定理 B1a.1 揭示的 Debye 楔区 $2N$-极点曲率抬升机制（在 $2 < \gamma$ 处当 $J_{2N}(k_0) \approx 0$ 时 $|R_{2N}| \to \infty$ 强压 $N^2 c_1^*$ 且经正二次谐波 $c_2^* > 0$ 抬升曲率波谷），我们在二维欧氏平面 $\mathbb{R}^2$ 定位了本构造路线下的低波数严格凸反例 $\Omega_{D_{182}}^*$（$N = 182, m = 259, m' = 175, k^* \approx 814.4574$），并通过两阶段无穷维纯 `mpmath.iv` 计算机辅助证明独立认证了其存在性、全局严格凸性与无任何对称性限制的模空间刚性孤立性！
 
 > **定理 CAP-5 & CAP-5B（二维欧氏严格凸实解析非圆盘反例存在性与全 94-irrep 无对称孤立定理）【纯 `mpmath.iv` CAP 严证 + Lean 4 `[]`**】 
 > 在二维欧氏平面 $\mathbb{R}^2$ 中，存在有界、单连通、$D_{182}$-对称、全局实解析（$C^\omega$）、**全局严格凸**的非圆盘 Jordan 区域 $\Omega_{D_{182}}^* = \Phi^*(\mathbb{D}) \subset \mathbb{R}^2$ 与正特征值 $\mu^* = (k^*)^2$，满足过定 Schiffer 问题 (1.1)（从而在 $\mathbb{R}^2$ 上丧失庞佩乌性质），且精确成立：
@@ -381,16 +383,16 @@ $$
 > *(Lean 4 核验：`Pompeiu.CAP5Convex2D.theorem_CAP5_block_schur_two_sided_gap`、`theorem_CAP5_curvature_positivity_sufficient`、`theorem_CAP5_d182_strictly_convex_2d_kernel_certificate`、`Pompeiu.FrontierG1G2.theorem_CAP5B_94irrep_global_isolation_kernel_certificate`；Mathlib 4 真 $\mathbb{R}$ 曲率下界桥：`PompeiuMathlib.cap5_d182_curvature_bridge_cert`)*
 
 **核心数学证明架构**：
-在 $k \approx 814.46$（$\mu \approx 663{,}341$）高波数区，直接认证面临三大分析障碍（Bessel 幂级数 $10^{352}$ 抵消、朴素 Poisson 复带界 $10^{61}$ 膨胀、以及窗下 500+ 低阶模态），由三项自包含纯数学工具彻底攻破：
+在 $k \approx 814.46$（$\mu \approx 663{,}341$）高波数区，直接认证面临三大分析障碍（Bessel 幂级数 $10^{352}$ 抵消、朴素 Poisson 复带界 $10^{61}$ 膨胀、以及窗下 500+ 低阶模态），由三项自包含纯数学工具加以克服：
 1. **两行 Cauchy 移位围道 Bessel 界**：在 Bessel 积分 $J_n(z) = \frac{1}{2\pi}\int_{-\pi}^\pi e^{i(n\theta - z\sin\theta)}d\theta$ 中移位 $\theta \mapsto \theta + i\alpha$（$\alpha = \operatorname{arccosh}(n/x_{\max})$ 当 $n > x_{\max}$）立得 $|J_n(x+iy)| \le \exp(-n\alpha + \sqrt{x_{\max}^2\sinh^2\alpha + y_{\max}^2\cosh^2\alpha})$，将复带界从 $4.39\times 10^{61}$ 精确压缩至 `47.53`，配对 490-dps 单锚点 60 阶 ODE Taylor 给出边值残差 $|\bar{u}-1| \le 3.33\times 10^{-73}$、$|\partial_r\bar{u}| \le 3.02\times 10^{-70}$。
 2. $\mathcal{H}_L \oplus \mathcal{H}_W \oplus \mathcal{H}_H$ **双侧块 Schur 分解（完全免算窗下低阶模态**！）：对每个不可约表示块，以精确整数截断 $j_- < \sqrt{V_{\min}} < \sqrt{V_{\max}} < j_+$（$A_1$ 取 $[690, 910]$，$N_W = 274$；87 个块取超紧窗 $[810, 819]$，$N_W \in [9, 23]$）将空间三分为低频 $\mathcal{H}_L$（未知维数 $n_L$）、窗内 $\mathcal{H}_W$ 与高频 $\mathcal{H}_H$。在 $\mathcal{H}_L$ 上 $-\Delta_L \preceq j_-^2 I_L$ 推出 $M_{WL} M_{LL}^{-1} M_{LW} \preceq c_{\mathrm{lo}} R_W$（$c_{\mathrm{lo}} = (V_{\min} - \tau_{\mathrm{lo}} j_-^2)^{-1}$）；在 $\mathcal{H}_H$ 上 $-\Delta_H \succeq j_+^2 I_H$ 推出 $B_{WH} N_{HH}^{-1} B_{HW} \preceq c_{\mathrm{hi}} R_W$（$c_{\mathrm{hi}} = (\tau_{\mathrm{hi}} j_+^2 - V_{\max})^{-1}$）。由 Courant–Fischer 与 Sylvester 惯性律，只要在窗内分别认证 $k_W$ 维子空间使 $Q_{\mathrm{lo}}^T(B_{WW} - c_{\mathrm{lo}} R_W - \tau_{\mathrm{lo}} I_W)Q_{\mathrm{lo}} \succ 0$ 及 $(N_W - k_{\mathrm{skip}})$ 维子空间使 $Q_{\mathrm{hi}}^T(\tau_{\mathrm{hi}} I_W - B_{WW} - c_{\mathrm{hi}} R_W)Q_{\mathrm{hi}} \succ 0$，即无条件锁死 $\lambda_{n_L+k_W}(B) \ge \tau_{\mathrm{lo}} > 1 > \tau_{\mathrm{hi}} \ge \lambda_{n_L+k_{\mathrm{skip}}+1}(B)$——未知维数 $n_L$ 精确消去，零误差确定 $\dim\ker(I - B) \le k_{\mathrm{skip}} - k_W$（全部 91 个非 Killing 块取 $k_{\mathrm{skip}} = k_W \implies \dim\ker = 0$；$A_2$ 与 $E_{1,\pm}$ 取 $k_{\mathrm{skip}} = k_W + 1 \implies \dim\ker \le 1$）！
 3. **共形曲率充分正性**：对单叶映射 $\Phi(\zeta)$，曲率 $\kappa(\theta) = \frac{1}{|\Phi'(e^{i\theta})|}\bigl(1 + \operatorname{Re}\frac{e^{i\theta}\Phi''(e^{i\theta})}{\Phi'(e^{i\theta})}\bigr)$ 在全部 2048 个有向舍入区间上均严格满足分子 $\ge +0.350255|\Phi'|$，证毕全局严格凸。$\blacksquare$
 
 ---
 
-## §3.3 定理 F3.1–F3.3：二维欧氏平面无穷多两两非相似实解析单连通反例的无条件纯解析证明 【严格解析证明（零 CAP、零未证猜想）】
+## §3.3 定理 F3.1–F3.3：二维欧氏平面无穷多两两非相似实解析单连通反例的独立纯解析证明 【严格解析证明（零 CAP、零未证猜想）】
 
-无需任何区间计算（CAP）与任何未证数论猜想，本节无条件证明**对每一个充分大整数** $N \ge N_1$，二维欧氏平面 $\mathbb{R}^2$ 均存在精确对称群为 $D_N$ 的实解析单连通非圆盘庞佩乌反例！
+在 Cao-Labora–de Dios Pont（`arXiv:2608.05114`）经实参数 $N$ 松弛分岔理论先行建立二维无穷多 $N$-重对称反例存在性之后（文献对账见 [LITERATURE_COMPARISON.md](./documentation/LITERATURE_COMPARISON.md)），本节提供一条**无需任何区间计算（CAP）与未证数论猜想的独立初等解析路线**：借助共形 Neumann-to-Dirichlet 收缩与 Legendre $\pi^2 \notin \mathbb{Q}$，无条件证明**对每一个充分大整数** $N \ge N_1$，二维欧氏平面 $\mathbb{R}^2$ 均存在精确对称群为 $D_N$ 的实解析单连通非圆盘庞佩乌反例，并给出定量计数下界 $\Omega(M^{5/4}/\log M)$。
 
 > **定理 F3.1–F3.3（亚阈值零临界指数** $\beta_{\mathrm{crit}} = 0$、**Bessel 零点定量丢番图速率** $\theta_{\mathrm{all}\text{-}N} = \frac{1}{3} < \theta_{\mathrm{inf}} = 1$ **与全整数** $N \ge N_1$ **无条件存在性）【严格解析证明**】 
 > 固定任意紧致亚阈值窗口 $[\gamma_-, \gamma_+] \subset (1, 2)$（例如 $[1.1, 1.9]$）与解析权 $\nu \in (1, 2)$。
@@ -448,7 +450,7 @@ $$
 
 ## §3.5 完全非对称（$\operatorname{Sym}(\Omega) = \{I\}$，零旋转且零反射）二维手性反例理论（F2 & G3）
 
-### §3.5.1 定理 F2.0–F2.2：多模手性对称破缺精确理论与首例手性对映体对 $\Omega_{\{I\}}^{\pm\,(202,215,228,241)}$ 【理论严证 + 9 位全圆周核验】
+### §3.5.1 定理 F2.0–F2.2：多模手性对称破缺精确理论与高阶手性候选对映体对 $\Omega_{\{I\}}^{\pm\,(202,215,228,241)}$ 【解析理论 + 9 位非 CAP 数值核验】
 
 在 B1a 构造出两族零旋转对称（$\operatorname{Sym} = D_1$）双模混态反例（$\Omega_{D_1}^{(77,86)}, \Omega_{D_1}^{(74,81)}$）后，我们发现任意互素双模碰撞的唯一相对相位均在 $O(\varepsilon_1^{N_2}\varepsilon_2^{N_1})$ 阶自动锁回 $D_1$ 反射对称。要真正破缺一切旋转与反射对称抵达 $\operatorname{Sym}(\Omega) = \{I\}$，必须建立完整的多模手性分岔理论：
 
@@ -466,14 +468,16 @@ $$
 >
 > *(Lean 4 核验：`Pompeiu.FrontierF2.theorem_F2_chiral_minimum_1D`、`theorem_F2_heron_factorization_and_hessian_det`、`theorem_F2_chiral_skewness_lagrange_sos`、`theorem_F2_pure_quadratic_5mode_obstruction`、`theorem_F2_chiral_4ap_kernel_certificate`)*
 
-利用定理 F2.2 穷尽扫描 $14{,}037$ 组纯立方 4-AP 并定位黄金窗口候选 $m = 587: (202, 215, 228, 241)$，在零反射假设的全 $(\cos,\sin)$ 傅里叶基（2242 自由度）下成功收敛出**首例二维完全非对称**（$\operatorname{Sym}(\Omega) = \{I\}$）**手性对映体对** $\Omega_{\{I\}}^{\pm\,(202,215,228,241)}$（【**高精度数值与全圆周定理 C1 核验（非 CAP**）】）：
+利用定理 F2.2 穷尽扫描 $14{,}037$ 组纯立方 4-AP 并定位黄金窗口候选 $m = 587: (202, 215, 228, 241)$，在零反射假设的全 $(\cos,\sin)$ 傅里叶基（2242 自由度）下数值收敛出一组**二维完全非对称**（$\operatorname{Sym}(\Omega) = \{I\}$）**手性候选对映体对** $\Omega_{\{I\}}^{\pm\,(202,215,228,241)}$（【**高精度数值与全圆周定理 C1 核验（非 CAP，尚不构成存在性证明）**】）：
 - 精确波数 $k^* = 1844.899769558666$（与同碰撞点共存 $D_1$ 姐妹分支 $k_{D_1}^* = 1844.899767596507$ 严格分离 $\Delta k = -1.962\times 10^{-6}$）；
 - **全圆周独立纯边界定理 C1 核验**：$\|\mathcal{W}_{k^*}(\partial\Omega_{\{I\}}) - \frac{1}{2}\|_\infty = \mathbf{8.19\times 10^{-9}}$（较同波数最接近的 $D_1$ 反射对称投影拉开 $77{,}000\times$！），50-dps 离点精确法向导数 $|\partial_\nu u/k| \le 6.80\times 10^{-10}$；
 - **不可约宏观手性与零旋转**：两大立方锁相角 $\Psi_1 = -116.890^\circ,\ \Psi_2 = -81.299^\circ$；反射偏度 $\chi_2 = 1.707\times 10^{-5}$（占全非圆变形的 **`32.56%`**，严格高于 (3.4) 下界 `1.031e-5`）；全部非平凡旋转 $C_q$ 最小偏度 `41.77%`！
-- **诚实局限**：该高阶 4-AP 的第三格点卷绕相位 $\phi_2$ 锁相发生在 $10^{-1057}$ 尺度（不影响 $\chi_2 \ge 1.03\times 10^{-5} > 0 \implies \operatorname{Sym} = \{I\}$，但制造近零奇异方向阻碍直接区间 CAP）。这一障碍直接引出下文 §3.5.2 的前沿 G3 攻坚。
-### §3.5.2 前沿 G3：全锁相纯 3-规范 $\operatorname{Sym}(\Omega) = \{I\}$ 突破、Noether 增边 CAP-7 原理、4-AP 严格凸谱障与零旋转严格凸 $\Omega_{D_1}^{(63,109)}$ 【解析严证 + 48-dps `mpmath.iv` 认证 + 纯 3-规范核验】
+- **诚实局限**：该高阶 4-AP 的第三格点卷绕相位 $\phi_2$ 锁相发生在 $10^{-1057}$ 尺度（不影响 $\chi_2 \ge 1.03\times 10^{-5} > 0 \implies \operatorname{Sym} = \{I\}$，但制造近零奇异方向阻碍直接区间 CAP）。这一障碍直接引出下文 §3.5.2 的前沿 G3 探索。
+### §3.5.2 前沿 G3：全锁相纯 3-规范 $\operatorname{Sym}(\Omega) = \{I\}$ 候选构造、Noether 增边 CAP-7 原理、4-AP 严格凸谱障与零旋转严格凸候选域 $\Omega_{D_1}^{(63,109)}$ 【解析理论 + 48-dps 冻结候选域几何/无对称区间核验；Stage-2 存在性 CAP-7 开放】
 
-为正面攻破 F2 遗留的第三相位 $10^{-1057}$ 软模障碍与“严格凸 + 无对称”难题，前沿 G3 建立了四条严格结构定理，在 `m = 27`（$k^* \approx 85.60$，较 F2 降低 $21.6\times$）发现了首批**宏观全锁相、纯 3-规范（彻底撤除人工** $\phi_2$ **规范**！）的完全非对称手性对映体对，并意外突破了**首例零旋转对称严格凸二维反例** $\Omega_{D_1}^{(63,109)}$。
+为正面研究 F2 遗留的第三相位 $10^{-1057}$ 软模障碍与“严格凸 + 无对称”难题，前沿 G3 建立了四条解析结构定理（定理 G3.1–G3.4），在 `m = 27`（$k^* \approx 85.60$，较 F2 降低 $21.6\times$）数值构造了一组**宏观全锁相、纯 3-规范（撤除人工** $\phi_2$ **规范）**的完全非对称手性候选对映体对，并同步数值定位了一例**零旋转对称严格凸二维候选域** $\Omega_{D_1}^{(63,109)}$。
+
+> **严格认识论声明（G3 / CAP-7 开放边界）**：G3 的理论阻塞与框架（定理 G3.1–G3.4）为自然语言解析证明；下文 48-dps `mpmath.iv` 仅完成了冻结候选域的几何、曲率、开球无对称性与 Noether–Gram 非退化数值/区间核验，**全无穷维 Stage-2 存在性 CAP-7 及 $\Omega_{D_1}^{(63,109)}$ 的完整存在性 CAP 仍属开放问题**（且二维严格凸存在性优先权归 Jizhou Guo `arXiv:2609.35419`，详见 [LITERATURE_COMPARISON.md](./documentation/LITERATURE_COMPARISON.md) 与 §7.3 #3）。
 
 > **定理 G3.1–G3.4（前沿 G3 四大结构定理）【严格解析证明，SymPy 零残差 & `mpmath.iv` 核验**】
 > 1. （**定理 G3.1：全新非等差纯立方手性四元组族**）：非等差互素四元组 $N = (N_1, N_2, 2N_1+N_2, N_1+2N_2)$（$\gcd(N_1,N_2)=1,\ N_2 \notin \{2N_1, 3N_1\}$）零二次三元组、恰具三条同阶立方闭合共振（$\Psi_1 = 2\phi_1+\phi_2-\phi_3,\ \Psi_2 = \phi_1+2\phi_2-\phi_4,\ \Psi_3 = \Psi_2-\Psi_1$），其 6 维非线性驻点方程**精确线性化**为对称 $4\times 4$ 系统 $\widetilde{M}_{\mathrm{nonAP}} X = -\delta$ 与 Heron 受挫判据 $\mathcal{H}(L_1,L_2,L_3) > 0$（在 $m \le 2{,}000$ 检出 `255` 组非等差手性根）。
@@ -495,17 +499,17 @@ $$
 >
 > *(Lean 4 核验：`Pompeiu.FrontierG3.theorem_G3_4_noether_bordered_3x3_elimination`、`theorem_G3_1_and_G3_2_nonap_closure_and_all_odd_parity`、`theorem_G3_chiral_and_convex_d1_kernel_certificate`；Mathlib 4 真 $\mathbb{R}$ 开球无对称桥：`PompeiuMathlib.chiral_asymmetry_open_ball_bridge`)*
 
-#### 1. `m = 27`（$k^* \approx 85.60$）宏观全锁相纯 3-规范 $\operatorname{Sym}(\Omega) = \{I\}$ 对映体对与 48-dps `mpmath.iv` 认证
-在 CAP-4A 的同一共振波数 `m = 27`（$j_{1,27} = 85.602083$）处，4-AP $(18,23,28,33)$ 与定理 G3.1 非等差四元组 $(5,23,33,51)$ 及模态 $3$ 重叠，形成 **7 模混合超共振手性簇** $\{3,5,18,23,28,33,51\}$，使第三相位 $\phi_2 = \arg Z_{23}$ 产生宏观 18 重锁相劈裂 $\Delta k_{\mathrm{lock}} = +4.102365\times 10^{-6}$（**比 F2 的** $10^{-1057}$ **强** $10^{1051}$ **倍**！）。彻底释放 $\phi_2$ 仅保留**纯 3-规范**（$c_1=s_1=s_{18}=0$），Newton 法以平坦奇异值尾（**零软模**！）二次收敛至**两对非全等的宏观全锁相手性对映体对**（与 $O(2)$ 圆盘、CAP-4A 的 $D_{23}$ 及 $D_1$ 姐妹分支在 `m=27` 同台共存——**单一共振点 4 种对称类、5 条独立分支**！）：
-- **主冠分支** $\Omega_{\{I\}}^{\mathrm{Eq2},\,(m=27)}$：$k^* = 85.601289076795467$，$\phi_2^* = +11.251233^\circ$，$\Psi^* = (-75.990^\circ, -67.823^\circ)$，纯 3-规范雅可比尾部 `[2.09e-5, 2.09e-5, 2.09e-5, 2.06e-5]`，**独立全圆周定理 C1 残差 `1.9680e-08`**（较最优 $D_1$ 投影拉开 **`883,615×`**、较单位圆盘拉开 **`138,733×`**！）；
-- **次平衡分支** $\Omega_{\{I\}}^{\mathrm{Eq1},\,(m=27)}$：$k^* = 85.601284974430300$，$\phi_2^* = +1.729618^\circ$，纯 3-规范定理 C1 残差 `5.3717e-08`（`Mb=560`，较最优 $D_1$ 拉开 `394,401×`）。
-- **48-dps `mpmath.iv` 严格认证（已全部入 Lean 4 核验**！）：在冻结的 $\bar{\Omega}_{\{I\}}^{\mathrm{Eq2},(m=27)}$ 上严格认证了全局 $C^\omega$ 简单闭曲线（$\min r \ge \frac{246801}{250000}$）、全部 1,950 个 MFS 源严格在外部（$\ge \frac{3013}{250000} > 0 \implies$ 全域精确 Helmholtz 解）、零截断误差质心（$|\bar{\mathbf{x}}_c| \le 3.535\times 10^{-8}$）、16 个无理角离点精确残差（$|\bar u - 1| \le 1.22\times 10^{-8},\ |\partial_\nu\bar u/\bar k| \le 2.34\times 10^{-9}$）、**完整** $E(2)$ **开球无对称定理**：对**任意**满足 $\|r^* - \bar r\|_{L^2} < \frac{83693}{10^8} \approx 8.369\times 10^{-4}$（**比定理 C1 残差大** $42{,}000\times$！）的区域 $\Omega^*$ 均严格有 $\operatorname{Sym}(\Omega^*) = \{I\} \subset E(2)$（由 $\gcd(18,23)=1$ 无条件排斥全部旋转及 $\chi_2 \ge 28.19\%$ 排斥全部反射！），以及定理 G3.4 的 **Noether–Gram 非退化性** $|\det E| \ge \frac{43211091}{10^8} > 0.4321 > 0$！
-- **诚实算力瓶颈说明**：由于 $\operatorname{Sym} = \{I\}$ 混合一切角阶 $m \in \mathbb{Z}$（不能如 CAP-4A 按 $D_{23}$ 分块），Stage-2 $M_V^2$ 跨越 $V_{\max} \approx 15{,}400$ 需 $N_B \approx 5{,}922$ 个 Dirichlet Bessel 模态（$\sim 10^{11}$ 次区间运算：纯 Python `mpmath.iv` 需数日，而在 C++/FLINT/ARB 下用我们已严证的定理 G3.4 算子仅需 $< 10$ 分钟）。故 $\Omega_{\{I\}}^{\mathrm{Eq2},(m=27)}$ 的**全无穷维 Stage-2 Banach 存在性**诚实标为待 C++/ARB 执行的开放收尾。
+#### 1. `m = 27`（$k^* \approx 85.60$）宏观全锁相纯 3-规范 $\operatorname{Sym}(\Omega) = \{I\}$ 候选对映体对与 48-dps `mpmath.iv` 几何/无对称核验
+在 CAP-4A 的同一共振波数 `m = 27`（$j_{1,27} = 85.602083$）处，4-AP $(18,23,28,33)$ 与定理 G3.1 非等差四元组 $(5,23,33,51)$ 及模态 $3$ 重叠，形成 **7 模混合超共振手性簇** $\{3,5,18,23,28,33,51\}$，使第三相位 $\phi_2 = \arg Z_{23}$ 产生宏观 18 重锁相劈裂 $\Delta k_{\mathrm{lock}} = +4.102365\times 10^{-6}$（比 F2 的 $10^{-1057}$ 强 $10^{1051}$ 倍）。释放 $\phi_2$ 仅保留**纯 3-规范**（$c_1=s_1=s_{18}=0$），Newton 法以平坦奇异值尾（零软模）二次收敛至**两对非全等的宏观全锁相手性候选对映体对**（与 $O(2)$ 圆盘、CAP-4A 的 $D_{23}$ 及 $D_1$ 姐妹分支在 `m=27` 同台共存）：
+- **主冠候选分支** $\Omega_{\{I\}}^{\mathrm{Eq2},\,(m=27)}$：$k^* = 85.601289076795467$，$\phi_2^* = +11.251233^\circ$，$\Psi^* = (-75.990^\circ, -67.823^\circ)$，纯 3-规范雅可比尾部 `[2.09e-5, 2.09e-5, 2.09e-5, 2.06e-5]`，**独立全圆周定理 C1 残差 `1.9680e-08`**（较最优 $D_1$ 投影拉开 **`883,615×`**、较单位圆盘拉开 **`138,733×`**）；
+- **次平衡候选分支** $\Omega_{\{I\}}^{\mathrm{Eq1},\,(m=27)}$：$k^* = 85.601284974430300$，$\phi_2^* = +1.729618^\circ$，纯 3-规范定理 C1 残差 `5.3717e-08`（`Mb=560`，较最优 $D_1$ 拉开 `394,401×`）。
+- **48-dps `mpmath.iv` 冻结候选域几何/无对称/Gram 区间核验（非完整存在性 CAP）**：在冻结候选域 $\bar{\Omega}_{\{I\}}^{\mathrm{Eq2},(m=27)}$ 上区间核验了全局 $C^\omega$ 简单闭曲线（$\min r \ge \frac{246801}{250000}$）、全部 1,950 个 MFS 源严格在外部（$\ge \frac{3013}{250000} > 0 \implies$ 全域精确 Helmholtz 解）、零截断误差质心（$|\bar{\mathbf{x}}_c| \le 3.535\times 10^{-8}$）、16 个无理角离点精确残差（$|\bar u - 1| \le 1.22\times 10^{-8},\ |\partial_\nu\bar u/\bar k| \le 2.34\times 10^{-9}$）、**完整** $E(2)$ **开球无对称性**：对**任意**满足 $\|r^* - \bar r\|_{L^2} < \frac{83693}{10^8} \approx 8.369\times 10^{-4}$（比定理 C1 残差大 $42{,}000\times$）的区域 $\Omega^*$ 均严格有 $\operatorname{Sym}(\Omega^*) = \{I\} \subset E(2)$（由 $\gcd(18,23)=1$ 排斥全部旋转及 $\chi_2 \ge 28.19\%$ 排斥全部反射），以及定理 G3.4 的 **Noether–Gram 非退化性** $|\det E| \ge \frac{43211091}{10^8} > 0.4321 > 0$（相应有理不等式入 Layer 1 `decide` 证书）。
+- **开放状态声明（全无穷维 Stage-2 存在性 CAP-7 仍属开放问题）**：由于 $\operatorname{Sym} = \{I\}$ 混合一切角阶 $m \in \mathbb{Z}$（不能如 CAP-4A 按 $D_{23}$ 分块），Stage-2 $M_V^2$ 跨越 $V_{\max} \approx 15{,}400$ 需 $N_B \approx 5{,}922$ 个 Dirichlet Bessel 模态（$\sim 10^{11}$ 次区间运算：纯 Python `mpmath.iv` 需数日，有待在 C++/FLINT/ARB 下结合定理 G3.4 算子执行）。因此，**上述 48-dps 仅完成了冻结候选域的几何、开球无对称性与 Noether–Gram 非退化核验，全无穷维 Stage-2 存在性 CAP-7 仍属开放问题**（见 §7.3 #3）。
 
-#### 2. 突破性附赠发现：首例严格凸且零旋转对称（$\operatorname{Sym} = D_1$）二维反例 $\Omega_{D_1}^{(63,109)}$（`m = 201`）
-互素双模对 $(N_1, N_2)$ 完全绕开了定理 G3.3 的 4-AP 曲率阻塞！扫描发现 18 族严格凸 $D_1$ 反例，以 $\Omega_{D_1}^{(63,109)}$（**`m = 201`**）领衔：
-- 波数 $k^* = 632.244928411244587$（**比 CAP-5 的** $D_{182}$ [$k^*=814.46$] **还要低 22.4%**！），全圆周独立定理 C1 残差 **`5.3361e-13`**（较同波数单位圆盘优 `407.6×`）；
-- **48-dps `mpmath.iv` 严格认证（已全部入 Lean 4 核验**！）：全局严格凸 $\min_{\theta\in[0,2\pi]}\kappa(\theta) \ge \frac{298891}{500000} \approx +0.597782 > 0$、零误差质心 $|\bar{\mathbf{x}}_c| \le 7.457\times 10^{-47}$、由 $\gcd(63,109)=1$ 在开球 $\|r^* - \bar r\|_{L^2} < 1.1456\times 10^{-5}$ 上无条件认证零旋转对称（$\operatorname{Sym}(\Omega^*) \subseteq D_1$），以及无理角离点精确 Helmholtz 残差 $|\bar u - 1| \le 6.3\times 10^{-15}$、$|\bar u_r/\bar k| \le 1.48\times 10^{-14}$！
+#### 2. 附赠数值候选构造：严格凸且零旋转对称（$\operatorname{Sym} = D_1$）二维候选域 $\Omega_{D_1}^{(63,109)}$（`m = 201`）【48-dps 几何/曲率区间核验；存在性 CAP 开放】
+互素双模对 $(N_1, N_2)$ 绕开了定理 G3.3 的 4-AP 曲率阻塞；扫描定位 18 族严格凸 $D_1$ 候选域，以 $\Omega_{D_1}^{(63,109)}$（**`m = 201`**）为代表（注：二维严格凸反例的存在性优先权归 Jizhou Guo `arXiv:2609.35419`，本候选域尚未完成全无穷维存在性 CAP）：
+- 波数 $k^* = 632.244928411244587$（较 CAP-5 的 $D_{182}$ [$k^*=814.46$] 低 22.4%），全圆周独立定理 C1 残差 **`5.3361e-13`**（较同波数单位圆盘优 `407.6×`）；
+- **48-dps `mpmath.iv` 冻结候选域几何/曲率/零旋转核验（非完整存在性 CAP）**：全局严格凸 $\min_{\theta\in[0,2\pi]}\kappa(\theta) \ge \frac{298891}{500000} \approx +0.597782 > 0$、零误差质心 $|\bar{\mathbf{x}}_c| \le 7.457\times 10^{-47}$、由 $\gcd(63,109)=1$ 在开球 $\|r^* - \bar r\|_{L^2} < 1.1456\times 10^{-5}$ 上认证零旋转对称（$\operatorname{Sym}(\Omega^*) \subseteq D_1$），以及无理角离点精确 Helmholtz 残差 $|\bar u - 1| \le 6.3\times 10^{-15}$、$|\bar u_r/\bar k| \le 1.48\times 10^{-14}$（相应有理不等式入 Layer 1 `decide` 证书；全无穷维存在性 CAP 仍开放）。
 ---
 
 # 第四编：Schiffer 特征值的全局谱分布、形状泛函变分与无约束谱地板
@@ -547,7 +551,7 @@ $$
 >
 > 使一维 Lyapunov–Schmidt 折返方程为 $\bigl(-k_0\Delta k_N + \Gamma_N(k_0)\,c_1^2 + O(c_1^4)\bigr)c_1 = 0$（其中 $\Delta k_N := j_{N, m'} - k_0$）。由此导出**四区相图**：
 > 1. **亚阈值负失谐区**（$1 < \gamma := k_0/N < 2$）：$R_{2N}(k_0) > \sqrt{4N^2 - k_0^2} > 0 \implies \Gamma_N(k_0) < 0$ 恒成立，且对一切 $s \ge 2$ 零高次小除数；非零实分支当且仅当 $\Delta k_N < 0$ 时存在；
-> 2. **Airy 精确相变点**（$\gamma_* = 2$）：$R_{2N}$ 在第一个导数零点 $j'_{2N, 1}/N = 2 + O(N^{-2/3})$ 处首次由正穿零转负，$\Gamma_N$ 精确变号；
+> 2. **Airy 精确相变点**（$\gamma_* = 2$）：$R_{2N}$ 在第一个导数零点 $j'_{2N, 1}/N = 2 + O(N^{-2/3})$ 处第一次由正穿零转负，$\Gamma_N$ 精确变号；
 > 3. **Debye 楔区**（$2 < \gamma \lesssim (N/\pi)^{1/3}$）：$J_{2N}(k_0)$ 振荡出现简单极点 $R_{2N} \sim -\frac{k_0}{\Delta k_{2N}} \to -\infty$，触发 $2N$-**极点放大效应**（剧烈压低 $N^2 c_1^*$ 并通过正二次谐波 $c_2^* \approx -\frac{R_{2N}}{4}(c_1^*)^2 > 0$ 抬升波谷曲率，直接催生二维严格凸反例 $\Omega_{D_{182}}^*, \Omega_{D_{204}}^*$！）；
 > 4. **Hankel 超阈值区**（$\gamma \gg (N/\pi)^{1/3}$）：由 Hankel 渐近与整数阶 $N$ 独有的 Bessel 相位恒等式发生精确 `+2 - 2 = 0` 抵消，$2 + R_{2N}(k_0) = -\frac{(N^2-1)^2}{2k_0^2} + O(N^6/k_0^4) \implies \Gamma_N(k_0) = +\frac{(N^2-1)^2}{16} + O(N^6/k_0^2) > 0$（在主偶分支 $k_0 \sim N^2/\pi$ 上恰合 $+\frac{\pi}{16} k_0 N^2$），仅在 $\Delta k_N > 0$ 时出现折返分支。
 >
@@ -596,9 +600,9 @@ $$
 
 ## §4.3 定理 G5.1 与 G5.2：二维无约束 $\mu_2 \dots \mu_7$ 全排除、平面结线图与 $\ge 6$-法线 $\mu_8$ 排除 【严格解析证明】
 
-此前二维低阶 Neumann 特征值排除高度依赖凸性或特定对称性。下面两条定理在**零凸性、零对称性、零纵横比限制**下彻底攻克全部 $\mu_2 \dots \mu_7$，并将 $\mu_8$ 的排除推进到极锐的几何边界。
+此前二维低阶 Neumann 特征值排除高度依赖凸性或特定对称性。下面两条定理在**零凸性、零对称性、零纵横比限制**下完全排除 $\mu_2 \dots \mu_7$，并将 $\mu_8$ 的排除推进到极锐的几何边界（残余窄窗见 §7.3 #4）。
 
-> **定理 G5.1（二维无约束** $\mu_2, \mu_3, \mu_4, \mu_5, \mu_6, \mu_7$ **彻底排除）【严格解析证明**】 
+> **定理 G5.1（二维无约束** $\mu_2, \mu_3, \mu_4, \mu_5, \mu_6, \mu_7$ **完全排除）【严格解析证明**】 
 > 设 $\Omega \subset \mathbb{R}^2$ 为**任意**有界光滑（$C^2$，自动 $C^\omega$）**单连通非圆盘** Schiffer 区域（**零凸性、零对称性、零纵横比限制**）。则在 1-based 谱序下无条件成立
 >
 > $$
@@ -648,9 +652,9 @@ $$
 
 ---
 
-## §4.4 定理 B1b.3 与 G5.3：高维凸域与非凸域全面突破 $\mu_{3d}$（$d \ge 6$ 无条件彻底闭环！）【严格解析证明】
+## §4.4 定理 B1b.3 与 G5.3：高维凸域与非凸域突破 $\mu_{3d}$（$d \ge 6$ 无凸性闭合；$d=3,4,5$ 残余见 §7.3）【严格解析证明】
 
-在 B1b 中，结合 Levine–Weinberger（1986，凸域 $\mu_{m+d} < \lambda_m$）与轨道–稳定子维数下界，我们首先对**一切维数** $d \ge 2$ **的光滑凸非球 Schiffer 域**证得了 $\operatorname{ind}_+ \ge d$ 且 $\mu(\Omega) > \mu_{3d}(\Omega)$（以及有限不可约 Coxeter 群对称域下界：$B_3: \mu > \mu_{16}, H_3: \mu > \mu_{26}, F_4: \mu > \mu_{21}, H_4: \mu > \mu_{74}, E_8: \mu > \mu_{42}$）。下面的定理 G5.3 通过引入**Ky Fan** $k$-**凸曲率谱移**与全新的$(d+2)$-**维 Krein–Rutman 通道等谱引理（引理 G5.3B**），在**零凸性假设下**于一切维数 $d \ge 6$（及三维全部轴对称非凸域）彻底攻破 $\mu_{3d}$ 谱障！
+在 B1b 中，结合 Levine–Weinberger（1986，凸域 $\mu_{m+d} < \lambda_m$）与轨道–稳定子维数下界，我们首先对**一切维数** $d \ge 2$ **的光滑凸非球 Schiffer 域**证得了 $\operatorname{ind}_+ \ge d$ 且 $\mu(\Omega) > \mu_{3d}(\Omega)$（以及有限不可约 Coxeter 群对称域下界：$B_3: \mu > \mu_{16}, H_3: \mu > \mu_{26}, F_4: \mu > \mu_{21}, H_4: \mu > \mu_{74}, E_8: \mu > \mu_{42}$）。下面的定理 G5.3 通过引入**Ky Fan** $k$-**凸曲率谱移**与$(d+2)$-**维 Krein–Rutman 通道等谱引理（引理 G5.3B**），在**零凸性假设下**于一切维数 $d \ge 6$（及三维全部轴对称非凸域）突破 $\mu_{3d}$ 谱障（$d=3,4,5$ 三项 $-1$ 步非凸残余见 §7.3 #4）。
 
 > **引理 G5.3B**（$(d+2)$-**维 Krein–Rutman 通道等谱引理）【严格解析证明**】 
 > 设 $\Omega \subset \mathbb{R}^d$（$d \ge 3$）为**任意**有界连通光滑（$C^\omega$）非球、非同心球壳 Schiffer 区域（**零凸性、零单连通、零反射对称假设——允许环面、哑铃等任意拓扑**！）。若 $\Omega$ 在 $\mathbb{R}^d = \mathbb{R}^m \times \mathbb{R}^{d-m}$ 上具有 $SO(m) \times \{I_{d-m}\}$ 旋转不变性（$2 \le m \le d - 1$），则严格成立
@@ -679,10 +683,10 @@ $$
 3. **单重基态 vs** $\ge 2$ **维 Killing 通道**：由于 $\widehat{\Omega}$ 连通，其主 Dirichlet 特征值 $\lambda_1(\widehat{\Omega})$ **严格单重**，且唯一正基态 $f_1 > 0$ 自动 $SO(m+2)$-不变。故 $\lambda_1(\widehat{\Omega})$ 是 $-\Delta_\Omega^{\mathrm{Dir}}|_{P_1(H_0^1)}$ 的唯一最低单重特征值。而在 Schiffer 特征值 $\mu$ 处，空间 $P_1(H_0^1(\Omega)) \cap E_\mu^{\mathrm{Dir}}(\Omega)$ 含有 $1 + (d - m) \ge 2$ 个特征函数 $\partial_1 u$ 与 $L_{1, j} u$（$j = m+1, \dots, d$）。若全部 $L_{1, j} u$ 均为 $\partial_1 u$ 的倍数 $c_j \partial_1 u$，则将原点平移至 $(0, c_{m+1}, \dots, c_d)$ 后新旋转 $\tilde{L}_{1, j} u \equiv 0$，经 $SO(m)$ 共轭与李括号 $[\tilde{L}_{i,j}, \tilde{L}_{i,k}] = \tilde{L}_{k,j}$ 湮灭全部 $\mathfrak{so}(d)$，强制 $\Omega$ 为球或同心球壳，矛盾！因此 $\dim(P_1(H_0^1)\cap E_\mu^{\mathrm{Dir}}) \ge 2$，必有 $\lambda_1(\widehat{\Omega}) < \mu$。
 4. **正交计数**：$m$ 个函数 $x_1 f_1, \dots, x_m f_1 \in E_{\lambda_1(\widehat{\Omega})}^{\mathrm{Dir}}(\Omega)$ 两两 $L^2$-正交且均变号，故全部正交于正基态 $\phi_1(\Omega) \in E_{\lambda_1(\Omega)}^{\mathrm{Dir}}(\Omega)$，即得 $\lambda_1(\Omega) < \lambda_1(\widehat{\Omega}) < \mu$ 且 $N_D(\mu^-) \ge 1 + m$。$\blacksquare$
 
-> **定理 G5.3（Ky Fan** $k$-**凸谱移与** $d \ge 6$ **全无凸性** $\mu_{3d}$ **彻底闭环）【严格解析证明**】 
+> **定理 G5.3（Ky Fan** $k$-**凸谱移与** $d \ge 6$ **全无凸性** $\mu_{3d}$ **突破及** $d=3,4,5$ **残余分类）【严格解析证明**】 
 > 设 $\Omega \subset \mathbb{R}^d$（$d \ge 3$）为有界连通光滑非球、非同心球壳 Schiffer 区域（零凸性、零对称性假设），平移使其质心在 $0$，记 $H := \operatorname{Isom}_0(\Omega) \subsetneq SO(d)$ 为其紧等距群的单位连通分支。
 > 1. （**Ky Fan** $k$-**凸曲率谱移**）：若边界有序主曲率满足 $k$-凸性 $\kappa_1 + \dots + \kappa_k \ge 0$（$1 \le k \le d - 2$，对 $k \ge 2$ 严格弱于凸性），则对一切 $m \ge 1$ 成立 $\mu_{m+d-k+1}(\Omega) < \lambda_m(\Omega)$；若半平均凸（$H \ge 0$ 且 $(d-1)H \ge \frac{1}{2}\kappa_{d-1}$），则 $\mu_{m+2}(\Omega) < \lambda_m(\Omega)$。
-> 2. （**全维** $d \ge 6$ **无条件彻底突破** $\mu_{3d}$——**完全封闭 B1b 缺口 #2**！）：对**一切维数** $d \ge 6$ 以及**一切光滑非球、非球壳 Schiffer 区域**（无论是否凸、无论何种拓扑或对称群 $H \subsetneq SO(d)$！），无条件成立
+> 2. （**全维** $d \ge 6$ **无凸性突破** $\mu_{3d}$——**封闭 B1b 缺口 #2 中全部** $d \ge 6$ **维数**）：对**一切维数** $d \ge 6$ 以及**一切光滑非球、非球壳 Schiffer 区域**（无论是否凸、无论何种拓扑或对称群 $H \subsetneq SO(d)$），成立
 >
 > $$
 > \mu(\Omega) \;>\; \mu_{3d}(\Omega) \qquad (\forall\, d \ge 6). \tag{4.8}
@@ -765,7 +769,7 @@ $$
   其中 $g = (\Phi(\zeta)-\Phi(\zeta_0))(\overline{\Phi}(1/\zeta)-\overline{\Phi}(\bar{\zeta}_0))$、$g' = A_1 - A_2$、$B = A_1 + A_2$，在任何鞍点 $g'(\zeta_*) = 0$ 处有**精确鞍点加倍恒等式** $B(\zeta_*) = 2A_1(\zeta_*)$（零抵消！）。
   - **4 行** $(1+\varepsilon)$-**进 Borel 斜率稳定引理**：记 $M(r) := \max_{|\zeta|=r}|\Phi(\zeta)|$、$a_+(r) := r M'_+(r)/M(r)$（由 Hadamard 三圆定理单调增且趋于 $+\infty$）及中心指标 $N(r) \to +\infty$。取 $\varepsilon = \frac{1}{10}, \gamma = \frac{3}{4}$，将 $\{a_+(e^x) \ge 1\}$ 按 $I_k := \{(1+\varepsilon)^k \le a_+(e^x) < (1+\varepsilon)^{k+1}\}$（左端 $a_k$）分块，则坏对数半径集 $B_\varepsilon := \{x : a_+(e^{x - a_+(e^x)^{-\gamma}}) < \frac{1}{1+\varepsilon}a_+(e^x)\}$ 满足 $B_\varepsilon \cap I_k \subset [a_k, a_k + (1+\varepsilon)^{-\gamma k}]$，从而总对数测度有限：$\mathcal{L}^1(B_\varepsilon) \le \sum_{k=0}^\infty (1.1)^{-3k/4} < 14.50 < \infty$！
   - 除去 Wiman–Valiron 有限对数测度例外集 $E_1$、$\exp(B_\varepsilon)$ 及 $M(r)$ 不可微点集 $E_2$，对无界好半径列 $R \notin E$ 在最大模点 $\zeta_R$ 处成立 $\Phi(\zeta_R e^{u/N})/\Phi(\zeta_R) = e^u + o(1)$（$|u|\le 10$）且在 $[R e^{-a_+(R)^{-3/4}}, R]$ 上 $a_+(s) \ge 0.85 N(R)$，保证尺度参数 $Y(R) := \frac{|a_1|M(R)}{N(R)R} \to +\infty$、$\Lambda(R) := k\sqrt{Y(R)} \gg \log(N^2 R)$。
-  - **两次 Rouché 零相位锁相**：设 $\bar{\zeta}_0(c) := e^{-c/N}/\zeta_R$，归一化相函数 $H(u; c, R) = e^u(c - u) + o(1)$ 在 $C^3$ 收敛。首次 Rouché 定理给出唯一简单鞍点 $u_*(c; R) = c - 1 + o(1)$；临界值 $V(c; R) = e^{c-1} + o(1)$ 经二次 Rouché 定理给出 $c_*(R) = 1 + i\beta_0 + o(1)$ 精确实现 $g(\zeta_*; \zeta_0(c_*)) = -Y(R) < 0$（**零相位误差**！）。
+  - **两次 Rouché 零相位锁相**：设 $\bar{\zeta}_0(c) := e^{-c/N}/\zeta_R$，归一化相函数 $H(u; c, R) = e^u(c - u) + o(1)$ 在 $C^3$ 收敛。第一次 Rouché 定理给出唯一简单鞍点 $u_*(c; R) = c - 1 + o(1)$；临界值 $V(c; R) = e^{c-1} + o(1)$ 经二次 Rouché 定理给出 $c_*(R) = 1 + i\beta_0 + o(1)$ 精确实现 $g(\zeta_*; \zeta_0(c_*)) = -Y(R) < 0$（**零相位误差**！）。
   - **围道分解爆破**：取 $\gamma_{\mathrm{out}} = \gamma_A \cup \gamma_B$（$\gamma_B$ 为 $u$-平面过鞍点直线段 $t \in [-4, 1]$，$\gamma_A$ 为从 $\partial\mathbb{D}$ 至连接点的径向线段）。在 $\gamma_B$ 鞍点邻域 $|t| \le \Lambda^{-2/5}$，由 $F'(-Y\phi^2) \sim -\frac{k e^{\Lambda\phi}}{2\sqrt{Y}\sqrt{2\pi\Lambda}}$ 与鞍点加倍 $B\frac{d\zeta}{dt} = -2Y(1+o(1))$ 得主项 $\sqrt{2} e^{\Lambda(R)}(1+o(1))$；而在 $\gamma_A$ 上借助斜率稳定 $a_+(s) \ge 0.85 N(R)$ 一致得 $|g(\zeta)| \le 0.25 Y(R)$，贡献仅为 $O(N^2 R Y e^{0.51\Lambda}) = o(e^\Lambda)$！从而 $\widetilde{U}(\zeta_0(c_*(R)), \bar{\zeta}_0(c_*(R))) = (\sqrt{2} + o(1))e^{\Lambda(R)} \to +\infty$，与 $u$ 在 $\Phi(0) \in \Omega$ 处的有界性直接矛盾！
 
 - **第二部分（证明 (2) 与 (3a)：亚纯函数与暴露奇点**）：
@@ -781,15 +785,15 @@ $$
   - $m = 1$ **阶暴露单极点（Bessel–Bourget/Siegel 消失级联**）：缩放 $w = u/t$ 得收敛的 $1/t$ 幂级数 $t J_*(i t\bar{\mathbf{e}}) = \sum_{n=0}^\infty c_n t^{-n}$；指数衰减迫使全部 $c_n \equiv 0$！展开 Bessel 留数恒等式 $\frac{1}{2\pi i}\oint_{|u|=1} e^{\frac{k}{2}(\bar{\mathbf{e}} u - \mathbf{e} A_1/u)} u^q du = (-1)^{q+1}(\mathbf{e}\sqrt{A_1})^{q+1} J_{q+1}(k\sqrt{A_1})$：$q = 0$ 项给 $J_1(k\sqrt{A_1}) = 0$；若存在最小 $q_0 \ge 1$ 使 $B_{q_0} \neq 0$，则 $t^{-(q_0+1)}$ 项迫使 $J_{q_0+1}(k\sqrt{A_1}) = 0$，与 Siegel（1929）Bourget 定理矛盾！故 $B_q \equiv 0$（$\forall q \ge 1$），即 $S(z) \equiv \frac{A_1}{z - z_*} + B_0$，$\Omega$ 必为圆盘，矛盾！
   - **暴露正代数/对数支点**：沿支割线 $[z_* - \frac{\delta_0}{2}\mathbf{e}, z_*]$ 取 Hankel 钥匙孔围道，主渐近项为非零幂律 $t^{-(\alpha+2)}$ 或 $t^{-(n+2)}$，严格压倒 $O(e^{-\frac{k\delta_0}{4} t})$，矛盾！
 
-- **第三部分（证明 (3b) 与 (3c)：无需暴露的局域极点**）：即使 $\Phi$ 具有自然边界，取 $\zeta_0 = 1/\bar{p} + \varepsilon e^{i\beta}$ 并将 Vekua 外围道 (5.2) 沿极点射线拉入 $B_\eta(p)\setminus\{p\}$：$m \ge 2$ 时直接给 $\exp(c\varepsilon^{-(m-1)/2}) \to +\infty$ 爆破；$m = 1$ 时沿围道给出主导对数奇性 $-2\kappa_p F'(\kappa_p)\log|\zeta_0 - \zeta_p|$（$\kappa_p \notin (0,\infty)$ 时因 Bessel 零点全实正而必有 $F'(\kappa_p) \neq 0$，触发严格对数爆破！对有理 Sakai 尖点族 $\Phi_\beta(\zeta) = \frac{\zeta - (2-\beta)^{-1}\zeta^2}{1-\beta\zeta}$，当 $0 < \beta < 1$ 时在 $p = 1/\beta$ 处精确算得 $\kappa_{1/\beta} = -\frac{(1-\beta)^2(2+\beta)}{\beta(2-\beta)^2(1+\beta)^2} < 0$；当 $-1 < \beta < 0$ 时在 $p = \infty$ 处精确算得 $\kappa_\infty = \frac{1}{\beta(2-\beta)} < 0$；而 $\beta = 0$ 为二次多项式已由 (1) 排除——两行彻底封闭全族！）。$\blacksquare$
+- **第三部分（证明 (3b) 与 (3c)：无需暴露的局域极点**）：即使 $\Phi$ 具有自然边界，取 $\zeta_0 = 1/\bar{p} + \varepsilon e^{i\beta}$ 并将 Vekua 外围道 (5.2) 沿极点射线拉入 $B_\eta(p)\setminus\{p\}$：$m \ge 2$ 时直接给 $\exp(c\varepsilon^{-(m-1)/2}) \to +\infty$ 爆破；$m = 1$ 时沿围道给出主导对数奇性 $-2\kappa_p F'(\kappa_p)\log|\zeta_0 - \zeta_p|$（$\kappa_p \notin (0,\infty)$ 时因 Bessel 零点全实正而必有 $F'(\kappa_p) \neq 0$，触发严格对数爆破！对有理 Sakai 尖点族 $\Phi_\beta(\zeta) = \frac{\zeta - (2-\beta)^{-1}\zeta^2}{1-\beta\zeta}$，当 $0 < \beta < 1$ 时在 $p = 1/\beta$ 处精确算得 $\kappa_{1/\beta} = -\frac{(1-\beta)^2(2+\beta)}{\beta(2-\beta)^2(1+\beta)^2} < 0$；当 $-1 < \beta < 0$ 时在 $p = \infty$ 处精确算得 $\kappa_\infty = \frac{1}{\beta(2-\beta)} < 0$；而 $\beta = 0$ 为二次多项式已由 (1) 排除——两行封闭有理 Sakai 尖点族；无暴露奇点的自然边界残余见 §7.3 #5）。$\blacksquare$
 
 ---
 
-## §5.3 定理 G7.1–G7.3（含 B2a.2 广义 Koch 岛）：胖边界（Osgood 曲线）、Jones $\beta_\infty$ 与 $\dim_P(\partial\Omega) > n-1$ 完整极小正则性理论 【严格解析证明】
+## §5.3 定理 G7.1–G7.3（含 B2a.2 广义 Koch 岛）：胖边界（Osgood 曲线）、Jones $\beta_\infty$ 与 $\dim_P(\partial\Omega) > n-1$ 极小正则性理论 【严格解析证明】
 
-本节在**任意维数** $n \ge 2$ 下同时处理**经典**（$\mathbf{c}=0$）**与修正**（$\mathbf{c}\neq 0, \kappa > 0$）**庞佩乌问题**，彻底终结了此前关于正测度胖边界（Osgood Jordan 曲线）以及缺乏自相似性/多孔性的一般分形边界的悬案。
+本节在**任意维数** $n \ge 2$ 下同时处理**经典**（$\mathbf{c}=0$）**与修正**（$\mathbf{c}\neq 0, \kappa > 0$）**庞佩乌问题**，排除了正测度胖边界（Osgood Jordan 曲线）以及一切满足 $\limsup\beta_\infty > 0$ 或 $\dim_P(\partial\Omega) > n-1$ 的一般分形边界（处处渐近平坦、$\dim_H=\dim_P=n-1$ 变号非 $C^\omega$ 边界残余见 §7.3 #6）。
 
-> **定理 G7.1–G7.2（胖边界与 Osgood Jordan 域的闭/开双版本彻底排除）【严格解析证明**】 
+> **定理 G7.1–G7.2（胖边界与 Osgood Jordan 域的闭/开双版本排除）【严格解析证明**】 
 > 设 $n \ge 2$。
 > 1. （**定理 G7.1 / Part A — 紧胖边界集** $K$，**零 CKS 的 5 行 Stampacchia 证明**）：设 $K \subset \mathbb{R}^n$ 为任意补集 $E := \mathbb{R}^n \setminus K$ 连通且 $\mathcal{L}^n(\partial K) > 0$ 的紧集（含一切闭 Osgood Jordan 域 $\overline{\Omega}$，无需任何正则性假设！），则 $K$ 无条件满足经典与全部修正庞佩乌性质。
 > 2. （**定理 G7.2 / Part B — 开正则胖边界域** $\Omega = \operatorname{int}(\overline{\Omega})$，**含一切开 Osgood Jordan 域**）：设 $\Omega \subset \mathbb{R}^n$ 为任意有界正则开集（等价于 $\partial\Omega = \partial E$，一切平面有界 Jordan 域自动满足）且外域 $E := \mathbb{R}^n \setminus \overline{\Omega}$ 连通、$\mathcal{L}^n(\partial\Omega) > 0$，则**开区域** $\Omega$ 同样无条件满足经典与全部修正庞佩乌性质！
@@ -903,9 +907,9 @@ $$
 
 ---
 
-## §6.4 定理 G6.3 与 G6.4：不可约二秩 $SL(3,\mathbb{C})/SU(3)$ 首批非 $K$-不变与零对称反例，以及 Gurevich 谱合成与 $\{B_1, B_2\}$ 二球定理失效 【严格解析证明 + 58-dps 2D Krawczyk CAP】
+## §6.4 定理 G6.3 与 G6.4：不可约二秩 $SL(3,\mathbb{C})/SU(3)$ 显式认证非 $K$-不变与零对称空腔反例，以及 Gurevich 谱合成与 $\{B_1, B_2\}$ 二球定理失效 【严格解析证明 + 58-dps 2D Krawczyk CAP】
 
-> **定理 G6.3（不可约二秩** $SL(3,\mathbb{C})/SU(3)$ **首批认证非** $K$-**不变——含完全零对称！——反例）【58-dps `mpmath.iv` 2D Krawczyk CAP 严证 + Lean 4 `[]`**】 
+> **定理 G6.3（不可约二秩** $SL(3,\mathbb{C})/SU(3)$ **本构造显式认证的四族非** $K$-**不变——含完全零对称——6-连通空腔反例；文献对账见 [LITERATURE_COMPARISON.md](./documentation/LITERATURE_COMPARISON.md)）【58-dps `mpmath.iv` 2D Krawczyk CAP 严证 + Lean 4 `[]`**】 
 > 在不可约二秩对称空间 $X_3^{\mathbb{C}} = SL(3,\mathbb{C})/SU(3)$（$\dim X_3^{\mathbb{C}} = 8$）中，利用高秩实零集为 $\mathfrak{a}^* = \mathbb{R}^2$ 中一维实解析曲线、从而在半径/参数的**非空开集**上发生横截相交这一纯粹高秩几何现象，借助 58-dps `mpmath.iv` 二维 Krawczyk 收缩（$\|I_2 - Y[J]\|_\infty \in [3.61\times 10^{-37}, 1.39\times 10^{-33}]$），我们严格认证了**四族连通**、$6$-**连通（故严格单连通** $\pi_1 = \dots = \pi_6 = 0$！）、**边界全局实解析** $C^\omega$、**真正非** $K$-**不变**的区域同时在 $C(X_3^{\mathbb{C}})$ **与一切** $L^p(X_3^{\mathbb{C}})$（$p > 2$）中丧失庞佩乌性质（且容许显式二分量 Koszul–Schiffer 分布解 (6.2)）：
 > 1. **纯双球偏心壳**：$\Omega_{\mathrm{shell}} = B_{377/200}(o) \setminus \overline{B_1(x_1)}$（$L_* \approx 10.983499456,\ \phi_* \approx 37.5575^\circ,\ \det J \approx -0.7507$，对半径 $(R_1, R_2)$ 开邻域内一切偏心壳持续失效！）；
 > 2. **严格** $\mathfrak{a}$-**凸外六角偏心空腔**：$\Omega_{\mathrm{hex\text{-}conv}} = \Omega_{\mathrm{hex}}(2, \frac{1}{50}) \setminus \overline{B_{16/15}(x_1)}$（$L_* \approx 6.993140522,\ \phi_* \approx 48.4200^\circ,\ \det J \approx +19.91$）；
@@ -943,10 +947,10 @@ $$
 
 ## §7.1 双层 Lean 4.16.0 形式化库与 Python CAP 套件总映射
 
-本仓库采用**三层显式分离架构**（详见 [ARCHITECTURE.md](./documentation/ARCHITECTURE.md) 与逐条假设审计表 [THEOREM_ASSUMPTION_AUDIT.md](./documentation/THEOREM_ASSUMPTION_AUDIT.md)）：
-- **Layer 2（Mathlib 4.16.0 真分析层）**：[mathlib_formalization/](./mathlib_formalization/)（`CoreDefinitions`、`IntervalArithmetic`、`KrawczykAndCurvatureBridge`、`ChallengeSpecs`、`SolutionSpecCheck`）基于真实 $\mathbb{R}, \mathbb{C}, \mathbb{R}^d$, Lebesgue 测度、Bochner 积分、Fréchet `laplacian` 与 `dimH` 精确陈述了 7 条无夹带开放主命题本体（`Target_MainPompeiuCounterexample2D` 等，端到端证明属 S2–S4 开放工程），并零 `sorry` 证毕了真 $\mathbb{R}$ 有理区间算术、1D Krawczyk 唯一零点、Banach 半径多项式球存在性、CAP-5 $D_{182}$ 共形曲率正性桥与开球手性保持桥（9 条 Comparator 保真校验全部通过）。
-- **Layer 1（Pure-`Init` 零依赖单文件层）**：[Pompeiu_Complete_Formalization.lean](./Pompeiu_Complete_Formalization.lean)（整合 **22 个纯 `Init` 模块**、7,955 行，退出码 `0`，`0` 个 `sorryAx`、`0` 个警告、`0` 个自定义公理），其 128 条 `#print axioms` 声明严格划分为 **42 条纯代数/组合引理 + 52 条条件结构推论（显式标注外部解析假设与 `structure` 字段） + 34 条 `decide` 整数/有理 CAP 内核证书**。
-- **Layer 3（Python `mpmath.iv` CAP 套件）**：[cap_certifiers/](./cap_certifiers/) 完整收录全部 18 份可独立复算脚本，并由 `scripts/verify_cap_pipeline.py` 与 GitHub Actions 自动核验。
+本仓库采用**三层显式分离架构**（详见 [ARCHITECTURE.md](./documentation/ARCHITECTURE.md)、逐条假设审计表 [THEOREM_ASSUMPTION_AUDIT.md](./documentation/THEOREM_ASSUMPTION_AUDIT.md)、外部缺口审计原文 [GAP_AUDIT_2026-12-14.md](./documentation/GAP_AUDIT_2026-12-14.md) 与文献对账表 [LITERATURE_COMPARISON.md](./documentation/LITERATURE_COMPARISON.md)）：
+- **Layer 2（Mathlib 4.16.0 真分析与 S2/S3 桥接层，11 模块）**：[mathlib_formalization/](./mathlib_formalization/)（`CoreDefinitions`、`IntervalArithmetic`、`GeneratedCertificates`、`KrawczykAndCurvatureBridge`、`S2BesselAndSturm`、`S2GreenAndSpectral`、`S2AnalyticBifurcation`、`S3SchurAndBanachCAP`、`S3CAP3AndCAP5Bridge`、`ChallengeSpecs`、`SolutionSpecCheck`）基于真实 $\mathbb{R}, \mathbb{C}, \mathbb{R}^d$、Lebesgue 测度、Bochner 积分、Fréchet `laplacian`、`IsC2Domain` 与 `dimH` 精确陈述了 7 条无夹带开放主命题本体（`Target_MainPompeiuCounterexample2D` 等，端到端证明属 S2 深化与 S4 开放工程），并零 `sorry` 证毕了真 $\mathbb{R}$ 有理区间算术、机生 JSON 证书绑定、S2 真分析定理库（45 条定理：实 `besselJ` 与首个正零点、Sturm 比较、1D Green 与 `schiffer_implies_not_pompeiu_of_green`、1D Rellich、Noshiro–Warschawski 全局单叶、Crandall–Rabinowitz 与 Fourier 球面零点 $\Rightarrow\neg$Pompeiu）、S3 无穷维 2×2 分块 Banach–Schur 补与 Banach 空间 Fréchet 导数半径多项式引擎、CAP-3 全 8 扇区 Weyl 隔离桥以及机生截断共形映射无条件 `IsStrictlyConvexConformalBoundary` 证明。**关于 Comparator 覆盖范围**：`SolutionSpecCheck.lean` 强类型比对器目前仅覆盖 Part II 的 **23 条已证引理与 S2/S3 桥接定理**（32 条 `#print axioms` 审计，确保其陈述未被削弱）；Part I 的 7 条主目标目前仅含 `Prop` 规格陈述、尚无证明项，其保真性由人工审读定义核验。
+- **Layer 1（Pure-`Init` 零依赖单文件层）**：[Pompeiu_Complete_Formalization.lean](./Pompeiu_Complete_Formalization.lean)（整合 **22 个纯 `Init` 模块**、7,955 行，退出码 `0`，`0` 个 `sorryAx`、`0` 个警告、`0` 个自定义公理），其 128 条 `#print axioms` 声明严格划分为 **42 条纯代数/组合引理 + 52 条条件结构推论（显式标注外部解析假设与 `structure` 字段） + 34 条 `decide` 整数/有理 CAP 内核证书**（不称作「主定理」或「Complete Formalization」）。
+- **Layer 3（Python `mpmath.iv` CAP 套件与可复现性流水线）**：[cap_certifiers/](./cap_certifiers/) 完整收录全部 18 份可独立复算脚本与精确锁定依赖 `requirements-lock.txt`，实跑生成 [certificates/](./certificates/) 下的 4 份机生 JSON 证书并通过 [tests/test_negative.py](./tests/test_negative.py) 4 项负向扰动测试与定时工作流 `.github/workflows/cap-nightly.yml`；其输出验证的是脚本自身的 Python 区间算术断言，不称作「Lean 已端到端验证」。
 
 | 序号 | 模块命名空间 (`Pompeiu.*`) | 对应自然语言专著章节与核心核验定理 |
 | :---: | :--- | :--- |
@@ -962,32 +966,34 @@ $$
 | 19 | `FrontierG4G7` | §5.2–5.3 **G4 + G7**：Vekua 鞍点加倍、有理 Sakai 闭包、精确圆周 $m\ge 2$、Borel 级数、Stampacchia、次调和非退化与 12 行锥正性障碍 |
 | 20 | `FrontierG6` | §6.3–6.4 **G6**：$A_2$ 三次理想恒等式、Kostant $\vert \det Q^{(1,1)}\vert \ge \frac{3}{20}$、$SL(3,\mathbb{C})/SU(3)$ **四族非** $K$-**不变/零对称与** $\{B_1, B_2\}$ **证伪 `[]` 证书** |
 | 21 | `FrontierG1G2` | §2.2–2.3、§3.2、§3.4 **G1 + G2**：Pohozaev 等谱守恒（`[]`）、黄金窗 $s\ge 3$ 单调性、**CAP-5B 严格凸** $\Omega_{D_{182}}^*$ **全 94-irrep 隔离 `[]` 证书** |
-| 22 | `FrontierG3` | §3.5.2 **G3**：**定理 G3.4** $3\times 3$ **Noether 增边消去（`[]`**）、Non-AP 闭包与全奇宇称、**`m=27` 全锁相** $\operatorname{Sym}=\{I\}$ **及严格凸零旋转** $\Omega_{D_1}^{(63,109)}$ **证书** |
+| 22 | `FrontierG3` | §3.5.2 **G3**：**定理 G3.4** $3\times 3$ **Noether 增边消去（`[]`**）、Non-AP 闭包与全奇宇称、`m=27` 候选域与零旋转严格凸候选域 $\Omega_{D_1}^{(63,109)}$ 的冻结几何/曲率/无对称 `decide` 证书（**全无穷维 Stage-2 存在性 CAP-7 仍开放**） |
 
 ---
 
-## §7.2 广义后反例纲领（G1–G7）终极战果总表
+## §7.2 广义后反例纲领（G1–G7）阶段状态与证据等级总表（与 §7.3 开放问题严格对齐）
 
-| 前沿 | 目标问题 | 本轮最终状态与核心突破 | 认识论层级 |
-| :---: | :--- | :--- | :--- |
-| **G1** | 模空间 $\mathcal{M}_0(d)$ / $\mathcal{M}_{\ge 1}(d)$ 结构与刚性 | **定理 G1.1**（普适 Pohozaev 质量 $\frac{d}{2}\operatorname{Vol}$ 与 $\frac{d}{dt}(\mu\operatorname{Vol}^{2/d})\equiv 0$）；**定理 G1.2**（零导数损失双图 Legendre 领圈 + 传输作用泛函 $\implies$ 实解析 Kuranishi 分层、一致带连通分支与特征值有限性、精确 $c_3 = -(\mu^*)^2\int h_1^3$）；**CAP-5B**（严格凸 $\Omega_{D_{182}}^*$ 全 94-irrep $\in \mathcal{M}_0(2)$） | 【**严格解析证明】+【纯 `mpmath.iv` CAP 严证】+ Lean 4 `[]`** |
-| **G2** | 二维严格凸无对称孤立与无穷多严格凸族 | **CAP-5B**（$\Omega_{D_{182}}^*$ 全 94 不可约表示/184 子空间 $4.39\times 10^{39}\times$ 裕度严证 $\dim E_{\mu^*}^{\mathrm{Dir}} = 3$）；**定理 G2B.1**（黄金窗 $2 < \gamma < 3$ 将无穷多严格凸归约至二维丢番图假设 (H-BD2)）；发现 5 族严格凸二维域（含新纪录 $D_{204}: \min\kappa=+0.64714$ 与奇 $D_{309}$） | **CAP-5B【纯 `mpmath.iv` CAP**】；G2B【**条件严证 + 35-dps 核验**】；无条件无穷多严格凸【**真实开放**】 |
-| **G3** | 全锁相 $\operatorname{Sym}=\{I\}$ CAP-7 与严格凸无对称 | **定理 G3.1–G3.4**（Non-AP 四元组、Rank-3 分类、4-AP 尺度不变 $\pi^2/2$ 严格凸阻塞、Noether 增边 CAP-7 消去）；`m=27` 宏观全锁相纯 3-规范两对对映体 $\Omega_{\{I\}}^{\mathrm{Eq2/Eq1}}$（48-dps 严证开球 $\operatorname{Sym}=\{I\}$ 与 $\vert \det E\vert \ge 0.4321$，定理 C1 `1.97e-8`）；**首例严格凸零旋转** $\Omega_{D_1}^{(63,109)}$（48-dps 严证 $\min\kappa \ge +0.5978$，定理 C1 `5.34e-13`） | **G3.1–3.4【严格证明**】；几何/无对称/凸性/Gram【**48-dps CAP**】；全 Stage-2 CAP-7 与严格凸 $\{I\}$【**开放**】 |
-| **G4** | 超越型 Sakai 内向尖点域全局排除 | **定理 G4.1**：零阶次限制全局排除**一切非线性整函数** $\Phi$（4 行 Borel 斜率稳定 + Wiman–Valiron–Vekua 爆破）与**一切非 Möbius 亚纯函数** $\Phi$（5 行精确圆周 $m\ge 2$ + Bourget–Siegel $m=1$），以及含自然边界的暴露/非暴露奇点判据与两行有理 Sakai 闭包 | 【**严格解析证明】+ Lean 4**（自然边界无暴露奇点残余【**真实开放**】） |
-| **G5** | 无凸性高维 $\mu_{3d}$ 与二维无约束 $\mu_2 \dots \mu_8$ | **定理 G5.1**（二维无约束彻底排除 $\mu_2 \dots \mu_7$）；**定理 G5.2**（一切 $\ge 6$-法线域排除 $\mu_8$，一切 $C_N$ 域破 $\mu_{N+5}$，3 行蜗线证伪非凸 $\Rightarrow \ge 6$-法线，矩形 $\frac{44}{35}$ 精确地板）；**引理 G5.3B + 定理 G5.3**（**全部维数** $d \ge 6$ **全无凸性彻底突破** $\mu_{3d}$！ 含三维全体轴对称非凸域） | 【**严格解析证明】+ Lean 4**（2D 细长 4-法线 $\mu_8$ 窄窗及 $d=3,4,5$ 三项 $-1$ 残余【**真实开放**】） |
-| **G6** | 高秩对称空间非 $K$-不变反例与 Gurevich 谱合成 | **定理 G6.1**（全秩 $r\ge 1$ 普适 $K$-不变 $C(X)$ 失效与中心对称 $L^p$ 失效）；**定理 G6.2**（5 步 $\lambda$-空间 Paley–Wiener–Chevalley 除法 + 精确 $U(3)$ Weingarten $\vert \det Q^{(1,1)}\vert \ge \frac{3}{20}$ + Koszul 等价）；**定理 G6.3**（**58-dps 2D Krawczyk 严证** $SL(3,\mathbb{C})/SU(3)$ **四族** $6$-**连通** $C^\omega$ **非** $K$-**不变——含零对称** $\Omega_{\mathrm{asym}}$——**反例**！）；**定理 G6.4**（三层 Gurevich 阶梯 + **58-dps 工作精度 / 44-dps 认证证伪秩 2 整数二球** $\{B_1, B_2\}$） | 【**严格解析证明】+【58-dps 2D Krawczyk CAP 严证】+ Lean 4 `[]`** |
-| **G7** | 极小边界正则性（Osgood 胖边界与一般分形） | **定理 G7.1–G7.2**（5 行 Stampacchia + 6 行无符号次调和二次非退化彻底排除一切**闭与开 Osgood 胖边界域** $\mathcal{L}^n(\partial\Omega)>0$）；**定理 G7.3 + 引理 G7.3a**（Jones $\beta_\infty$ 桥 + 12 行零符号锥正性障碍 + 5 行维数–平坦引理彻底排除**一切单点** $\limsup\beta_\infty > 0$ **与一切** $\dim_P(\partial\Omega) > n-1$ **分形边界**！） | 【**严格解析证明】+ Lean 4**（处处 $\beta_\infty \to 0$、$\dim_H=\dim_P=n-1$ 变号非 $C^\omega$ 边界【**真实开放**】） |
+> **对齐原则**：以下 7 个前沿方向均存在 §7.3 所列明之未决深水残余问题，故全表均按实际边界标为「部分开放」并逐行注明证据等级与文献优先权定位（详见 [LITERATURE_COMPARISON.md](./documentation/LITERATURE_COMPARISON.md)）。
+
+| 前沿 | 目标问题 | 完成状态（与 §7.3 对齐） | 本工作阶段产出 | 证据等级 |
+| :---: | :--- | :--- | :--- | :--- |
+| **G1** | 模空间 $\mathcal{M}_0(d)$ / $\mathcal{M}_{\ge 1}(d)$ 结构与刚性 | **部分开放**（一致带与局部 Kuranishi 结构已解析闭合；全局刚性猜想 $\mathcal{M}_{\ge 1}(d)=\emptyset$ 开放，见 §7.3 #1） | **定理 G1.1**（普适 Pohozaev 质量 $\frac{d}{2}\operatorname{Vol}$ 与 $\frac{d}{dt}(\mu\operatorname{Vol}^{2/d})\equiv 0$）；**定理 G1.2**（双图 Legendre 领圈 + 传输作用泛函 $\implies$ 实解析 Kuranishi 分层、一致带连通分支与特征值有限性、精确 $c_3 = -(\mu^*)^2\int h_1^3$）；**CAP-5B**（严格凸 $\Omega_{D_{182}}^*$ 全 94-irrep $\in \mathcal{M}_0(2)$） | 解析证明（G1.1–G1.2）+ Python `mpmath.iv` CAP（CAP-5B）+ Lean 4 Pure-`Init`（代数/条件/`decide`）+ 开放前沿（§7.3 #1） |
+| **G2** | 二维严格凸无对称孤立与无穷多严格凸族 | **部分开放**（单域 CAP-5/CAP-5B 已独立认证；无条件无穷多严格凸二维反例开放，见 §7.3 #2） | **CAP-5 & CAP-5B**（独立 `mpmath.iv` 构造 $\Omega_{D_{182}}^*$，$\min\kappa \ge +0.350255$，全 94-irrep / 184 子空间 $4.39\times 10^{39}\times$ 裕度严证 $\dim E_{\mu^*}^{\mathrm{Dir}} = 3$；注：严格凸存在性优先权归 Guo `2609.35419`）；**定理 G2B.1**（黄金窗 $2 < \gamma < 3$ 归约至二维丢番图假设 (H-BD2)）；35-dps 数值扫描另得 4 族严格凸候选（含 $D_{204}: \min\kappa=+0.64714$ 与奇 $D_{223}, D_{309}, D_{231}$） | Python `mpmath.iv` CAP（CAP-5/5B）+ 条件解析证明（G2B.1）+ 35-dps 非 CAP 数值核验 + Lean 4 Mathlib 4 曲率下界桥 + 开放前沿（§7.3 #2） |
+| **G3** | 全锁相 $\operatorname{Sym}=\{I\}$ CAP-7 与严格凸无对称 | **部分开放（核心存在性开放）**（定理 G3.1–G3.4 理论解析闭合；**全无穷维 Stage-2 存在性 CAP-7、$\Omega_{D_1}^{(63,109)}$ 存在性 CAP 与严格凸 $\operatorname{Sym}=\{I\}$ 均开放**，见 §7.3 #3） | **定理 G3.1–G3.4**（Non-AP 四元组、Rank-3 分类、4-AP 尺度不变 $\pi^2/2$ 严格凸阻塞、$3\times 3$ Noether 增边 CAP-7 消去）；`m=27` 宏观全锁相纯 3-规范候选对映体 $\Omega_{\{I\}}^{\mathrm{Eq2/Eq1}}$（48-dps 冻结几何/开球 $\operatorname{Sym}=\{I\}$ 与 $\vert \det E\vert \ge 0.4321$，定理 C1 `1.97e-8`）；零旋转严格凸候选域 $\Omega_{D_1}^{(63,109)}$（48-dps 冻结曲率 $\min\kappa \ge +0.5978$，定理 C1 `5.34e-13`） | 解析证明（G3.1–G3.4）+ 48-dps 非存在性 CAP 冻结几何/曲率/开球无对称性与 Gram 核验 + Lean 4 Pure-`Init` & Mathlib 4 开球桥 + **开放前沿（Stage-2 CAP-7，§7.3 #3）** |
+| **G4** | 超越型 Sakai 内向尖点域全局排除 | **部分开放**（非线性整函数、非 Möbius 亚纯函数与暴露奇点已解析排除；自然边界无暴露奇点残余开放，见 §7.3 #5） | **定理 G4.1**：零阶次限制全局排除一切非线性整函数 $\Phi$（4 行 Borel 斜率稳定 + Wiman–Valiron–Vekua 爆破）与一切非 Möbius 亚纯函数 $\Phi$（5 行精确圆周 $m\ge 2$ + Bourget–Siegel $m=1$），以及含自然边界的暴露/非暴露奇点判据与两行有理 Sakai 闭包 | 解析证明 + Lean 4 Pure-`Init`（代数/条件推论）+ 开放前沿（§7.3 #5） |
+| **G5** | 无凸性高维 $\mu_{3d}$ 与二维无约束 $\mu_2 \dots \mu_8$ | **部分开放**（2D $\mu_2\dots\mu_7$ 与 $d\ge 6$ 无凸性 $\mu_{3d}$ 已解析闭合；2D 细长 4-法线 $\mu_8$ 窄窗及 $d=3,4,5$ 三项 $-1$ 步残余开放，见 §7.3 #4） | **定理 G5.1**（基于 Rohleder `2306.12922`/`2611.31134`，二维无约束排除 $\mu_2 \dots \mu_7$）；**定理 G5.2**（一切 $\ge 6$-法线域排除 $\mu_8$，一切 $C_N$ 域破 $\mu_{N+5}$，3 行蜗线证伪非凸 $\Rightarrow \ge 6$-法线，矩形 $\frac{44}{35}$ 精确地板）；**引理 G5.3B + 定理 G5.3**（全部维数 $d \ge 6$ 无凸性突破 $\mu_{3d}$，含三维轴对称非凸域） | 解析证明 + Python 符号/数值复核 + Lean 4 Pure-`Init`（代数/条件/`decide`）+ 开放前沿（§7.3 #4） |
+| **G6** | 高秩对称空间非 $K$-不变反例与 Gurevich 谱合成 | **部分开放**（$K$-不变失效、Koszul 除法、四族 6-连通非 $K$-不变空腔反例与 $\{B_1,B_2\}$ 证伪已完成；拓扑 8-球非 $K$-不变反例、无穷 $K$-型闭值域与 Gurevich 几何实现开放，见 §7.3 #7） | **定理 G6.1**（全秩 $r\ge 1$ 普适 $K$-不变 $C(X)$ 失效与中心对称 $L^p$ 失效）；**定理 G6.2**（5 步 $\lambda$-空间 Paley–Wiener–Chevalley 除法 + $U(3)$ Weingarten $\vert \det Q^{(1,1)}\vert \ge \frac{3}{20}$ + Koszul 等价）；**定理 G6.3**（58-dps 2D Krawczyk CAP 认证 $SL(3,\mathbb{C})/SU(3)$ 四族 $6$-连通 $C^\omega$ 非 $K$-不变/零对称空腔反例 $\Omega_{\mathrm{asym}}$）；**定理 G6.4**（三层 Gurevich 阶梯 + 58-dps/44-dps Krawczyk CAP 证伪秩 2 整数二球 $\{B_1, B_2\}$） | 解析证明（G6.1–G6.2）+ Python `mpmath.iv` 58-dps 2D Krawczyk CAP（G6.3–G6.4）+ Lean 4 Pure-`Init` `decide` 证书 + 开放前沿（§7.3 #7） |
+| **G7** | 极小边界正则性（Osgood 胖边界与一般分形） | **部分开放**（闭/开 Osgood 胖边界与一切 $\limsup\beta_\infty>0$ 或 $\dim_P>n-1$ 边界已解析排除；处处 $\beta_\infty\to 0$、$\dim_H=\dim_P=n-1$ 变号非 $C^\omega$ 边界与非正则胖 Cantor 挖洞开放，见 §7.3 #6） | **定理 G7.1–G7.2**（5 行 Stampacchia + 6 行无符号次调和二次非退化排除闭与开 Osgood 胖边界域 $\mathcal{L}^n(\partial\Omega)>0$）；**定理 G7.3 + 引理 G7.3a**（Jones $\beta_\infty$ 桥 + 12 行零符号锥正性障碍 + 5 行维数–平坦引理排除一切单点 $\limsup\beta_\infty > 0$ 与一切 $\dim_P(\partial\Omega) > n-1$ 分形边界） | 解析证明 + Lean 4 Pure-`Init`（代数/条件推论）+ 开放前沿（§7.3 #6） |
 
 ---
 
-## §7.3 诚实界定：本轮全线攻坚之后依然保持开放的终极数学深水硬核 【真实开放前沿】
+## §7.3 诚实界定：本轮研究之后依然保持开放的 7 项终极数学与计算深水前沿 【真实开放前沿】
 
-严谨数学要求我们将已证边界与尚未跨越的深水障碍划清至毫米级。经过 C1–C3、Stage A–B、F1–F5 与 G1–G7 全线攻坚，原广义后反例纲领的绝大部分主体均已攻破闭环，而最终浓缩出的 **7 项真正深水残余硬核**如下：
+严谨数学要求我们将已证边界与尚未跨越的深水障碍划清至毫米级。经过 C1–C3、Stage A–B、F1–F5 与 G1–G7 阶段研究，各方向已取得前述自然语言解析证明或 Python `mpmath.iv` 认证（未经同行评议；Lean 4 端到端主定理证明属 S2–S4 开放工程），而与 §7.2 总表逐行对应的 **7 项真正深水残余硬核**依然保持开放：
 
 1. **模空间全局刚性猜想**（$\mathcal{M}_{\ge 1}(d) = \emptyset$？）：虽已证明一致带连通分支与特征值有限性（G1.2）以及孤立点集 $\mathcal{M}_0(2)$ 至少含 $\Omega_{D_{10}}^*, \Omega_{D_{42}}^*, \Omega_{D_{182}}^*$，但**欧氏空间** $\mathbb{R}^d$ **中是否存在任意单连通光滑非球连续等谱变形曲线**（要求无穷余维条件 $c_3 = c_4 = c_5 = \dots = 0$ 同时成立），仍为开放猜想。
 2. **二维欧氏无穷多*严格凸*反例的无条件存在性**：已由定理 G2B.1 精确归约至黄金窗 $2 < \gamma < 3$ 内的二维同时丢番图假设 (**H-BD2**)，跨越解析数论**平方根抵消屏障**（目标面积 $M^{-2}\ln M$ vs 最优偏差 $M^{-1+\varepsilon}$）仍为深水数论公开难题。
-3. **全无穷维 Stage-2 手性 CAP-7（C++/ARB 工程执行）与严格凸完全非对称**（$\min\kappa > 0 \wedge \operatorname{Sym} = \{I\}$）**二维反例**：`m = 27` 宏观全锁相 $\Omega_{\{I\}}^{\mathrm{Eq2}}$ 的几何、全 $E(2)$ 无对称开球与 Noether–Gram 均已 48-dps 严证，仅余 $N_B = 5{,}922$ 矩阵的 C++/ARB Stage-2 区间验证；而同时满足严格凸且完全无反射与旋转对称的二维反例（需绕开定理 G3.3 的 4-AP 屏障）仍开放。
-4. **二维唯一残余** $\mu_8$ **窄类与** $d \in \{3, 4, 5\}$ **三项** $-1$ **步非凸残余**：在二维仅余完全非对称、大反圆度（$R_{\mathrm{circ}}/r_{\mathrm{in}} > 1.3403$）、2-接触 4-法线区域实现三重 $\lambda_3 = \lambda_4 = \lambda_5 = \mu_8$ 的极窄残余类（以及一般凸域 $\operatorname{mult}(\lambda_3) \le 2$ 猜想）；在所有 $d \ge 6$ 均已 100% 彻底封闭后，仅余 $d=5$ 之 $SO(3)_{\mathrm{irred}}$（$\mu > \mu_{14}$）、$d=4$ 之 $S^1_{p,q}$（$\mu > \mu_{11}$）与 $d=3$ 之非轴对称非凸域（$\mu > \mu_8$）三项各差 $1$ 步的残余。
+3. **全无穷维 Stage-2 手性 CAP-7（C++/ARB 工程执行）与严格凸完全非对称**（$\min\kappa > 0 \wedge \operatorname{Sym} = \{I\}$）**二维反例**：G3 的理论框架（定理 G3.1–G3.4）为解析证明，48-dps 仅完成了冻结候选域 $\Omega_{\{I\}}^{\mathrm{Eq2}}$ 与 $\Omega_{D_1}^{(63,109)}$ 的几何、曲率、全 $E(2)$ 无对称开球与 Noether–Gram 非退化核验；**全无穷维 Stage-2 存在性 CAP-7 仍属开放问题**（需对 $N_B \approx 5{,}922$ 矩阵执行 C++/ARB 区间存在性验证），且同时满足严格凸与完全无反射与旋转对称的二维反例（需绕开定理 G3.3 的 4-AP 屏障）亦仍开放。
+4. **二维唯一残余** $\mu_8$ **窄类与** $d \in \{3, 4, 5\}$ **三项** $-1$ **步非凸残余**：在二维仅余完全非对称、大反圆度（$R_{\mathrm{circ}}/r_{\mathrm{in}} > 1.3403$）、2-接触 4-法线区域实现三重 $\lambda_3 = \lambda_4 = \lambda_5 = \mu_8$ 的极窄残余类（以及一般凸域 $\operatorname{mult}(\lambda_3) \le 2$ 猜想）；在所有 $d \ge 6$ 均已取得无凸性 $\mu > \mu_{3d}$ 证明后，仍余 $d=5$ 之 $SO(3)_{\mathrm{irred}}$（$\mu > \mu_{14}$）、$d=4$ 之 $S^1_{p,q}$（$\mu > \mu_{11}$）与 $d=3$ 之非轴对称非凸域（$\mu > \mu_8$）三项各差 $1$ 步的残余。
 5. **带自然边界且无暴露奇点的 Sakai 半整数内向尖点域**：当 Riemann 映射 $\Phi$ 与光滑反例 $\Omega_{D_{10}}^*$ 属同一解析类（在 $|\zeta| = R_1 > 1$ 有自然边界且 $S(z)$ 无暴露极点/代数/对数支点）时，Sakai 内向尖点能否存在经典 $\mathbf{c}=0$ 反例仍开放。
 6. **处处渐近平坦**（$\beta_\infty \to 0$）、**零厚度**、$\dim_H = \dim_P = n-1$ **的非** $C^\omega$ **变号边界与非正则开集** $B_R \setminus C$（$0 \in C$ **胖 Cantor 集**）：当边界在每一点均渐近平坦且 $1 - u$ 发生变号时，爆破极限可能退化为二次多项式 $\frac{1}{2}y^T A y$，逃逸现有 CKS 自由边界正则性机制。
 7. **不可约高秩对称空间**（$r \ge 2$）**上的三大终极深水问题**：(i) 外域连通的**拓扑 8-球**非 $K$-不变反例存在性；(ii) 无穷 $K$-型分布的 Koszul 闭值域定理（Palmirotta–Olbrich 纲领）；(iii) Gurevich 零点为空但真闭理想能否由几何示性函数 $\{\chi_{\Omega_j}\}$ 显式实现。

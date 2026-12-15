@@ -19,15 +19,54 @@ Modules:
   5. Exact rational Fraction verification of all Lean 4.16.0 algebraic core inequalities.
 """
 
+import argparse
 import math
+import sys
 import time
 from fractions import Fraction
+from pathlib import Path
 import numpy as np
 import sympy as sp
 import mpmath as mp
 from scipy.special import jn_zeros, jnp_zeros
 
+_CAP_DIR = Path(__file__).resolve().parent
+if str(_CAP_DIR) not in sys.path:
+    sys.path.insert(0, str(_CAP_DIR))
+from cert_utils import (
+    default_cert_path,
+    iv_to_rational_dict,
+    print_env_header,
+    rat_bound_ceil,
+    rat_bound_floor,
+    write_certificate,
+)
+
 t_start = time.time()
+
+
+def _parse_args():
+    parser = argparse.ArgumentParser(
+        description="Frontier F3 sub-threshold infinite families scaling & Diophantine verification."
+    )
+    parser.add_argument(
+        "--cert-out",
+        type=str,
+        default=None,
+        help="Path to write deterministic JSON certificate.",
+    )
+    parser.add_argument(
+        "--write-cert",
+        action="store_true",
+        help="Write deterministic JSON certificate to ../certificates/f3_certificate.json.",
+    )
+    parser.add_argument(
+        "--c3-floor-override",
+        type=str,
+        default="1/25",
+        help="Rational lower bound threshold tested against c3_min = 363/8000 (default: 1/25).",
+    )
+    return parser.parse_args()
 
 
 def banner(title):
@@ -499,7 +538,8 @@ def run_module_3():
     print(hdr3, flush=True)
     print("-" * len(hdr3), flush=True)
 
-    for (N, m, mp_i, gam_f, dk_f) in selected:
+    families_cert = []
+    for (N, m, mp_i, gam_f, dk_f) in sorted(selected, key=lambda t: t[0]):
         k0 = mp.besseljzero(1, m)
         jN = mp.besseljzero(N, mp_i)
         dk = jN - k0
@@ -691,8 +731,20 @@ def run_module_3():
         assert unival < 1.0
         assert Z1_diag < 1.0
         assert prod_NK < 1.0
+        families_cert.append({
+            "N": int(N),
+            "m": int(m),
+            "mp_i": int(mp_i),
+            "prod_nk_hi": rat_bound_ceil(prod_NK, scale_pow10=6),
+            "unival_hi": rat_bound_ceil(unival, scale_pow10=6),
+            "z1_diag_hi": rat_bound_ceil(Z1_diag, scale_pow10=6),
+        })
 
     print(f"[PASS] ALL {len(selected)} sub-threshold families (N = 42..207) satisfy Z1_diag < 1 & 2*Y0*Z2 < 1 with O(N^0) constants!", flush=True)
+    return {
+        "n_subthreshold_families_verified": len(families_cert),
+        "subthreshold_families": sorted(families_cert, key=lambda d: d["N"]),
+    }
 
 
 # ==============================================================================
@@ -851,11 +903,36 @@ def run_module_4():
     for (k, N, m, dk, dkN) in ray_hits[:5]:
         print(f"    k={k:3d}, N={N:3d}, m={m:3d}, m'={k:3d} | Delta k = {-dk:+.6e} | |Delta k|*N = {dkN:.5f}")
 
+    # Rigorous mpmath.iv enclosure of the leading Olver/Hankel ray root y(1/6) in [1.1, 1.9]:
+    # For theta(y) = sqrt(y^2 - 1) - pi/6 in (0, pi/2), sqrt(y^2-1) - arccos(1/y) = pi/6
+    # is strictly equivalent to g(y) := cos(theta(y)) - 1/y = 0 (strictly decreasing on y > 1).
+    mp.iv.dps = 30
+    eps_y = mp.mpf("1e-22")
+    yl = mp.iv.mpf(y_16 - eps_y)
+    yr = mp.iv.mpf(y_16 + eps_y)
+    th_l = mp.iv.sqrt(yl * yl - 1) - mp.iv.pi / 6
+    th_r = mp.iv.sqrt(yr * yr - 1) - mp.iv.pi / 6
+    assert th_l.a > 0 and th_r.b < (mp.iv.pi / 2).a, "Angle theta(y) outside (0, pi/2)"
+    gl_y = mp.iv.cos(th_l) - 1 / yl
+    gr_y = mp.iv.cos(th_r) - 1 / yr
+    assert gl_y.a > 0 and gr_y.b < 0, "IVT enclosure failed for Olver root y(1/6)"
+    y_16_iv = mp.iv.mpf([yl.a, yr.b])
+    alpha_16_iv = mp.iv.mpf(6) * y_16_iv / mp.iv.pi
+    xi_16_iv = y_16_iv / mp.iv.sqrt(y_16_iv * y_16_iv - 1)
+    return {
+        "alpha_16_interval": iv_to_rational_dict(alpha_16_iv, scale_pow10=12),
+        "max_olver_err_times_N_hi": rat_bound_ceil(max_olver_err_times_N, scale_pow10=6),
+        "sub_convex_candidates_count": int(len(sub_convex_candidates)),
+        "total_pairs_scanned": int(total_pairs),
+        "xi_16_interval": iv_to_rational_dict(xi_16_iv, scale_pow10=12),
+        "y_16_interval": iv_to_rational_dict(y_16_iv, scale_pow10=12),
+    }
+
 
 # ==============================================================================
 # MODULE 5: EXACT RATIONAL VERIFICATION OF LEAN 4.16.0 CORE INEQUALITIES
 # ==============================================================================
-def run_module_5():
+def run_module_5(c3_floor: Fraction = Fraction(1, 25)):
     banner("MODULE 5: EXACT RATIONAL VERIFICATION FOR LEAN 4.16.0 ORDEREDFIELD LIBRARY")
 
     # 1. Exponent strict chain: beta_crit = 0 < theta_all_N = 1/3 < theta_inf = 1 < theta_case2 = 4/3
@@ -883,8 +960,10 @@ def run_module_5():
     # Since (39/100) > (6/10)^2 = 36/100, sqrt(4 - g_hi^2) > 6/10 = 3/5!
     assert gap_s2 > Fraction(3, 5)**2
     c3_min = g_lo**2 * Fraction(3, 5) / 16  # 121/100 * 3/5 / 16 = 363 / 8000 > 1/25
-    assert c3_min == Fraction(363, 8000) and c3_min > Fraction(1, 25)
-    print(f"[PASS] Cubic lower bound: 4 - g_hi^2 = 39/100 > (3/5)^2, c3_min = {c3_min} > 1/25")
+    assert c3_min == Fraction(363, 8000) and c3_min > c3_floor, (
+        f"Cubic lower bound failed: c3_min={c3_min} <= threshold={c3_floor}"
+    )
+    print(f"[PASS] Cubic lower bound: 4 - g_hi^2 = 39/100 > (3/5)^2, c3_min = {c3_min} > {c3_floor}")
 
     # 4. IVT bifurcation sign-change inequalities on f(t) = mu1 * (1 - t^2) + R5 * (mu1/|g3|)^2 * t^4
     # If |R5| * mu1 / |g3|^2 <= 1/8, then:
@@ -904,11 +983,64 @@ def run_module_5():
         assert Fraction(3, Q) - 2 * Fraction(1, Q) == Fraction(1, Q)
     print("[PASS] 3-line rational-grid gap lemma verified in exact Q arithmetic!")
 
+    def _frac_dict(fr: Fraction) -> dict[str, int]:
+        return {"den": int(fr.denominator), "num": int(fr.numerator)}
 
-if __name__ == "__main__":
+    return {
+        "cubic_lower_bound": {
+            "c3_min": _frac_dict(c3_min),
+            "threshold": _frac_dict(c3_floor),
+        },
+        "exponent_chain": {
+            "beta_crit": _frac_dict(beta_crit),
+            "theta_all_N": _frac_dict(theta_all_N),
+            "theta_case2": _frac_dict(theta_case2),
+            "theta_inf": _frac_dict(theta_inf),
+        },
+        "ivt_sign_change": {
+            "eta": _frac_dict(eta),
+            "f_hi": _frac_dict(f_hi),
+            "f_lo": _frac_dict(f_lo),
+        },
+        "window": {
+            "c_s2": _frac_dict(C_s2),
+            "gamma_hi": _frac_dict(g_hi),
+            "gamma_lo": _frac_dict(g_lo),
+            "gap_s2": _frac_dict(gap_s2),
+            "r0": _frac_dict(r0),
+        },
+    }
+
+
+def main():
+    args = _parse_args()
+    seed = 0
+    np.random.seed(seed)
+    print_env_header("f3_infinite_families_scaling.py", seed=seed)
     run_module_1()
     run_module_2()
-    run_module_3()
-    run_module_4()
-    run_module_5()
+    mod3_cert = run_module_3()
+    mod4_cert = run_module_4()
+    mod5_cert = run_module_5(c3_floor=Fraction(args.c3_floor_override))
+
+    cert_target = None
+    if args.cert_out is not None:
+        cert_target = Path(args.cert_out)
+    elif args.write_cert:
+        cert_target = default_cert_path(Path(__file__), "f3_certificate.json")
+
+    if cert_target is not None:
+        payload = {
+            "diophantine_and_hankel": mod4_cert,
+            "exact_rational_invariants": mod5_cert,
+            "hankel_leading_cert": mod4_cert["y_16_interval"],
+            "subthreshold_newton_kantorovich": mod3_cert,
+        }
+        cert_sha = write_certificate(cert_target, payload, Path(__file__), seed=seed)
+        print(f"\n[CERT] Wrote deterministic F3 certificate -> {cert_target} (sha256={cert_sha})")
+
     print(f"\nALL 5 MODULES COMPLETED SUCCESSFULLY (exit code 0, elapsed {time.time() - t_start:.2f}s).")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,206 @@
+{
+  "certificate": {
+    "diophantine_and_hankel": {
+      "alpha_16_interval": {
+        "hi_den": 1000000000000,
+        "hi_num": 3457707165567,
+        "lo_den": 1000000000000,
+        "lo_num": 3457707165566
+      },
+      "max_olver_err_times_N_hi": {
+        "den": 1000000,
+        "num": 5842270
+      },
+      "sub_convex_candidates_count": 0,
+      "total_pairs_scanned": 90874,
+      "xi_16_interval": {
+        "hi_den": 1000000000000,
+        "hi_num": 1199596969293,
+        "lo_den": 1000000000000,
+        "lo_num": 1199596969292
+      },
+      "y_16_interval": {
+        "hi_den": 1000000000000,
+        "hi_num": 1810451238269,
+        "lo_den": 1000000000000,
+        "lo_num": 1810451238268
+      }
+    },
+    "exact_rational_invariants": {
+      "cubic_lower_bound": {
+        "c3_min": {
+          "den": 8000,
+          "num": 363
+        },
+        "threshold": {
+          "den": 25,
+          "num": 1
+        }
+      },
+      "exponent_chain": {
+        "beta_crit": {
+          "den": 1,
+          "num": 0
+        },
+        "theta_all_N": {
+          "den": 3,
+          "num": 1
+        },
+        "theta_case2": {
+          "den": 3,
+          "num": 4
+        },
+        "theta_inf": {
+          "den": 1,
+          "num": 1
+        }
+      },
+      "ivt_sign_change": {
+        "eta": {
+          "den": 8,
+          "num": 1
+        },
+        "f_hi": {
+          "den": 128,
+          "num": -79
+        },
+        "f_lo": {
+          "den": 128,
+          "num": 95
+        }
+      },
+      "window": {
+        "c_s2": {
+          "den": 39,
+          "num": 1444
+        },
+        "gamma_hi": {
+          "den": 10,
+          "num": 19
+        },
+        "gamma_lo": {
+          "den": 10,
+          "num": 11
+        },
+        "gap_s2": {
+          "den": 100,
+          "num": 39
+        },
+        "r0": {
+          "den": 22,
+          "num": 21
+        }
+      }
+    },
+    "hankel_leading_cert": {
+      "hi_den": 1000000000000,
+      "hi_num": 1810451238269,
+      "lo_den": 1000000000000,
+      "lo_num": 1810451238268
+    },
+    "subthreshold_newton_kantorovich": {
+      "n_subthreshold_families_verified": 5,
+      "subthreshold_families": [
+        {
+          "N": 42,
+          "m": 17,
+          "mp_i": 2,
+          "prod_nk_hi": {
+            "den": 1000000,
+            "num": 7456
+          },
+          "unival_hi": {
+            "den": 1000000,
+            "num": 95622
+          },
+          "z1_diag_hi": {
+            "den": 1000000,
+            "num": 77864
+          }
+        },
+        {
+          "N": 52,
+          "m": 22,
+          "mp_i": 3,
+          "prod_nk_hi": {
+            "den": 1000000,
+            "num": 21655
+          },
+          "unival_hi": {
+            "den": 1000000,
+            "num": 149321
+          },
+          "z1_diag_hi": {
+            "den": 1000000,
+            "num": 126991
+          }
+        },
+        {
+          "N": 93,
+          "m": 50,
+          "mp_i": 13,
+          "prod_nk_hi": {
+            "den": 1000000,
+            "num": 203431
+          },
+          "unival_hi": {
+            "den": 1000000,
+            "num": 197486
+          },
+          "z1_diag_hi": {
+            "den": 1000000,
+            "num": 225720
+          }
+        },
+        {
+          "N": 152,
+          "m": 78,
+          "mp_i": 18,
+          "prod_nk_hi": {
+            "den": 1000000,
+            "num": 33205
+          },
+          "unival_hi": {
+            "den": 1000000,
+            "num": 70359
+          },
+          "z1_diag_hi": {
+            "den": 1000000,
+            "num": 69369
+          }
+        },
+        {
+          "N": 207,
+          "m": 88,
+          "mp_i": 11,
+          "prod_nk_hi": {
+            "den": 1000000,
+            "num": 13147
+          },
+          "unival_hi": {
+            "den": 1000000,
+            "num": 111865
+          },
+          "z1_diag_hi": {
+            "den": 1000000,
+            "num": 94093
+          }
+        }
+      ]
+    }
+  },
+  "metadata": {
+    "mpmath_version": "1.3.0",
+    "numpy_version": "2.5.4",
+    "platform_machine": "AMD64",
+    "platform_system": "Windows",
+    "python_major_minor": "3.14",
+    "python_version": "3.14.7",
+    "scipy_version": "1.18.1",
+    "script_name": "f3_infinite_families_scaling.py",
+    "script_sha256": "8149425ed64c2daf28d29ca1ece4c02525b3b46c6ea875bbb278d4d24a41046f",
+    "seed": 0,
+    "sympy_version": "1.14.0"
+  },
+  "schema_version": "1.0"
+}

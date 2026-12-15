@@ -1,9 +1,22 @@
-import time
+import argparse
 import os
+import sys
+import time
 from concurrent.futures import ProcessPoolExecutor
 from fractions import Fraction
+from pathlib import Path
 import mpmath as mp
 from mpmath import iv
+
+_CAP_DIR = Path(__file__).resolve().parent
+if str(_CAP_DIR) not in sys.path:
+    sys.path.insert(0, str(_CAP_DIR))
+from cert_utils import (
+    default_cert_path,
+    iv_to_rational_dict,
+    print_env_header,
+    write_certificate,
+)
 
 # ==============================================================================
 # CAP-5 (THE CROWN JEWEL): 100% RIGOROUS INFINITE-DIMENSIONAL mpmath.iv CAP
@@ -451,19 +464,120 @@ def parallel_verify_spd_gershgorin(ex, n_workers, M_iv, Q_sub_f):
     chunks_r = [list(range(i, n_rows, n_workers)) for i in range(n_workers)]
     tasks1 = [('MQ', ch, M_packed, Q_packed) for ch in chunks_r if ch]
     MQ_packed = [None] * n_rows
-    for res in ex.map(_worker_gershgorin_rows, tasks1):
-        for i, row in res:
-            MQ_packed[i] = row
+    mq_rows = sorted(
+        [item for res in ex.map(_worker_gershgorin_rows, tasks1) for item in res],
+        key=lambda item: item[0],
+    )
+    for i, row in mq_rows:
+        MQ_packed[i] = row
     # Step 2: G = Q^T @ MQ and row-wise Gershgorin lower bounds in parallel
     Q_T_packed = [[Q_packed[k][i] for k in range(n_rows)] for i in range(n_cols)]
     MQ_T_packed = [[MQ_packed[k][j] for k in range(n_rows)] for j in range(n_cols)]
     chunks_c = [list(range(i, n_cols, n_workers)) for i in range(n_workers)]
     tasks2 = [('G', ch, Q_T_packed, MQ_T_packed) for ch in chunks_c if ch]
+    g_rows = sorted(
+        [item for res in ex.map(_worker_gershgorin_rows, tasks2) for item in res],
+        key=lambda item: item[0],
+    )
     min_gersh = mp.mpf('1e100')
-    for res in ex.map(_worker_gershgorin_rows, tasks2):
-        for _, g_lo in res:
-            min_gersh = min(min_gersh, mp.mpf(g_lo))
+    for _, g_lo in g_rows:
+        min_gersh = min(min_gersh, mp.mpf(g_lo))
     return min_gersh
+
+
+def _parse_args():
+    parser = argparse.ArgumentParser(
+        description="CAP-5 rigorous infinite-dimensional mpmath.iv certifier for strictly convex Omega_{D182}*."
+    )
+    parser.add_argument(
+        "--cert-out",
+        type=str,
+        default=None,
+        help="Path to write deterministic JSON certificate.",
+    )
+    parser.add_argument(
+        "--write-cert",
+        action="store_true",
+        help="Write deterministic JSON certificate to ../certificates/cap5_certificate.json.",
+    )
+    parser.add_argument(
+        "--curvature-target",
+        type=float,
+        default=0.345,
+        help="Required strict lower bound for min_theta kappa(theta) (default: 0.345).",
+    )
+    parser.add_argument(
+        "--r-star-override",
+        type=str,
+        default=None,
+        help="Optional override for contraction radius r* (e.g. '1e-2') tested in Radii Polynomial & curvature bounds.",
+    )
+    parser.add_argument(
+        "--curvature-only",
+        action="store_true",
+        help="Run Step 0 + full 2048-interval Stage 4 curvature certification only (for negative testing; skips certificate write).",
+    )
+    return parser.parse_args()
+
+
+def _certify_stage4_curvature(alpha_bar, r_opt, nu_iv, d_wt_iv, pi_N, M_a, curvature_target_mp):
+    """Exact 2048-subinterval mpmath.iv global strict convexity & conformal-derivative enclosure."""
+    assert iv.mpf(3336) / 3335 < nu_iv
+    sup_Nq_dq = max(iv_hi(iv.mpf(N_sym * q) / d_wt_iv(q)) for q in range(3400))
+    err_Phip = iv_hi(r_opt)
+    err_Phipp = iv_hi(iv.mpf(sup_Nq_dq) * r_opt)
+
+    alpha0_star_iv = alpha_bar[0] + iv.mpf([-iv_hi(r_opt), iv_hi(r_opt)])
+    alpha1_star_iv = alpha_bar[1] + iv.mpf([-iv_hi(r_opt), iv_hi(r_opt)])
+
+    ball_Phip = iv.mpc(iv.mpf([-err_Phip, err_Phip]), iv.mpf([-err_Phip, err_Phip]))
+    ball_Phipp = iv.mpc(iv.mpf([-err_Phipp, err_Phipp]), iv.mpf([-err_Phipp, err_Phipp]))
+
+    N_cvx = 2048
+    min_kap = mp.mpf('1e20')
+    max_kap = mp.mpf('-1e20')
+    min_norm_Phip = mp.mpf('1e20')
+    max_norm_Phip = mp.mpf('-1e20')
+    min_re_ratio = mp.mpf('1e20')
+    max_re_ratio = mp.mpf('-1e20')
+    for j in range(N_cvx):
+        t_iv = iv.mpf([j, j + 1]) * pi_N / N_cvx
+        etN = iv.exp(iv.mpc(0, N_sym * t_iv))
+        zpow = iv.mpc(1)
+        Pp_b = iv.mpc(0)
+        ePpp_b = iv.mpc(0)
+        for q in range(M_a):
+            Pp_b += alpha_bar[q] * zpow
+            if q >= 1:
+                ePpp_b += (N_sym * q * alpha_bar[q]) * zpow
+            zpow = zpow * etN
+        Pp = Pp_b + ball_Phip
+        ePpp = ePpp_b + ball_Phipp
+        absPp = iv.sqrt(Pp.real * Pp.real + Pp.imag * Pp.imag)
+        norm_Pp = absPp / alpha0_star_iv
+        re_rat = (ePpp / Pp).real
+        kap = (1 + re_rat) / norm_Pp
+        min_kap = min(min_kap, iv_lo(kap))
+        max_kap = max(max_kap, iv_hi(kap))
+        min_norm_Phip = min(min_norm_Phip, iv_lo(norm_Pp))
+        max_norm_Phip = max(max_norm_Phip, iv_hi(norm_Pp))
+        min_re_ratio = min(min_re_ratio, iv_lo(re_rat))
+        max_re_ratio = max(max_re_ratio, iv_hi(re_rat))
+    assert min_kap > curvature_target_mp, (
+        f"Strict convexity failed: min_kap = {mp.nstr(min_kap, 12)} <= target = {mp.nstr(curvature_target_mp, 12)}"
+    )
+    return {
+        "N_cvx": N_cvx,
+        "alpha0_star_iv": alpha0_star_iv,
+        "alpha1_star_iv": alpha1_star_iv,
+        "err_Phipp": err_Phipp,
+        "max_kap": max_kap,
+        "max_norm_Phip": max_norm_Phip,
+        "max_re_ratio": max_re_ratio,
+        "min_kap": min_kap,
+        "min_norm_Phip": min_norm_Phip,
+        "min_re_ratio": min_re_ratio,
+    }
 
 # ==============================================================================
 # MAIN END-TO-END CAP-5 CERTIFICATION PIPELINE
@@ -473,6 +587,9 @@ def main():
     from scipy.linalg import eigh, inv
     from scipy.special import jn_zeros
 
+    args = _parse_args()
+    seed = 0
+    np.random.seed(seed)
     t0 = time.time()
     mp.mp.dps = 120
     iv.dps = 110
@@ -482,6 +599,7 @@ def main():
     print("  FIRST STRICTLY CONVEX 2D EUCLIDEAN (R^2) POMPEIU/SCHIFFER COUNTEREXAMPLE")
     print("  Omega_{D182}*  (N = 182, m = 259, m' = 175, Debye-Wedge 2N-Pole Boost)")
     print("==========================================================================")
+    print_env_header("cap5_convex_2d_rigorous_certifier.py", seed=seed)
 
     # ==========================================================================
     # STEP 0: Precompute 106-digit candidate (a_bar, c_hat_bar) [Non-rigorous]
@@ -609,6 +727,18 @@ def main():
     def d_wt_iv(n):
         return iv.mpf(1) if n <= N0 else (nu_iv ** (n - N0))
     nu_N0 = nu_iv ** N0
+
+    if args.curvature_only:
+        pi_N = iv.pi / N_sym
+        r_test = iv.mpf(args.r_star_override) if args.r_star_override is not None else iv.mpf('1e-47')
+        curv_target = mp.mpf(str(args.curvature_target))
+        print(f"\n[Curvature-Only Mode] Running full 2048-interval Stage 4 curvature certification (r*={args.r_star_override or '1e-47'}, target={args.curvature_target})...")
+        cvx = _certify_stage4_curvature(alpha_bar, r_test, nu_iv, d_wt_iv, pi_N, M_a, curv_target)
+        print(
+            f"  [PASS] min_kap >= +{mp.nstr(cvx['min_kap'], 10)} > {args.curvature_target} "
+            f"(elapsed: {time.time()-t0:.2f}s)"
+        )
+        return
 
     # ==========================================================================
     # STAGE 1: ZERO-WRAPPING EXACT POTENTIAL NORMS, SHIFTED-CONTOUR STRIP BOUNDS,
@@ -1013,10 +1143,12 @@ def main():
     print(f"  Parallel Gronwall-certified Bessel evaluation: NW={NW} modes in [{j_minus_int}, {j_plus_int}] across {n_workers} cores...")
 
     with ProcessPoolExecutor(max_workers=n_workers) as ex:
-        # 2.1 Certify boundary zeros & window modes in parallel
+        # 2.1 Certify boundary zeros & window modes in parallel (strictly sorted by (m, tag) / (m, n_idx))
         bnd_res = list(ex.map(_worker_zero_only, [(m, zf) for (m, _, zf) in bnd_tasks]))
         bnd_map = {}
-        for (m, tag, _), (_, zp, sl, sr) in zip(bnd_tasks, bnd_res):
+        for (m, tag, _), (_, zp, sl, sr) in sorted(
+            zip(bnd_tasks, bnd_res), key=lambda pair: (pair[0][0], pair[0][1])
+        ):
             z_b = unpack_iv(zp)
             if tag == 'prev':
                 assert iv_hi(z_b) < j_minus_int, f"z_prev not < {j_minus_int} for m={m}"
@@ -1024,7 +1156,10 @@ def main():
                 assert iv_lo(z_b) > j_plus_int, f"z_next not > {j_plus_int} for m={m}"
             bnd_map[(m, tag)] = (z_b, sl, sr)
 
-        mode_results = list(ex.map(_worker_mode_eval, mode_tasks))
+        mode_results = sorted(
+            ex.map(_worker_mode_eval, mode_tasks),
+            key=lambda item: (item[0], item[1]),
+        )
 
         # 2.2 Strict Sturm comparison completeness check (ZERO missed Bessel zeros in [690, 910]!)
         by_m = {m: [] for m in m_list}
@@ -1096,24 +1231,30 @@ def main():
         mw_tasks = [(ch, basis_m, psi_packed_all, r_wts_packed, Mth_W_packed, Mth_W2_packed, m_to_i, mp.nstr(tot_err_MW, 20), mp.nstr(tot_err_MW2, 20)) for ch in chunks if ch]
         M_W = [[None] * NW for _ in range(NW)]
         M_W2 = [[None] * NW for _ in range(NW)]
-        for res in ex.map(_worker_MW_rows, mw_tasks):
-            for I, rv1, rv2 in res:
-                for off, (p1, p2) in enumerate(zip(rv1, rv2)):
-                    J = I + off
-                    v1 = unpack_iv(p1); v2 = unpack_iv(p2)
-                    M_W[I][J] = M_W[J][I] = v1
-                    M_W2[I][J] = M_W2[J][I] = v2
+        mw_rows = sorted(
+            [item for res in ex.map(_worker_MW_rows, mw_tasks) for item in res],
+            key=lambda item: item[0],
+        )
+        for I, rv1, rv2 in mw_rows:
+            for off, (p1, p2) in enumerate(zip(rv1, rv2)):
+                J = I + off
+                v1 = unpack_iv(p1); v2 = unpack_iv(p2)
+                M_W[I][J] = M_W[J][I] = v1
+                M_W2[I][J] = M_W2[J][I] = v2
 
         # Parallel MW_sq = M_W @ M_W in pure mpmath.iv (48 dps)!
         MW_packed = [[pack_iv(M_W[I][J]) for J in range(NW)] for I in range(NW)]
         sq_tasks = [(ch, MW_packed) for ch in chunks if ch]
         MW_sq = [[None] * NW for _ in range(NW)]
-        for res in ex.map(_worker_mat_sq_rows, sq_tasks):
-            for I, rsq in res:
-                for off, psq in enumerate(rsq):
-                    J = I + off
-                    vsq = unpack_iv(psq)
-                    MW_sq[I][J] = MW_sq[J][I] = vsq
+        sq_rows = sorted(
+            [item for res in ex.map(_worker_mat_sq_rows, sq_tasks) for item in res],
+            key=lambda item: item[0],
+        )
+        for I, rsq in sq_rows:
+            for off, psq in enumerate(rsq):
+                J = I + off
+                vsq = unpack_iv(psq)
+                MW_sq[I][J] = MW_sq[J][I] = vsq
         print(f"  Built certified {NW}x{NW} interval M_W, M_W2, and M_W^2 in {time.time()-t_mat:.1f}s.")
 
         invs = [iv.mpf(1) / z for z in basis_z]
@@ -1455,15 +1596,24 @@ def main():
     r_plus2_lo = iv_lo((1 - iv.mpf(Z1_hi) + iv.sqrt(disc2_iv)) / (2 * iv.mpf(Z2_hi)))
     r_geom = mp.sqrt(r_minus2_hi * min(r_plus2_lo, iv_lo(r_cap)))
     exp10 = int(mp.floor(mp.log10(r_geom)))
-    r_opt = iv.mpf(f"1e{exp10}")
-    assert iv_hi(r_opt) < r_plus2_lo and iv_lo(r_opt) > r_minus2_hi and iv_hi(r_opt) <= iv_lo(r_cap)
+    if args.r_star_override is not None:
+        r_opt = iv.mpf(args.r_star_override)
+    else:
+        r_opt = iv.mpf(f"1e{exp10}")
 
     p1_val = iv.mpf(Y0_hi) + (iv.mpf(Z1_hi) - 1) * r_opt + iv.mpf('0.5') * iv.mpf(Z2_hi) * (r_opt ** 2)
     kappa1_val = iv.mpf(Z1_hi) + iv.mpf(Z2_hi) * r_opt
     p2_val = iv.mpf(Y0_hi) + (iv.mpf(Z1_hi) - 1) * r_opt + iv.mpf(Z2_hi) * (r_opt ** 2)
     kappa2_val = iv.mpf(Z1_hi) + 2 * iv.mpf(Z2_hi) * r_opt
-    assert iv_hi(p1_val) < 0 and iv_hi(kappa1_val) < 1
-    assert iv_hi(p2_val) < 0 and iv_hi(kappa2_val) < 1
+    assert iv_hi(p1_val) < 0 and iv_hi(kappa1_val) < 1, (
+        f"Radii polynomial Form 1 failed at r*={to_f(r_opt):.3e}: p1={to_f(p1_val):+.4e}, k1={to_f(kappa1_val):.4e}"
+    )
+    assert iv_hi(p2_val) < 0 and iv_hi(kappa2_val) < 1, (
+        f"Radii polynomial Form 2 failed at r*={to_f(r_opt):.3e}: p2={to_f(p2_val):+.4e}, k2={to_f(kappa2_val):.4e}"
+    )
+    assert iv_hi(r_opt) < r_plus2_lo and iv_lo(r_opt) > r_minus2_hi and iv_hi(r_opt) <= iv_lo(r_cap), (
+        f"Radius r*={to_f(r_opt):.3e} outside certified contraction window [{to_f(r_minus2_hi):.3e}, {to_f(min(r_plus2_lo, iv_lo(r_cap))):.3e}]"
+    )
 
     print(f"  Certified contraction interval [r_-, r_+] (Form 1) = [{to_f(r_minus_hi):.3e}, {to_f(r_plus_lo):.3e}] (width ratio = {to_f(r_plus_lo)/to_f(r_minus_hi):.2e}x!)")
     print(f"  Certified contraction interval [r_-, r_+] (Form 2) = [{to_f(r_minus2_hi):.3e}, {to_f(r_plus2_lo):.3e}] (width ratio = {to_f(r_plus2_lo)/to_f(r_minus2_hi):.2e}x!)")
@@ -1476,14 +1626,19 @@ def main():
     # ==========================================================================
     print("\n[Stage 4] Certifying GLOBAL STRICT CONVEXITY & exact geometry of Omega_{D182}* (iv.dps=110)...")
 
-    # Exact sup_{q>=0} (N*q / d_q): for q >= N0 = 36, ratio ((q+1)/q) / nu < 1 for all q >= 3335!
-    assert iv.mpf(3336) / 3335 < nu_iv
-    sup_Nq_dq = max(iv_hi(iv.mpf(N_sym * q) / d_wt_iv(q)) for q in range(3400))
-    err_Phip = iv_hi(r_opt)
-    err_Phipp = iv_hi(iv.mpf(sup_Nq_dq) * r_opt)
+    curv_target = mp.mpf(str(args.curvature_target))
+    cvx = _certify_stage4_curvature(alpha_bar, r_opt, nu_iv, d_wt_iv, pi_N, M_a, curv_target)
+    N_cvx = cvx["N_cvx"]
+    alpha0_star_iv = cvx["alpha0_star_iv"]
+    alpha1_star_iv = cvx["alpha1_star_iv"]
+    err_Phipp = cvx["err_Phipp"]
+    min_kap = cvx["min_kap"]
+    max_kap = cvx["max_kap"]
+    min_norm_Phip = cvx["min_norm_Phip"]
+    max_norm_Phip = cvx["max_norm_Phip"]
+    min_re_ratio = cvx["min_re_ratio"]
+    max_re_ratio = cvx["max_re_ratio"]
 
-    alpha0_star_iv = alpha_bar[0] + iv.mpf([-iv_hi(r_opt), iv_hi(r_opt)])
-    alpha1_star_iv = alpha_bar[1] + iv.mpf([-iv_hi(r_opt), iv_hi(r_opt)])
     mu_star_iv = mu0_iv * (alpha0_star_iv ** 2)
     k_star_iv = k0_iv * alpha0_star_iv
     a1_norm_star_iv = alpha1_star_iv / ((N_sym + 1) * alpha0_star_iv)
@@ -1501,33 +1656,6 @@ def main():
     # 3. Real-Analyticity radius: R_holo = nu^{1/182} > 1
     R_holo_lo = iv_lo(nu_iv ** (iv.mpf(1) / N_sym))
     assert R_holo_lo > 1
-
-    # 4. GLOBAL STRICT CONVEXITY ON THE ENTIRE BOUNDARY dOmega_{D182}*!
-    #    Cover [0, pi/182] with 2048 rigorous mpmath.iv subintervals (covers ALL of [0, 2*pi]
-    #    by exact D_182 dihedral symmetry: kappa(theta + 2*pi/182) = kappa(theta) and kappa(-theta) = kappa(theta)!)
-    #    Use etN = exp(i * 182 * t_iv) directly so Phi_bar'(e^{it}) = sum alpha_q etN^q and
-    #    e^{it} Phi_bar''(e^{it}) = sum (182*q * alpha_q) etN^q have ZERO zeta^{182} wrapping!
-    ball_Phip = iv.mpc(iv.mpf([-err_Phip, err_Phip]), iv.mpf([-err_Phip, err_Phip]))
-    ball_Phipp = iv.mpc(iv.mpf([-err_Phipp, err_Phipp]), iv.mpf([-err_Phipp, err_Phipp]))
-
-    N_cvx = 2048
-    min_kap = mp.mpf('1e20'); max_kap = mp.mpf('-1e20')
-    for j in range(N_cvx):
-        t_iv = iv.mpf([j, j + 1]) * pi_N / N_cvx
-        etN = iv.exp(iv.mpc(0, N_sym * t_iv))
-        zpow = iv.mpc(1)
-        Pp_b = iv.mpc(0); ePpp_b = iv.mpc(0)
-        for q in range(M_a):
-            Pp_b += alpha_bar[q] * zpow
-            if q >= 1:
-                ePpp_b += (N_sym * q * alpha_bar[q]) * zpow
-            zpow = zpow * etN
-        Pp = Pp_b + ball_Phip; ePpp = ePpp_b + ball_Phipp
-        absPp = iv.sqrt(Pp.real * Pp.real + Pp.imag * Pp.imag)
-        kap = alpha0_star_iv * (1 + (ePpp / Pp).real) / absPp
-        min_kap = min(min_kap, iv_lo(kap))
-        max_kap = max(max_kap, iv_hi(kap))
-    assert min_kap > mp.mpf('0.345'), f"Strict convexity failed: min_kap = {min_kap}"
 
     # 5. Self-Contained A_1 Weyl Stability Linkage: ||V[alpha*] - V[alpha_bar]||_inf <= L_V * r* << delta_{V, A1}!
     diff_V_star_hi = iv_hi(L_V * r_opt)
@@ -1612,6 +1740,79 @@ def main():
     print("  HISTORIC THEOREM PROVED: EXISTENCE OF A REAL-ANALYTIC STRICTLY CONVEX")
     print("  2D EUCLIDEAN (R^2) NON-DISK POMPEIU / SCHIFFER COUNTEREXAMPLE Omega_{D182}*!!")
     print("==========================================================================")
+
+    cert_target = None
+    if args.cert_out is not None:
+        cert_target = Path(args.cert_out)
+    elif args.write_cert:
+        cert_target = default_cert_path(Path(__file__), "cap5_certificate.json")
+
+    if cert_target is not None:
+        norm_phi_prime_dict = iv_to_rational_dict(
+            iv.mpf([min_norm_Phip, max_norm_Phip]), scale_pow10=6
+        )
+        re_ratio_dict = iv_to_rational_dict(
+            iv.mpf([min_re_ratio, max_re_ratio]), scale_pow10=6
+        )
+        norm_hi_q = Fraction(norm_phi_prime_dict["hi_num"], norm_phi_prime_dict["hi_den"])
+        re_lo_q = Fraction(re_ratio_dict["lo_num"], re_ratio_dict["lo_den"])
+        bridge_ratio_q = (1 + re_lo_q) / norm_hi_q
+        kap_bridge_num = int(
+            mp.floor(
+                min(min_kap, mp.mpf(bridge_ratio_q.numerator) / mp.mpf(bridge_ratio_q.denominator))
+                * 1000000
+            )
+        )
+        kap_floor_q = Fraction(kap_bridge_num, 1000000)
+        assert kap_floor_q > 0 and kap_floor_q <= bridge_ratio_q
+
+        drel_q = Fraction(drel_m, 1) * (Fraction(10, 1) ** drel_e)
+        dV_star_q = Fraction(dv_star_m, 1) * (Fraction(10, 1) ** dv_star_e)
+        dV_a1_q = Fraction(dV_num, 100000)
+        assert dV_star_q < dV_a1_q
+
+        alpha_leading = []
+        for q_idx in range(5):
+            alpha_leading.append({
+                "normalized_interval": iv_to_rational_dict(alpha_bar[q_idx] / alpha_bar[0], scale_pow10=16),
+                "q": int(q_idx),
+                "raw_interval": iv_to_rational_dict(alpha_bar[q_idx], scale_pow10=16),
+            })
+
+        def _q_dict(fr: Fraction) -> dict:
+            return {"den": int(fr.denominator), "num": int(fr.numerator)}
+
+        cap5_payload = {
+            "Y0": _q_dict(Y0_q),
+            "Z0": _q_dict(Z0_q),
+            "Z1": _q_dict(Z1_q),
+            "Z2": _q_dict(Z2_q),
+            "a1_norm_lo": {"den": 100000000, "num": int(a1_num)},
+            "alpha_bar_leading": alpha_leading,
+            "delta_rel_a1_lo": _q_dict(drel_q),
+            "delta_v_a1_lo": _q_dict(dV_a1_q),
+            "diff_v_star_hi": _q_dict(dV_star_q),
+            "k_star_interval": iv_to_rational_dict(k_star_iv, scale_pow10=12),
+            "kappa_envelope": iv_to_rational_dict(iv.mpf([min_kap, max_kap]), scale_pow10=6),
+            "kappa_floor_rat": {"den": 1000000, "num": int(kap_bridge_num)},
+            "m_a": int(M_a),
+            "m_c": int(M_c),
+            "mu0_int": int(MU0_INT),
+            "mu_star_interval": iv_to_rational_dict(mu_star_iv, scale_pow10=12),
+            "n_cvx_intervals": int(N_cvx),
+            "n_sym": int(N_sym),
+            "n_window_modes": int(NW),
+            "norm_phi_prime_interval": norm_phi_prime_dict,
+            "r_star": {"den": int(r_q.denominator), "exp10": int(exp10), "num": int(r_q.numerator)},
+            "re_ratio_interval": re_ratio_dict,
+            "tau_hi": iv_to_rational_dict(tau_hi, scale_pow10=9),
+            "tau_lo": iv_to_rational_dict(tau_lo, scale_pow10=9),
+            "unival_hi": {"den": 100000, "num": int(unival_num)},
+            "v_max_hi": {"den": 1, "num": int(vmax_num)},
+            "v_min_lo": {"den": 1, "num": int(vmin_num)},
+        }
+        cert_sha = write_certificate(cert_target, cap5_payload, Path(__file__), seed=seed)
+        print(f"  [CERT] Wrote deterministic CAP-5 certificate -> {cert_target} (sha256={cert_sha})")
 
 if __name__ == '__main__':
     main()

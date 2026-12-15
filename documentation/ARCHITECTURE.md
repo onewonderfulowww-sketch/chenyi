@@ -1,32 +1,51 @@
 # 仓库架构说明（Architecture）
 
-本仓库采用**三层显式分离架构**，明确区分「纯 `Init` 代数与有理内核证书」「Mathlib 4 真分析定义与实数桥接定理」以及「外部 Python `mpmath.iv` 区间认证脚本」，确保每一层声称的数学内容与机器核验边界完全透明。
+本仓库采用**三层显式分离架构**，明确区分「纯 `Init` 代数引理、条件推论与有理常数证书」「Mathlib 4 真分析定义、开放主命题规格与实数桥接定理」以及「外部 Python `mpmath.iv` 区间认证脚本」，确保每一层声称的数学内容与机器核验边界完全透明。
 
 ```text
 pompeiu-schiffer-lean4/
-├── Pompeiu_Complete_Formalization.lean     # [Layer 1] 零依赖纯 Init 单文件版（42 代数引理 + 52 条件推论 + 34 decide 整数证书）
+├── Pompeiu_Complete_Formalization.lean     # [Layer 1] 零依赖纯 Init 单文件版（42 代数引理 + 52 条件推论 + 34 decide 有理证书）
 ├── lean_formalization/                     # [Layer 1] 对应的 22 模块 Lake 包（与单文件同源）
-├── mathlib_formalization/                  # [Layer 2] Mathlib 4.16.0 真实分析定义、主命题本体与真 ℝ 区间/Krawczyk 桥接库
+├── mathlib_formalization/                  # [Layer 2] Mathlib 4.16.0 真分析定义、S2 分析库与 S3 CAP 桥接库（11 模块）
 │   └── PompeiuMathlib/
-│       ├── CoreDefinitions.lean            #   ℝ, ℂ, Euc d, volume, ∫, laplacian, IsSchifferOverdetermined, HasPompeiuProperty, Sym(Ω), dimH
+│       ├── CoreDefinitions.lean            #   ℝ, ℂ, Euc d, IsC2Domain, volume, ∫, laplacian, IsSchifferOverdetermined, HasPompeiuProperty, Sym(Ω), dimH
 │       ├── IntervalArithmetic.lean         #   RatInterval 有理端点实区间四则/除法/包含的真 ℝ 包容性定理
-│       ├── KrawczykAndCurvatureBridge.lean #   1D Krawczyk 唯一零点、Banach 球不动点、共形曲率下界（CAP-5 D182）、开球手性保持桥
-│       ├── ChallengeSpecs.lean             #   独立无夹带的目标主命题（Part I：7 条开放主命题；Part II：9 条已证规格）
-│       └── SolutionSpecCheck.lean          #   严格定义等价比对器（Comparator）与 #print axioms 审计
-├── cap_certifiers/                         # [Layer 3] 18 份 Python mpmath.iv CAP 认证与数值/符号复核脚本 + requirements.txt
-├── scripts/                                # 自动化审计与保真校验脚本（CI 直接调用）
+│       ├── GeneratedCertificates.lean      #   由 scripts/generate_lean_certificates.py 自动生成的机生 JSON→Lean 有理常量证书（零手抄）
+│       ├── KrawczykAndCurvatureBridge.lean #   1D Krawczyk 唯一零点、Banach 球不动点、共形曲率下界（引用 GeneratedCertificates）、开球手性保持桥
+│       ├── S2BesselAndSturm.lean           #   [S2] 实 besselJ、连续性、尾项界、j_{0,1}/j_{1,1} 存在性与 Sturm 比较定理（16 条）
+│       ├── S2GreenAndSpectral.lean         #   [S2] 1D Green、平面波 Helmholtz、RigidMotion 保测、schiffer_implies_not_pompeiu_of_green、1D Rellich（15 条）
+│       ├── S2AnalyticBifurcation.lean      #   [S2] Noshiro–Warschawski 单叶性、Crandall–Rabinowitz 横截变号、Fourier 球面零点⇒¬Pompeiu（14 条）
+│       ├── S3SchurAndBanachCAP.lean        #   [S3] Neumann 逆、无穷维 2×2 分块 Banach–Schur 补可逆、全 Banach 半径多项式、Gershgorin SPD、Weyl 谱隙（23 条）
+│       ├── S3CAP3AndCAP5Bridge.lean        #   [S3] 机生 CAP-3 全 8 扇区 Weyl/Schur 桥、CAP-5 Banach 实例化与无条件 cap5TruncatedPhi_strictly_convex
+│       ├── ChallengeSpecs.lean             #   独立无夹带的目标命题（Part I：7 条开放主命题，尚无证明项；Part II：23 条已证规格）
+│       └── SolutionSpecCheck.lean          #   Part II 强类型定义等价比对器（仅覆盖 Part II 的 23 条已证引理与桥接定理）+ 32 条 #print axioms
+├── cap_certifiers/                         # [Layer 3] 18 份 Python mpmath.iv CAP 脚本 + cert_utils.py + requirements.txt + requirements-lock.txt
+├── certificates/                           # [C3] 实跑生成的机生 JSON 区间证书（cap3/cap5/f3/g5，含脚本 SHA-256）
+├── tests/
+│   └── test_negative.py                    # [C4] 4 项真实扰动负向失败测试（G5 / CAP-3 / CAP-5 / 证书篡改检测）
+├── scripts/                                # 自动化审计与生成脚本（CI 直接调用）
 │   ├── audit_lean_claims.py                #   扫描 128 条声明与 4 个 structure，分类输出 JSON/Markdown 审计表
-│   └── verify_cap_pipeline.py              #   验证 18 份 Python 脚本语法、无硬编码个人路径及关键有理界一致性
+│   ├── generate_lean_certificates.py       #   从 certificates/*.json 自动生成与校验 GeneratedCertificates.lean（--check）
+│   └── verify_cap_pipeline.py              #   验证 18 份 Python 脚本 Py3.11 语法、无硬编码路径、JSON SHA-256 与 Lean 证书同步
 ├── audit/
 │   └── theorem_audit.json                  # 机器可读的 128 条声明逐条分类审计结果
-├── documentation/                          # 工程状态、逐定理假设审计、缺口闭环追踪与资产清单
-├── Pompeiu_Complete_Proofs_Monograph.md    # 完整自然语言证明专著（GitHub MathJax 优化版）
-├── Pompeiu_Complete_Proofs_Monograph.pdf   # 33 页 A4 学术排版 PDF 专著（2,297 公式零错误）
-└── .github/workflows/lean-ci.yml           # GitHub Actions 自动化验证（Pure-Init + Mathlib 4 + Comparator + CAP 校验）
+├── documentation/                          # 工程文档、文献对账与审计归档
+│   ├── ARCHITECTURE.md                     #   本架构与信任边界说明
+│   ├── LITERATURE_COMPARISON.md            #   逐条文献对账表（本仓库 vs 2026 先行预印本与同期文献）
+│   ├── GAP_AUDIT_2026-12-14.md             #   外部缺口审计清单 pompeiu_lean_gaps.md 逐字节原样归档
+│   ├── GAP_CLOSURE_STATUS.md               #   逐项缺口闭环状态与 S2–S4 开放路线
+│   ├── THEOREM_ASSUMPTION_AUDIT.md         #   128 条 Pure-Init 声明三分类与 structure 逐字段假设披露
+│   ├── PROJECT-STATUS.md                   #   实测验证快照与前沿诚实状态摘要
+│   └── PUBLIC-ASSET-MANIFEST.md            #   公开资产清单与排除项说明
+├── Pompeiu_Complete_Proofs_Monograph.md    # 完整自然语言证明专著（最新口径，§7.2 与 §7.3 严格对齐）
+├── Pompeiu_Complete_Proofs_Monograph.pdf   # A4 学术排版 PDF 专著（KaTeX 零错误渲染）
+└── .github/workflows/
+    ├── lean-ci.yml                         # Push/PR 双任务 CI（Pure-Init + 审计 + CAP 一致性；Mathlib 4 11 模块 + 23 条 Part II Comparator）
+    └── cap-nightly.yml                     # [C2] 定时/手动实跑核心与扩展 CAP 脚本 + 负向测试 + 证书产物上传
 ```
 
 ## 三层信任边界（Trust Boundary）
 
-1. **Layer 1（Pure-`Init`）**：仅依赖 Lean 4.16.0 内核，编译约 8–20 秒；适合快速核验纯代数恒等式、条件结构推论与通分后的整数不等式，但**不包含 `ℝ`、测度或微分算子**。
-2. **Layer 2（Mathlib 4）**：建立在 `mathlib4 @ v4.16.0` 的真实实数、复数、欧氏空间、Lebesgue 测度、Bochner 积分、Fréchet 导数与 Hausdorff 维数之上；给出了**无夹带假设的庞佩乌/Schiffer 主命题精确陈述**，并在真 `ℝ` 上无 `sorry` 证出了拉普拉斯非恒常性、有理区间算术包容性、Krawczyk 唯一零点定理、Banach 半径多项式球存在性与共形曲率下界桥接定理。
-3. **Layer 3（Python `mpmath.iv` CAP）**：负责高精度（35–490 dps）有向舍入 Bessel / ODE / Schur 补数值区间计算；其导出的有理上下界在 Layer 1 中经 `decide` 核验、在 Layer 2 中经桥接定理连接到真 `ℝ` 几何与零点结论。
+1. **Layer 1（Pure-`Init`）**：仅依赖 Lean 4.16.0 内核，编译约 8–20 秒；适合快速核验纯代数恒等式、显式带外部解析前提的条件结构推论与通分后的有理常数不等式，但**不包含 `ℝ`、测度或微分算子**，**不称作「主定理」或「Complete Formalization」**。完整假设字段披露见 [`THEOREM_ASSUMPTION_AUDIT.md`](./THEOREM_ASSUMPTION_AUDIT.md)。
+2. **Layer 2（Mathlib 4）**：建立在 `mathlib4 @ v4.16.0` 的真实实数、复数、欧氏空间、Lebesgue 测度、Bochner 积分、Fréchet 导数与 Hausdorff 维数之上；给出了**无夹带假设的 7 条庞佩乌/Schiffer 开放主命题精确陈述（Part I，尚无证明项）**，并在真 `ℝ` 上零 `sorry` 证出了 S2 真分析定理库（45 条）、S3 无穷维 Banach/Schur/Weyl/CAP-3/CAP-5 桥接定理及无条件 `cap5TruncatedPhi_strictly_convex`（Part II）。**Comparator 边界**：`SolutionSpecCheck.lean` 强类型比对器目前仅覆盖 Part II 的 **23 条已证引理与 S2/S3 桥接定理**（32 条 `#print axioms` 审计，确保其陈述未被削弱）；Part I 的 7 条主目标目前仅含 `Prop` 规格陈述、尚无证明项，其保真性由人工审读定义核验。
+3. **Layer 3（Python `mpmath.iv` CAP）**：负责高精度（35–490 dps）有向舍入 Bessel / ODE / Schur 补数值区间计算、生成机器可读 `certificates/*.json` 及冻结候选域几何核验；其脚本通过验证的是 **Python 运行时区间断言**，**不等价于 Lean 4 端到端内核证明**（完整高维 PDE/无穷级数残差内核验证属 S4 开放路线）。同时，G3（$\operatorname{Sym}=\{I\}$）脚本目前仅完成冻结候选域的几何、曲率、开球无对称性与 Noether–Gram 核验，**全无穷维 Stage-2 存在性 CAP-7 仍属开放问题**。

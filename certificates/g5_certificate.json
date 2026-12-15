@@ -1,0 +1,93 @@
+{
+  "certificate": {
+    "area_ratio_3j01sq_over_j11sq": {
+      "hi_den": 1000000000000,
+      "hi_num": 1181691362266,
+      "lo_den": 1000000000000,
+      "lo_num": 1181691362265
+    },
+    "convex_fem_min_ratios": {
+      "cvx24_min_lo": {
+        "den": 1000000,
+        "num": 1373066
+      },
+      "ellipses_min_lo": {
+        "den": 1000000,
+        "num": 1434233
+      },
+      "stadia_min_lo": {
+        "den": 1000000,
+        "num": 1334560
+      }
+    },
+    "disk_mu6_eq_j11sq": {
+      "hi_den": 1000000000000,
+      "hi_num": 14681970642124,
+      "lo_den": 1000000000000,
+      "lo_num": 14681970642123
+    },
+    "j01_interval": {
+      "hi_den": 1000000000000,
+      "hi_num": 2404825557696,
+      "lo_den": 1000000000000,
+      "lo_num": 2404825557695
+    },
+    "j11_interval": {
+      "hi_den": 1000000000000,
+      "hi_num": 3831705970208,
+      "lo_den": 1000000000000,
+      "lo_num": 3831705970207
+    },
+    "j21_interval": {
+      "hi_den": 1000000000000,
+      "hi_num": 5135622301841,
+      "lo_den": 1000000000000,
+      "lo_num": 5135622301840
+    },
+    "j21_over_j11_interval": {
+      "hi_den": 1000000000000,
+      "hi_num": 1340296552443,
+      "lo_den": 1000000000000,
+      "lo_num": 1340296552442
+    },
+    "j21_over_j11_lo": {
+      "den": 10000000000,
+      "num": 13402965524
+    },
+    "lean_core_lemmas_passed": [
+      "G5-L1",
+      "G5-L2",
+      "G5-L3",
+      "G5-L4",
+      "G5-L5",
+      "G5-L6",
+      "G5-L7",
+      "G5-L8"
+    ],
+    "rect_floor_exact": {
+      "den": 35,
+      "num": 44
+    },
+    "rohleder_disk_verified_k_max": 10,
+    "subgroup_classification": {
+      "all_d_ge_6_unconditional_3d": true,
+      "d_max": 12,
+      "d_min": 2,
+      "dynkin_irrep_count": 16
+    }
+  },
+  "metadata": {
+    "mpmath_version": "1.3.0",
+    "numpy_version": "2.5.4",
+    "platform_machine": "AMD64",
+    "platform_system": "Windows",
+    "python_major_minor": "3.14",
+    "python_version": "3.14.7",
+    "scipy_version": "1.18.1",
+    "script_name": "g5_spectral_floors_verify.py",
+    "script_sha256": "6fa71c45f483cc06923cb83c6878da35386cbc1a17978239a48b07748b581cb1",
+    "seed": 0,
+    "sympy_version": "1.14.0"
+  },
+  "schema_version": "1.0"
+}

@@ -1,0 +1,131 @@
+name: Nightly CAP Reproducibility & Negative Tests
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cap-core-certifiers:
+    name: Core CAP Certifiers (G5, F3, CAP-3, CAP-5) + Negative Tests + Cert Sync
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12 (matches Requires-Python >= 3.12 for pinned numpy/scipy lock)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "cap_certifiers/requirements-lock.txt"
+
+      - name: Install exact pinned CAP dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r cap_certifiers/requirements-lock.txt
+          python -c "import sys, platform, mpmath, numpy, scipy, sympy; print('Python:', sys.version); print('Arch:', platform.machine()); print('Versions:', mpmath.__version__, numpy.__version__, scipy.__version__, sympy.__version__)"
+
+      - name: Prepare log and nightly certificate directories
+        run: mkdir -p nightly_artifacts/logs nightly_artifacts/certificates
+
+      - name: Run G5 twice and verify byte-identical deterministic JSON reproducibility
+        run: |
+          set -o pipefail
+          timeout 180 python cap_certifiers/g5_spectral_floors_verify.py --cert-out nightly_artifacts/certificates/g5_certificate.json 2>&1 | tee nightly_artifacts/logs/g5_run1.log
+          timeout 180 python cap_certifiers/g5_spectral_floors_verify.py --cert-out nightly_artifacts/certificates/g5_run2.json 2>&1 | tee nightly_artifacts/logs/g5_run2.log
+          cmp nightly_artifacts/certificates/g5_certificate.json nightly_artifacts/certificates/g5_run2.json
+          rm -f nightly_artifacts/certificates/g5_run2.json
+
+      - name: Run F3 infinite families scaling certifier
+        run: |
+          set -o pipefail
+          timeout 480 python cap_certifiers/f3_infinite_families_scaling.py --cert-out nightly_artifacts/certificates/f3_certificate.json 2>&1 | tee nightly_artifacts/logs/f3.log
+
+      - name: Run CAP-3 D_10 rigorous spectral isolation certifier
+        run: |
+          set -o pipefail
+          timeout 600 python cap_certifiers/cap3_d10_rigorous_certifier.py --cert-out nightly_artifacts/certificates/cap3_certificate.json 2>&1 | tee nightly_artifacts/logs/cap3.log
+
+      - name: Run CAP-5 D_182 strictly convex 2D rigorous certifier
+        run: |
+          set -o pipefail
+          timeout 900 python cap_certifiers/cap5_convex_2d_rigorous_certifier.py --cert-out nightly_artifacts/certificates/cap5_certificate.json 2>&1 | tee nightly_artifacts/logs/cap5.log
+
+      - name: Verify committed certificates and Lean GeneratedCertificates.lean sync
+        run: |
+          set -o pipefail
+          python scripts/generate_lean_certificates.py --check 2>&1 | tee nightly_artifacts/logs/cert_sync.log
+          python scripts/verify_cap_pipeline.py 2>&1 | tee nightly_artifacts/logs/pipeline_verify.log
+
+      - name: Run Negative Test Suite (C4)
+        run: |
+          set -o pipefail
+          timeout 900 python tests/test_negative.py 2>&1 | tee nightly_artifacts/logs/test_negative.log
+
+      - name: Upload core CAP logs and generated JSON certificates
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cap-core-nightly-artifacts
+          path: nightly_artifacts/
+          retention-days: 14
+
+  cap-extended-matrix:
+    name: Extended CAP & Verification Scripts (${{ matrix.batch }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - batch: cap-rigorous-a
+            timeout_sec: 900
+            scripts: "cap1_s2_rigorous_certifier.py cap4a_d23_rigorous_certifier.py cap4b_d42_rigorous_certifier.py"
+          - batch: cap-rigorous-b
+            timeout_sec: 1200
+            scripts: "g1_g2_cap5b_92irrep_certifier.py g3_cap7_chiral_certifier.py"
+          - batch: bifurcation-and-geometry
+            timeout_sec: 600
+            scripts: "b1a_spectral_bifurcation_atlas.py b1b_shape_functionals_verify.py b2a_distributions_and_fractals.py b2b_hyperbolic_and_liegroups.py"
+          - batch: frontiers-extended
+            timeout_sec: 600
+            scripts: "f2_chiral_asymmetric_search.py f4_pde_obstructions_verify.py f5_noneuclidean_final_closures.py g4_g7_cusps_regularity_verify.py g6_higher_rank_non_k_inv_verify.py"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "cap_certifiers/requirements-lock.txt"
+
+      - name: Install exact pinned CAP dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r cap_certifiers/requirements-lock.txt
+
+      - name: Run extended CAP script batch (${{ matrix.batch }})
+        run: |
+          set -o pipefail
+          mkdir -p extended_logs
+          for script in ${{ matrix.scripts }}; do
+            echo "=== Running cap_certifiers/${script} (timeout ${{ matrix.timeout_sec }}s) ==="
+            timeout ${{ matrix.timeout_sec }} python "cap_certifiers/${script}" 2>&1 | tee "extended_logs/${script}.log"
+          done
+
+      - name: Upload extended CAP batch logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cap-extended-${{ matrix.batch }}-logs
+          path: extended_logs/
+          retention-days: 14
