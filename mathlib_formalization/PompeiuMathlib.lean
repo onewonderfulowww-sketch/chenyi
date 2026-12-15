@@ -13,4 +13,8 @@ import PompeiuMathlib.ChallengeSpecs
 import PompeiuMathlib.S4Target6MeasurePompeiu
 import PompeiuMathlib.S4ConformalGeometryAndGreen
 import PompeiuMathlib.S4DiskPolynomialInverseLaplacian
+import PompeiuMathlib.S4Target5FourierAndSmoothEquiv
+import PompeiuMathlib.S4Target7FractalAndFatBoundary
+import PompeiuMathlib.S4Target4ChiralAndSymmetry
+import PompeiuMathlib.S4Target123RadiiPolynomialPipeline
 import PompeiuMathlib.SolutionSpecCheck

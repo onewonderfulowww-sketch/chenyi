@@ -24,14 +24,16 @@ NO bundled structure hypotheses**.
 - **6 of 7 Part I Targets (`Targets 1, 2, 3, 4, 5, 7`) remain OPEN** (no proof terms yet; their
   statement fidelity is verified by human inspection of `CoreDefinitions.lean` and this file).
 
-## Part II: Verified Challenge Specifications (36 Proved Theorems in this Repository)
-These are the exact target types of the 36 genuine Mathlib 4 theorems that ARE completely proved
-in `CoreDefinitions.lean`, `IntervalArithmetic.lean`, `GeneratedCertificates.lean`,
-`KrawczykAndCurvatureBridge.lean`, `S2BesselAndSturm.lean`, `S2GreenAndSpectral.lean`,
-`S2AnalyticBifurcation.lean`, `S3SchurAndBanachCAP.lean`, `S3CAP3AndCAP5Bridge.lean`,
-`S4WeightedBanachAndDiskWitness.lean`, `S4ConvexGreenAndHighDimWitness.lean`,
-`S4Target6MeasurePompeiu.lean`, `S4ConformalGeometryAndGreen.lean`, and
-`S4DiskPolynomialInverseLaplacian.lean`.
+## Part II: Verified Challenge Specifications (50 Proved Theorems in this Repository)
+These are the exact target types of the 50 genuine Mathlib 4 theorems that ARE completely proved
+across the 18 proof modules (`CoreDefinitions.lean`, `IntervalArithmetic.lean`,
+`GeneratedCertificates.lean`, `KrawczykAndCurvatureBridge.lean`, `S2BesselAndSturm.lean`,
+`S2GreenAndSpectral.lean`, `S2AnalyticBifurcation.lean`, `S3SchurAndBanachCAP.lean`,
+`S3CAP3AndCAP5Bridge.lean`, `S4WeightedBanachAndDiskWitness.lean`,
+`S4ConvexGreenAndHighDimWitness.lean`, `S4Target6MeasurePompeiu.lean`,
+`S4ConformalGeometryAndGreen.lean`, `S4DiskPolynomialInverseLaplacian.lean`,
+`S4Target5FourierAndSmoothEquiv.lean`, `S4Target7FractalAndFatBoundary.lean`,
+`S4Target4ChiralAndSymmetry.lean`, and `S4Target123RadiiPolynomialPipeline.lean`).
 `SolutionSpecCheck.lean` acts as a strict definitional comparator asserting that Target 6 plus
 every solved Part II theorem matches its challenge specification identically.
 -/
@@ -39,6 +41,7 @@ every solved Part II theorem matches its challenge specification identically.
 namespace PompeiuMathlib.ChallengeSpecs
 
 open Set MeasureTheory
+open scoped ContDiff RealInnerProductSpace
 
 /-! ## Part I: End-to-End Formalization Targets (Target 6 PROVED; Targets 1–5, 7 OPEN) -/
 
@@ -441,5 +444,169 @@ def Spec_ConformalSchifferOfDiskSolution : Prop :=
         HasFDerivWithinAt U (0 : Euc 2 →L[ℝ] ℝ) (Metric.closedBall (0 : Euc 2) 1) x) →
       let Ω : Set (Euc 2) := (fun z : ℂ => complexToEuc2 (Φ z)) '' Metric.ball (0 : ℂ) 1
       ∃ u : Euc 2 → ℝ, IsSchifferOverdetermined Ω u μ ∧ ¬ HasPompeiuProperty Ω
+
+def Spec_HasPompeiuPropertyIffSmooth : Prop :=
+  ∀ {d : ℕ} {Ω : Set (Euc d)},
+    Bornology.IsBounded Ω →
+    (HasPompeiuProperty Ω ↔
+      ∀ f : Euc d → ℝ, ContDiff ℝ ∞ f →
+        (∀ σ : RigidMotion d, σ.IsOrientationPreserving → pompeiuIntegral Ω f σ = 0) →
+        ∀ x : Euc d, f x = 0)
+
+def Spec_AnnulusNonConvexSatisfiesGreenSecondId : Prop :=
+  ∀ {d : ℕ}, 1 ≤ d → ∀ {R₁ R₂ : ℝ}, 0 < R₁ → R₁ < R₂ →
+    let A : Set (Euc d) := Metric.ball (0 : Euc d) R₂ \ Metric.closedBall (0 : Euc d) R₁
+    ¬ Convex ℝ A ∧ SatisfiesGreenSecondId A
+
+def Spec_SchifferIffInhomogeneousHelmholtz : Prop :=
+  ∀ {d : ℕ} (Ω : Set (Euc d)) (μ : ℝ),
+    (∃ u : Euc d → ℝ, IsSchifferOverdetermined Ω u μ) ↔
+    (∃ v : Euc d → ℝ,
+      0 < μ ∧
+      ContDiffOn ℝ 2 v (closure Ω) ∧
+      (∀ x ∈ Ω, laplacian v x + μ * v x = -1) ∧
+      (∀ x ∈ frontier Ω, v x = 0) ∧
+      (∀ x ∈ frontier Ω, HasFDerivWithinAt v (0 : Euc d →L[ℝ] ℝ) (closure Ω) x))
+
+def Spec_SchifferImpliesFourierSphereZero : Prop :=
+  ∀ {d : ℕ} {Ω : Set (Euc d)},
+    Bornology.IsBounded Ω →
+    SatisfiesGreenSecondId Ω →
+    ∀ {u : Euc d → ℝ} {μ : ℝ},
+      IsSchifferOverdetermined Ω u μ →
+      ∀ ξ : Euc d, ‖ξ‖ ^ 2 = μ → fourierChar Ω ξ = 0
+
+def Spec_FourierDivisionGivesSchifferOfC2Domain : Prop :=
+  ∀ {d : ℕ} {Ω : Set (Euc d)},
+    IsC2Domain Ω →
+    ∀ {v : Euc d → ℝ} {μ : ℝ},
+      0 < μ →
+      ContDiff ℝ 2 v →
+      (∀ x ∉ closure Ω, v x = 0) →
+      (∀ ξ : Euc d,
+        ((μ - ‖ξ‖ ^ 2 : ℝ) : ℂ) * (∫ x : Euc d, Complex.exp (-Complex.I * (⟪ξ, x⟫ : ℂ)) * (v x : ℂ)) =
+          -fourierChar Ω ξ) →
+      IsSchifferOverdetermined Ω (fun x => 1 + μ * v x) μ
+
+def Spec_FatBoundaryContradiction : Prop :=
+  ∀ {d : ℕ} {Ω : Set (Euc d)},
+    0 < volume (frontier Ω) →
+    ∀ {v : Euc d → ℝ}, ContDiff ℝ 2 v →
+      (∀ x ∈ frontier Ω, v x = 0) →
+      ∀ {μ : ℝ}, (∀ x ∈ frontier Ω, laplacian v x + μ * v x = -1) → False
+
+def Spec_SubharmonicQuadraticNondegeneracy : Prop :=
+  ∀ {d : ℕ}, 1 ≤ d →
+    ∀ {c₀ r : ℝ}, 0 < c₀ → 0 < r →
+      ∀ {Ω : Set (Euc d)}, IsOpen Ω →
+        ∀ {y : Euc d}, y ∈ Ω →
+          ∀ {w : Euc d → ℝ},
+            ContinuousOn w (closure (Ω ∩ Metric.ball y (r / 2))) →
+            (∀ x ∈ Ω ∩ Metric.ball y (r / 2), ContDiffAt ℝ 2 w x) →
+            (∀ x ∈ Ω ∩ Metric.ball y (r / 2), c₀ ≤ laplacian w x) →
+            (∀ x ∈ frontier Ω, w x ≤ 0) →
+            0 < w y →
+            ∃ z ∈ Metric.sphere y (r / 2), (c₀ / (16 * (d : ℝ))) * r ^ 2 ≤ w z
+
+def Spec_HasFractalBoundaryImpliesNonFlat : Prop :=
+  ∀ {d : ℕ}, 2 ≤ d →
+    ∀ {Ω : Set (Euc d)}, HasFractalBoundary Ω →
+      ∃ p₀ ∈ frontier Ω, ∃ ε₀ > 0, ∀ r₀ > 0, ∃ r ∈ Set.Ioo (0 : ℝ) r₀,
+        ¬ (∃ n : Euc d, ‖n‖ = 1 ∧ ∀ x ∈ frontier Ω ∩ Metric.ball p₀ r, |⟪n, x - p₀⟫| ≤ ε₀ * r)
+
+def Spec_ConePositivityBarrierFromPDE : Prop :=
+  ∀ {d : ℕ}, 1 ≤ d →
+    ∀ {Ω_j : Set (Euc d)}, IsOpen Ω_j →
+      ∀ {x₀ : Euc d}, x₀ ∈ Ω_j → x₀ ∈ Metric.ball (0 : Euc d) (1 / 4) →
+        ∀ (e : Euc d) (w_j : Euc d → ℝ),
+          ContinuousOn w_j (closure (Ω_j ∩ Metric.ball (0 : Euc d) (1 / 2))) →
+          ContinuousOn (fun x => fderiv ℝ w_j x e) (closure (Ω_j ∩ Metric.ball (0 : Euc d) (1 / 2))) →
+          (∀ x ∈ Ω_j ∩ Metric.ball (0 : Euc d) (1 / 2), ContDiffAt ℝ 2 w_j x) →
+          (∀ x ∈ Ω_j ∩ Metric.ball (0 : Euc d) (1 / 2), ContDiffAt ℝ 2 (fun y => fderiv ℝ w_j y e) x) →
+          (∀ x ∈ Ω_j ∩ Metric.ball (0 : Euc d) (1 / 2),
+            4 * laplacian (fun y => fderiv ℝ w_j y e) x - laplacian w_j x < -(1 / 2)) →
+          (∀ z ∈ frontier Ω_j ∩ Metric.closedBall (0 : Euc d) (1 / 2), w_j z = 0 ∧ fderiv ℝ w_j z e = 0) →
+          (∀ z ∈ closure Ω_j ∩ Metric.sphere (0 : Euc d) (1 / 2),
+            -(1 / (64 * (d : ℝ))) ≤ 4 * fderiv ℝ w_j z e - w_j z) →
+          0 ≤ 4 * fderiv ℝ w_j x₀ e - w_j x₀
+
+def Spec_ExistsChiralC2StrictlyConvexNonBall : Prop :=
+  ∃ (Ω : Set (Euc 2)) (Φ : ℂ → ℂ) (κ_min : ℝ),
+    IsC2Domain Ω ∧
+    ¬ CongruentToBall Ω ∧
+    HasTrivialSymmetry Ω ∧
+    Ω = (fun z : ℂ => complexToEuc2 (Φ z)) '' Metric.ball (0 : ℂ) 1 ∧
+    frontier Ω = (fun z : ℂ => complexToEuc2 (Φ z)) '' Metric.sphere (0 : ℂ) 1 ∧
+    IsStrictlyConvexConformalBoundary Φ κ_min
+
+def Spec_ExistsOpenBallChiralC2ConformalDomains : Prop :=
+  ∃ (Φ₀ : ℂ → ℂ) (ε : ℝ), 0 < ε ∧
+    ∀ Ψ : ℂ → ℂ,
+      Ψ 0 = 0 →
+      AnalyticOnNhd ℂ Ψ (Metric.closedBall (0 : ℂ) 1) →
+      (∀ z ∈ Metric.closedBall (0 : ℂ) 1, ‖Ψ z - Φ₀ z‖ < ε) →
+      (∀ z ∈ Metric.closedBall (0 : ℂ) 1, ‖deriv Ψ z - deriv Φ₀ z‖ < ε) →
+      let Ω := (fun z : ℂ => complexToEuc2 (Ψ z)) '' Metric.ball (0 : ℂ) 1
+      IsC2Domain Ω ∧
+      HasTrivialSymmetry Ω ∧
+      ¬ CongruentToBall Ω ∧
+      frontier Ω = (fun z : ℂ => complexToEuc2 (Ψ z)) '' Metric.sphere (0 : ℂ) 1
+
+def Spec_Target3ImpliesTarget2AndTarget1 : Prop :=
+  Target_StrictlyConvex2DCounterexample →
+    Target_MainSchifferOverdetermined2D ∧ Target_MainPompeiuCounterexample2D
+
+def Spec_WeightedL1DerivBounds : Prop :=
+  ∀ {ν : ℝ}, 1 < ν →
+    ∀ (b : WeightedL1 ν) {z : ℂ}, z ∈ Metric.closedBall (0 : ℂ) 1 →
+      ‖deriv (WeightedL1.evalSeries b) z‖ ≤ ‖b‖ / (ν - 1) ∧
+      ‖deriv (deriv (WeightedL1.evalSeries b)) z‖ ≤ (2 / (ν - 1) ^ 2) * ‖b‖
+
+def Spec_Targets123OfWeightedL1RadiiPolynomial.{u} : Prop :=
+  ∀ {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    (F : E → E) (DF : E → (E →L[ℝ] E)) (x₀ : E) (A : E →L[ℝ] E)
+    (r Y₀ Z₁ Z₂ : ℝ),
+    Function.Injective A →
+    0 ≤ r → 0 ≤ Z₂ →
+    (∀ x ∈ Metric.closedBall x₀ r, HasFDerivAt F (DF x) x) →
+    ‖A (F x₀)‖ ≤ Y₀ →
+    (∀ x ∈ Metric.closedBall x₀ r,
+      ‖ContinuousLinearMap.id ℝ E - A.comp (DF x)‖ ≤ Z₁ + Z₂ * ‖x - x₀‖) →
+    Z₁ + Z₂ * r < 1 →
+    Y₀ + Z₁ * r + Z₂ * r ^ 2 ≤ r →
+    ∀ {ν : ℝ}, 1 < ν →
+      ∀ (a_bar : WeightedL1 ν) (c₀ κ_bar M₂ : ℝ),
+        0 ≤ c₀ →
+        c₀ + r / (ν - 1) < 1 / 4 →
+        (∀ z ∈ Metric.closedBall (0 : ℂ) 1, ‖deriv (WeightedL1.evalSeries a_bar) z - 1‖ ≤ c₀) →
+        0 ≤ M₂ →
+        (∀ z ∈ Metric.sphere (0 : ℂ) 1, ‖deriv (deriv (WeightedL1.evalSeries a_bar)) z‖ ≤ M₂) →
+        0 < κ_bar →
+        (∀ θ : ℝ,
+          let eθ : ℂ := Complex.exp (Complex.I * θ)
+          κ_bar ≤ conformalCurvature (deriv (WeightedL1.evalSeries a_bar) eθ)
+            (deriv (deriv (WeightedL1.evalSeries a_bar)) eθ) eθ) →
+        (let δ₁ : ℝ := r / (ν - 1)
+         let δ₂ : ℝ := (2 / (ν - 1) ^ 2) * r
+         let m_bar : ℝ := 1 - c₀
+         let m_star : ℝ := 1 - (c₀ + δ₁)
+         let Δ_ratio : ℝ := δ₂ / m_star + M₂ * δ₁ / (m_star * m_bar)
+         0 < (1 - δ₁ / m_star) * κ_bar - Δ_ratio / m_star) →
+        (∀ c : ℂ, ∃ z₁ ∈ Metric.sphere (0 : ℂ) 1, ∃ z₂ ∈ Metric.sphere (0 : ℂ) 1,
+          2 * r < ‖WeightedL1.evalSeries a_bar z₁ - c‖ - ‖WeightedL1.evalSeries a_bar z₂ - c‖) →
+        (∀ x ∈ Metric.closedBall x₀ r, F x = 0 →
+          ∃ (a : WeightedL1 ν) (U : Euc 2 → ℝ) (μ : ℝ),
+            a ∈ Metric.closedBall a_bar r ∧
+            a.coeff 0 = 0 ∧
+            0 < μ ∧
+            ContDiffOn ℝ 2 U (Metric.closedBall (0 : Euc 2) 1) ∧
+            (∀ y ∈ Metric.ball (0 : Euc 2) 1,
+              laplacian U y + μ * ‖deriv (WeightedL1.evalSeries a) (complexToEuc2.symm y)‖ ^ 2 * U y = 0) ∧
+            (∀ y ∈ Metric.sphere (0 : Euc 2) 1, U y = 1) ∧
+            (∀ y ∈ Metric.sphere (0 : Euc 2) 1,
+              HasFDerivWithinAt U (0 : Euc 2 →L[ℝ] ℝ) (Metric.closedBall (0 : Euc 2) 1) y)) →
+        Target_StrictlyConvex2DCounterexample ∧
+        Target_MainSchifferOverdetermined2D ∧
+        Target_MainPompeiuCounterexample2D
 
 end PompeiuMathlib.ChallengeSpecs
