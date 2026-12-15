@@ -76,11 +76,17 @@ def check_scripts() -> tuple[list[str], dict[str, int]]:
         src = p.read_text(encoding="utf-8", errors="replace")
         try:
             tree = ast.parse(src, filename=str(p))
-            for node in ast.walk(tree):
-                if isinstance(node, ast.FormattedValue):
-                    seg = ast.get_source_segment(src, node) or ""
-                    if chr(92) in seg:
-                        errors.append(f"Python 3.11 incompatible backslash in f-string expr in {label}: {seg}")
+            # On Python < 3.12, ast.parse() already rejects backslashes inside f-string
+            # expressions (PEP 701), and pre-3.12 ast.FormattedValue spans cover the
+            # enclosing JoinedStr (causing false positives on literal "\n" outside {...}).
+            if sys.version_info >= (3, 12):
+                for node in ast.walk(tree):
+                    if isinstance(node, ast.FormattedValue):
+                        seg = ast.get_source_segment(src, node) or ""
+                        if chr(92) in seg:
+                            errors.append(
+                                f"Python 3.11 incompatible backslash in f-string expr in {label}: {seg}"
+                            )
         except SyntaxError as exc:
             errors.append(f"Syntax error in {label}: {exc}")
         hits = re.findall(r"(?:[A-Za-z]:\\Users\\|[A-Za-z]:/Users/)[^\s\"']+", src)
