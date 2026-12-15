@@ -18,22 +18,28 @@ import PompeiuMathlib.S4GeneralGreenAndTarget2To1
 import PompeiuMathlib.S4DiskHarmonicProjectionAndOperator
 import PompeiuMathlib.S4Target7FreeBoundaryAndBlowup
 import PompeiuMathlib.S4HighDimSpectralAndPohozaev
+import PompeiuMathlib.S4Target5ComplexLaplaceAndWilliams
+import PompeiuMathlib.S4Target7C2FlatnessAndLiouville
+import PompeiuMathlib.S4CAP3ConcreteMatrixAndBlockSchur
 
 /-!
 # Statement-Fidelity Comparator (`SolutionSpecCheck`)
 
 ## Honest Scope Notice
-- **Part I Proved Target (1 / 7 Targets Proved)**:
+- **Part I Proved Target (1 / 7 Targets Proved — Lightest Measure-Theoretic Target)**:
   `check_target6_finiteMeasurePompeiu` checks **definitional type equality** for Part I Target 6
-  (`Target_FiniteMeasurePompeiu`), proved unconditionally in
+  (`Target_FiniteMeasurePompeiu d`, restored for ALL `d : ℕ`), proved unconditionally in
   `S4Target6MeasurePompeiu.target6_finite_measure_pompeiu`.
+  *Difficulty note*: Target 6 (positive finite measure covering) is the lightest, purely
+  measure-theoretic target among the 7 Part I targets (genuinely Fourier-analytic signed finite
+  Borel measure uniqueness and signed `L¹`/`L^p_α` Pompeiu theorems are verified in Part II).
 - **Part I Open Targets (6 / 7 Targets Remain Open)**:
-  Part I's remaining 6 main open `Target_*` propositions (`Targets 1, 2, 3, 4, 5, 7`) have
-  **NO proof terms yet** in this repository and are **NOT** discharged by this comparator.
-  Their statement fidelity is verified by human inspection of the analytic definitions in
-  `CoreDefinitions.lean` and `ChallengeSpecs.lean`.
-- **Part II Proved Theorems & Bridges (65 Theorems)**:
-  The 65 Part II `check_*` theorems below check **definitional type equality** across all 22
+  Part I's remaining 6 main open `Target_*` propositions (`Targets 1, 2, 3, 4, 5, 7`) carry the
+  core PDE/geometric difficulty, have **NO end-to-end proof terms yet** in this repository, and are
+  **NOT** discharged by this comparator. Their statement fidelity is verified by human inspection
+  of the analytic definitions in `CoreDefinitions.lean` and `ChallengeSpecs.lean`.
+- **Part II Proved Theorems & Bridges (75 Theorems)**:
+  The 75 Part II `check_*` theorems below check **definitional type equality** across all 25
   proof modules (`CoreDefinitions`, `IntervalArithmetic`, `GeneratedCertificates`,
   `KrawczykAndCurvatureBridge`, `S2BesselAndSturm`, `S2GreenAndSpectral`,
   `S2AnalyticBifurcation`, `S3SchurAndBanachCAP`, `S3CAP3AndCAP5Bridge`,
@@ -42,14 +48,15 @@ import PompeiuMathlib.S4HighDimSpectralAndPohozaev
   `S4DiskPolynomialInverseLaplacian`, `S4Target5FourierAndSmoothEquiv`,
   `S4Target7FractalAndFatBoundary`, `S4Target4ChiralAndSymmetry`,
   `S4Target123RadiiPolynomialPipeline`, `S4GeneralGreenAndTarget2To1`,
-  `S4DiskHarmonicProjectionAndOperator`, `S4Target7FreeBoundaryAndBlowup`, and
-  `S4HighDimSpectralAndPohozaev`).
-  In total this file verifies **66 `check_*` definitional comparator theorems** (1 Part I + 65
+  `S4DiskHarmonicProjectionAndOperator`, `S4Target7FreeBoundaryAndBlowup`,
+  `S4HighDimSpectralAndPohozaev`, `S4Target5ComplexLaplaceAndWilliams`,
+  `S4Target7C2FlatnessAndLiouville`, and `S4CAP3ConcreteMatrixAndBlockSchur`).
+  In total this file verifies **76 `check_*` definitional comparator theorems** (1 Part I + 75
   Part II). If any proof weakens a specification or smuggles an extra hypothesis, `lake build`
   fails immediately.
 
-At the bottom, **100 `#print axioms` directives** audit all 66 `check_*` comparator theorems plus
-34 key auxiliary S2/S3/S4 theorems so CI enforces ZERO `sorryAx`, ZERO `native_decide`, and
+At the bottom, **120 `#print axioms` directives** audit all 76 `check_*` comparator theorems plus
+44 key auxiliary S2/S3/S4 theorems so CI enforces ZERO `sorryAx`, ZERO `native_decide`, and
 ZERO custom axioms.
 -/
 
@@ -60,10 +67,10 @@ open PompeiuMathlib PompeiuMathlib.ChallengeSpecs
 /-! ## Part I Proved Target Comparator (1 / 7 Targets Proved; Targets 1–5, 7 Remain Open) -/
 
 theorem check_target6_finiteMeasurePompeiu :
-    ∀ (d : ℕ) (hd : 2 ≤ d), Target_FiniteMeasurePompeiu d hd :=
+    ∀ (d : ℕ), Target_FiniteMeasurePompeiu d :=
   target6_finite_measure_pompeiu
 
-/-! ## Part II Proved Theorems & Bridges Comparator (65 Theorems) -/
+/-! ## Part II Proved Theorems & Bridges Comparator (75 Theorems) -/
 
 theorem check_rigidMotionImageBall : Spec_RigidMotionImageBall :=
   fun σ c r => RigidMotion.image_ball σ c r
@@ -287,6 +294,61 @@ theorem check_weightedLpUniversalPompeiu : Spec_WeightedLpUniversalPompeiu := by
   intro d Ω hopen hne hbdd α p f hf hwp hsub hv
   exact weighted_lp_universal_pompeiu_ae hopen hne hbdd hf hwp hsub hv
 
+theorem check_paleyWienerFourierLaplaceBound : Spec_PaleyWienerFourierLaplaceBound :=
+  @norm_fourierLaplaceChar_le_paleyWiener
+
+theorem check_williamsComplexEigenvalueRealPos : Spec_WilliamsComplexEigenvalueRealPos := by
+  intro d hd Ω hopen hne hbdd v μ hre him hpde hval hgrad
+  exact williams_complex_helmholtz_gives_real_schiffer hd hopen hne hbdd
+    ⟨hre, him, hpde, hval, hgrad⟩
+
+theorem check_openBoundedSchifferImpliesFourierLaplaceZero :
+    Spec_OpenBoundedSchifferImpliesFourierLaplaceZero :=
+  @open_bounded_schiffer_implies_fourierLaplace_zero
+
+theorem check_target5FullEquivalenceOfComplexFourierDivision :
+    Spec_Target5FullEquivalenceOfComplexFourierDivision :=
+  target5_full_equivalence_of_complex_fourier_division
+
+theorem check_isC2BoundaryDimHAndZeroVolume : Spec_IsC2BoundaryDimHAndZeroVolume := by
+  intro d hd Ω hc2
+  exact ⟨isC2Boundary_dimH_le_pred hd hc2, isC2Boundary_not_hasFractalBoundary hd hc2,
+    isC2Boundary_volume_frontier_eq_zero hd hc2⟩
+
+theorem check_laplacianOrthogonalInvariance : Spec_LaplacianOrthogonalInvariance :=
+  @laplacian_comp_linearIsometryEquiv
+
+theorem check_cksQuadraticFormHalfSpaceUnique : Spec_CKSQuadraticFormHalfSpaceUnique := by
+  intro d A n hn hsymm hgrad hlap
+  exact (cks_quadratic_form_halfSpace_unique hn hsymm hgrad hlap).1
+
+theorem check_finiteMatrixIntervalNeumannCert : Spec_FiniteMatrixIntervalNeumannCert := by
+  intro N A Y AI YI hA hY q yNorm hq_nn hq_lt hyNorm_nn hL hR hYrow
+  rcases (finite_matrix_neumann_cert hA hY q yNorm hq_nn hq_lt hyNorm_nn hL hR hYrow).2.2.2 with
+    ⟨Ainv, hAinv_eq, _, hAinv_norm⟩
+  refine ⟨Ainv, fun v i => ?_, hAinv_norm⟩
+  have h1 : Ainv v = matCLM A v := by
+    have := congrArg (fun T : (Fin N → ℝ) →L[ℝ] (Fin N → ℝ) => T v) hAinv_eq
+    simpa using this
+  rw [h1, matCLM_apply]
+
+theorem check_besselJTailBoundOfCAP3K0 : Spec_BesselJTailBoundOfCAP3K0 :=
+  besselJ_tail_bound_of_cap3_k0
+
+theorem check_concreteMatrixWeightedL1BlockSchurInvertible :
+    Spec_ConcreteMatrixWeightedL1BlockSchurInvertible := by
+  intro N ν A Y AI YI B C D qA yNorm bB bC bDD hA hY hqA_nn hqA_lt hyNorm_nn
+    hL hR hYrow hB hC hDD hqS
+  rcases concrete_matrix_weightedL1_block_schur_invertible
+      A Y AI YI B C D qA yNorm bB bC bDD hA hY hqA_nn hqA_lt hyNorm_nn
+      hL hR hYrow hB hC hDD hqS with
+    ⟨_, _, M_equiv, _, _, hM_eq, hM_norm, _⟩
+  refine ⟨M_equiv, fun v w i => ?_, fun v w => ?_, hM_norm⟩
+  · have h1 := congrArg (fun T => (T (v, w)).1 i) hM_eq
+    simpa [blockOp, matCLM_apply] using h1
+  · have h1 := congrArg (fun T => (T (v, w)).2) hM_eq
+    simpa [blockOp] using h1
+
 end PompeiuMathlib.SolutionSpecCheck
 
 #print axioms PompeiuMathlib.SolutionSpecCheck.check_target6_finiteMeasurePompeiu
@@ -355,6 +417,16 @@ end PompeiuMathlib.SolutionSpecCheck
 #print axioms PompeiuMathlib.SolutionSpecCheck.check_schifferExactRayleighNormEnergy
 #print axioms PompeiuMathlib.SolutionSpecCheck.check_schifferScaleInvariance
 #print axioms PompeiuMathlib.SolutionSpecCheck.check_weightedLpUniversalPompeiu
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_paleyWienerFourierLaplaceBound
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_williamsComplexEigenvalueRealPos
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_openBoundedSchifferImpliesFourierLaplaceZero
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_target5FullEquivalenceOfComplexFourierDivision
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_isC2BoundaryDimHAndZeroVolume
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_laplacianOrthogonalInvariance
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_cksQuadraticFormHalfSpaceUnique
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_finiteMatrixIntervalNeumannCert
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_besselJTailBoundOfCAP3K0
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_concreteMatrixWeightedL1BlockSchurInvertible
 #print axioms PompeiuMathlib.banach_ball_radii_polynomial_existence
 #print axioms PompeiuMathlib.chiral_asymmetry_open_ball_bridge
 #print axioms PompeiuMathlib.laplacian_const
@@ -389,3 +461,13 @@ end PompeiuMathlib.SolutionSpecCheck
 #print axioms PompeiuMathlib.radial_euler_identity_homog2
 #print axioms PompeiuMathlib.schiffer_exists_point_sq_ge_half_dim
 #print axioms PompeiuMathlib.weighted_lp_continuous_universal_pompeiu
+#print axioms PompeiuMathlib.differentiable_fourierLaplaceChar_ray
+#print axioms PompeiuMathlib.complex_helmholtz_pohozaev_grad_energy
+#print axioms PompeiuMathlib.complex_fourier_division_gives_schiffer_of_c2Domain
+#print axioms PompeiuMathlib.harmonic_oddReflection_rigidity
+#print axioms PompeiuMathlib.cks_halfSpace_uniqueness
+#print axioms PompeiuMathlib.hasFractalBoundary_exists_nonflat_scale_seq_no_halfSpace_limit
+#print axioms PompeiuMathlib.verified_concrete_4x4_plus_weightedL1_block_schur_tight
+#print axioms PompeiuMathlib.verified_perturbed_4x4_interval_plus_weightedL1_block_schur
+#print axioms PompeiuMathlib.cap3_sector_0p_unified_block_schur_and_weyl
+#print axioms PompeiuMathlib.cap3_sector_0p_concrete_4x4_unified_witness

@@ -65,6 +65,7 @@ def check_scripts() -> tuple[list[str], dict[str, int]]:
     for extra_rel in [
         "cap_certifiers/cert_utils.py",
         "scripts/generate_lean_certificates.py",
+        "scripts/compare_certificates.py",
         "tests/test_negative.py",
     ]:
         check_paths.append((extra_rel, ROOT / extra_rel))

@@ -29,7 +29,10 @@ both signed `L¹(ℝ^d)` functions and finite positive/signed Borel measures:
      (by covering `ℝ^d` with countably many translates `(q - x₀) + Ω` over a countable dense
      subset `D ⊂ ℝ^d`).
    - Discharges the exact unweakened challenge specification
-     `ChallengeSpecs.Target_FiniteMeasurePompeiu d hd` for every `d ≥ 2`.
+     `ChallengeSpecs.Target_FiniteMeasurePompeiu d` for EVERY dimension `d : ℕ` (note: Target 6 is
+     the lightest, measure-theoretic covering target among the 7 Part I targets, whereas Sections
+     2–4 below establish the genuinely Fourier-analytic signed `L¹` and signed finite Borel measure
+     Pompeiu theorems).
 
 2. **Entire Analyticity & Dense Non-Vanishing of `fourierChar Ω` (`differentiable_fourierCharRay`,
    `fourierChar_nonzero_dense`)**:
@@ -142,11 +145,17 @@ theorem open_nonempty_hasPositiveFiniteMeasurePompeiuProperty {d : ℕ} {Ω : Se
 
 /--
 **Unconditional Proof of Part I Target 6 (`ChallengeSpecs.Target_FiniteMeasurePompeiu`)**:
-For every dimension `d ≥ 2`, every bounded open connected domain `Ω ⊂ ℝ^d` with connected
+For every dimension `d : ℕ`, every bounded open connected domain `Ω ⊂ ℝ^d` with connected
 exterior (`IsBoundedDomain Ω`) satisfies `HasPositiveFiniteMeasurePompeiuProperty Ω`.
+
+*Difficulty note*: Among the 7 Part I targets, this positive-measure target is the lightest
+measure-theoretic corollary (requiring only countable dense translation covering of `ℝ^d`),
+whereas the genuinely Fourier-analytic **signed** finite Borel measure uniqueness theorem
+(`finite_measure_eq_of_pompeiu_eq`) and **signed** `L¹(ℝ^d)` Pompeiu theorem
+(`signed_l1_universal_pompeiu_ae`) are proved in Sections 2–4 below.
 -/
-theorem target6_finite_measure_pompeiu (d : ℕ) (hd : 2 ≤ d) :
-    ChallengeSpecs.Target_FiniteMeasurePompeiu d hd :=
+theorem target6_finite_measure_pompeiu (d : ℕ) :
+    ChallengeSpecs.Target_FiniteMeasurePompeiu d :=
   fun _ hdom => open_nonempty_hasPositiveFiniteMeasurePompeiuProperty hdom.1 hdom.2.1
 
 /-! ## 2. Entire Analyticity & Dense Non-Vanishing of `fourierChar Ω` -/

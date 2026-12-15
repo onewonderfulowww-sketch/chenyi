@@ -34,32 +34,37 @@ jobs:
       - name: Prepare log and nightly certificate directories
         run: mkdir -p nightly_artifacts/logs nightly_artifacts/certificates
 
-      - name: Run G5 twice and verify byte-identical deterministic JSON reproducibility
+      - name: Run G5 twice, verify determinism, and compare against committed certificate
         run: |
           set -o pipefail
           timeout 180 python cap_certifiers/g5_spectral_floors_verify.py --cert-out nightly_artifacts/certificates/g5_certificate.json 2>&1 | tee nightly_artifacts/logs/g5_run1.log
           timeout 180 python cap_certifiers/g5_spectral_floors_verify.py --cert-out nightly_artifacts/certificates/g5_run2.json 2>&1 | tee nightly_artifacts/logs/g5_run2.log
           cmp nightly_artifacts/certificates/g5_certificate.json nightly_artifacts/certificates/g5_run2.json
           rm -f nightly_artifacts/certificates/g5_run2.json
+          python scripts/compare_certificates.py certificates/g5_certificate.json nightly_artifacts/certificates/g5_certificate.json 2>&1 | tee nightly_artifacts/logs/g5_compare.log
 
-      - name: Run F3 infinite families scaling certifier
+      - name: Run F3 infinite families scaling certifier and compare against committed certificate
         run: |
           set -o pipefail
           timeout 480 python cap_certifiers/f3_infinite_families_scaling.py --cert-out nightly_artifacts/certificates/f3_certificate.json 2>&1 | tee nightly_artifacts/logs/f3.log
+          python scripts/compare_certificates.py certificates/f3_certificate.json nightly_artifacts/certificates/f3_certificate.json 2>&1 | tee nightly_artifacts/logs/f3_compare.log
 
-      - name: Run CAP-3 D_10 rigorous spectral isolation certifier
+      - name: Run CAP-3 D_10 rigorous spectral isolation certifier and compare against committed certificate
         run: |
           set -o pipefail
           timeout 600 python cap_certifiers/cap3_d10_rigorous_certifier.py --cert-out nightly_artifacts/certificates/cap3_certificate.json 2>&1 | tee nightly_artifacts/logs/cap3.log
+          python scripts/compare_certificates.py certificates/cap3_certificate.json nightly_artifacts/certificates/cap3_certificate.json 2>&1 | tee nightly_artifacts/logs/cap3_compare.log
 
-      - name: Run CAP-5 D_182 strictly convex 2D rigorous certifier
+      - name: Run CAP-5 D_182 strictly convex 2D rigorous certifier and compare against committed certificate
         run: |
           set -o pipefail
           timeout 900 python cap_certifiers/cap5_convex_2d_rigorous_certifier.py --cert-out nightly_artifacts/certificates/cap5_certificate.json 2>&1 | tee nightly_artifacts/logs/cap5.log
+          python scripts/compare_certificates.py certificates/cap5_certificate.json nightly_artifacts/certificates/cap5_certificate.json 2>&1 | tee nightly_artifacts/logs/cap5_compare.log
 
-      - name: Verify committed certificates and Lean GeneratedCertificates.lean sync
+      - name: Verify committed certificates, batch value parity, and Lean GeneratedCertificates.lean sync
         run: |
           set -o pipefail
+          python scripts/compare_certificates.py --dir-committed certificates --dir-fresh nightly_artifacts/certificates 2>&1 | tee nightly_artifacts/logs/cert_compare_all.log
           python scripts/generate_lean_certificates.py --check 2>&1 | tee nightly_artifacts/logs/cert_sync.log
           python scripts/verify_cap_pipeline.py 2>&1 | tee nightly_artifacts/logs/pipeline_verify.log
 

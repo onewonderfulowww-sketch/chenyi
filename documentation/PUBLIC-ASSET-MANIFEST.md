@@ -9,21 +9,22 @@
 | [`../Pompeiu_Complete_Proofs_Monograph.pdf`](../Pompeiu_Complete_Proofs_Monograph.pdf) | 自然语言专著（PDF） | 36 页 A4 KaTeX 学术排版版 |
 | [`../Pompeiu_Complete_Formalization.lean`](../Pompeiu_Complete_Formalization.lean) | Layer 1 Lean 源码（单文件） | 纯 `Init` 代数引理（42）+ 条件推论（52）+ `decide` 有理常数证书（34） |
 | [`../lean_formalization/`](../lean_formalization/) | Layer 1 Lean 源码（模块化） | 22 个零依赖 `Pompeiu.*` 模块与 Lake 配置 |
-| [`../mathlib_formalization/`](../mathlib_formalization/) | Layer 2 Lean 源码（Mathlib 4，24 模块） | 真实分析定义（含 `IsC2Domain` 与 `HasFDerivWithinAt` 加固）、7 条主命题（**Target 6 已证**，6 条开放）、机生证书 `GeneratedCertificates`、S2 分析库（45 条）、S3 Schur/Banach/CAP 桥、S4 十三模块（Target 6 & 有号 $L^1$/测度/加权 $L^p_\alpha$、全维任意有界开域与 `IsC2Domain` Green + Target 5 全正向 + `Target 2/4 ⇒ 1`、全维 Pohozaev 质量 G1.1 与相似缩放守恒、共形几何/`WeightedL1 ν`+`derivWeightedCLM`+2D/3D 球见证、圆盘多项式逆算子 `K₀`+零 `hdecode` Targets 1–3 主归约、Target 5 $C\iff C^\infty$ 与 Fourier–Helmholtz 双向桥、Target 7 G7.1–G7.3b + CKS 二次缩放/半空间爆破/单假设闭环、Target 4 严格凸零对称手性域 `chiralDomain` 与 $C^1$ 稳定性）与 Comparator（66 条 `check_*` / 100 `#print axioms`） |
-| [`../cap_certifiers/`](../cap_certifiers/) | Layer 3 Python 源码与依赖锁定 | 18 份 `mpmath.iv` CAP 脚本、`cert_utils.py`、`requirements.txt` 及精确锁定版本 [`requirements-lock.txt`](../cap_certifiers/requirements-lock.txt) |
+| [`../mathlib_formalization/`](../mathlib_formalization/) | Layer 2 Lean 源码（Mathlib 4，27 模块，零 `structure` 夹带） | 真实分析定义（含 `IsC2Domain` 与 `HasFDerivWithinAt` 加固）、7 条主命题（**Target 6 全维 `∀ d : ℕ` 已证 [最轻测度论目标]**，6 条开放）、机生证书 `GeneratedCertificates`、S2 分析库（45 条）、S3 Schur/Banach/CAP 桥、S4 十六模块（含全维 Green/Target 5 全正向与复 Laplace/Williams 实正性、全维 Pohozaev G1.1 与加权 $L^p_\alpha$、零 `hdecode` Targets 1–3 主归约与 4×4 实区间矩阵 × `WeightedL1` 无限尾块 Schur 补、`IsC2Boundary⇒dimH≤d-1∧volume=0` 与 CKS 半空间唯一性、手性域 `chiralDomain`）与 Comparator（76 条 `check_*` / 120 `#print axioms`） |
+| [`../cap_certifiers/`](../cap_certifiers/) | Layer 3 Python 源码与依赖锁定 | 18 份 `mpmath.iv` CAP 脚本、`cert_utils.py`、`requirements.txt` 及精确锁定版本 [`requirements-lock.txt`](../cap_certifiers/requirements-lock.txt)（Python 3.11+ 可全跑，锁版本基线为 Python 3.12） |
 | [`../certificates/`](../certificates/) | 机生 JSON 证书（C3） | 实跑生成的 `cap3`、`cap5`、`f3`、`g5` 有理区间 JSON 证书（含脚本 SHA-256 绑定） |
-| [`../tests/test_negative.py`](../tests/test_negative.py) | 负向扰动测试（C4） | 4 项真实扰动负向用例（G5 / CAP-3 / CAP-5 / 证书篡改检测） |
-| [`../scripts/`](../scripts/) | 审计与生成脚本 | `audit_lean_claims.py`、`generate_lean_certificates.py`、`verify_cap_pipeline.py` |
+| [`../tests/test_negative.py`](../tests/test_negative.py) | 负向扰动测试（C4） | 5 项真实扰动负向用例（G5 / CAP-3 / CAP-5 / 证书篡改 / 去 `metadata` 数值漂移检测） |
+| [`../scripts/`](../scripts/) | 审计与生成脚本 | `audit_lean_claims.py`、`compare_certificates.py`、`generate_lean_certificates.py`、`verify_cap_pipeline.py` |
 | [`../audit/theorem_audit.json`](../audit/theorem_audit.json) | 机器可读审计数据 | 128 条 Pure-`Init` 声明与 4 个 `structure` 的逐项分类与假设元数据 |
 | [`./LITERATURE_COMPARISON.md`](./LITERATURE_COMPARISON.md) | 文献对账文档（D1） | 本仓库 vs 三篇 2026 先行预印本与 Rohleder / Seck / Puls / Wang–Mischaikow–Gameiro 的逐条对账表 |
 | [`./GAP_AUDIT_2026-12-14.md`](./GAP_AUDIT_2026-12-14.md) | 外部审计归档（A3） | `pompeiu_lean_gaps.md` 原始外部缺口核查清单逐字节归档 |
-| [`./GAP_CLOSURE_STATUS.md`](./GAP_CLOSURE_STATUS.md) | 缺口闭环总表 | 对照 `GAP_AUDIT_2026-12-14.md` 的已完成项、Comparator 真实范围与 S2–S4 开放路线 |
+| [`./REVERIFY_2026-12-15.md`](./REVERIFY_2026-12-15.md) | 第三轮复核归档 | `pompeiu_reverify_2026-12-15.md` 第三轮外部复核报告逐字节归档 |
+| [`./GAP_CLOSURE_STATUS.md`](./GAP_CLOSURE_STATUS.md) | 缺口闭环总表 | 对照 `GAP_AUDIT_2026-12-14.md` 与 `REVERIFY_2026-12-15.md` 的已完成项、Comparator 真实范围与 S2–S4 开放路线 |
 | [`./THEOREM_ASSUMPTION_AUDIT.md`](./THEOREM_ASSUMPTION_AUDIT.md) | 逐条假设审计表 | 128 条 Pure-`Init` 声明三分类与 `structure` 逐字段假设披露 |
 | [`./ARCHITECTURE.md`](./ARCHITECTURE.md) | 架构说明 | 三层目录结构与信任边界说明 |
 | [`./PROJECT-STATUS.md`](./PROJECT-STATUS.md) | 项目状态报告 | 工具链、实测快照与 G1–G7 / CAP-7 诚实状态摘要 |
 | [`./PUBLIC-ASSET-MANIFEST.md`](./PUBLIC-ASSET-MANIFEST.md) | 资产清单 | 本文档 |
-| [`../.github/workflows/lean-ci.yml`](../.github/workflows/lean-ci.yml) | Push/PR 持续集成配置 | 自动运行 Pure-`Init` 编译、Mathlib 4（24 模块）编译、Comparator（66 条 `check_*` / 100 `#print axioms`）校验、假设审计与 CAP/JSON 一致性检查 |
-| [`../.github/workflows/cap-nightly.yml`](../.github/workflows/cap-nightly.yml) | Nightly CAP 实跑 CI（C2） | 每日定时与手动触发实跑全部 18 份 CAP 脚本 + 负向测试 + 证书产物上传 |
+| [`../.github/workflows/lean-ci.yml`](../.github/workflows/lean-ci.yml) | Push/PR 持续集成配置 | 自动运行 Pure-`Init` 编译、Mathlib 4（27 模块）编译、Comparator（76 条 `check_*` / 120 `#print axioms`）校验、假设审计与 CAP/JSON 一致性检查 |
+| [`../.github/workflows/cap-nightly.yml`](../.github/workflows/cap-nightly.yml) | Nightly CAP 实跑 CI（C2） | 每日定时与手动触发实跑全部 18 份 CAP 脚本（含 4 份核心证书去 `metadata` 数值一致性比对）+ 5 项负向测试 + 证书产物上传 |
 | [`../LICENSE`](../LICENSE) | 许可证 | MIT License |
 
 ## 明确排除的本地临时资产（不入库）

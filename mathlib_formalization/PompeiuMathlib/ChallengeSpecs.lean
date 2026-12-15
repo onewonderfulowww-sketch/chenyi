@@ -19,14 +19,20 @@ from `pompeiu_lean_gaps.md` (`P1 / S1`). They are defined strictly as `Prop` val
 the core analytic definitions in `CoreDefinitions.lean` — **NO `sorry`, NO custom `axiom`,
 NO bundled structure hypotheses**.
 - **1 of 7 Part I Targets (`Target_FiniteMeasurePompeiu`, Target 6) is NOW UNCONDITIONALLY PROVED**
-  in `S4Target6MeasurePompeiu.target6_finite_measure_pompeiu` and definitionally checked by
-  `SolutionSpecCheck.check_target6_finiteMeasurePompeiu`.
-- **6 of 7 Part I Targets (`Targets 1, 2, 3, 4, 5, 7`) remain OPEN** (no proof terms yet; their
-  statement fidelity is verified by human inspection of `CoreDefinitions.lean` and this file).
+  for all `d : ℕ` in `S4Target6MeasurePompeiu.target6_finite_measure_pompeiu` and definitionally
+  checked by `SolutionSpecCheck.check_target6_finiteMeasurePompeiu`.
+  *Difficulty note*: Target 6 (positive finite measure covering) is the **lightest, purely
+  measure-theoretic** target among the 7 Part I targets — it does not resolve the core PDE or
+  geometric difficulties of the Pompeiu/Schiffer problem (for genuinely Fourier-analytic harmonic
+  analysis, see also the proved signed finite Borel measure & signed `L¹`/`L^p_α` Pompeiu theorems
+  in Part II).
+- **6 of 7 Part I Targets (`Targets 1, 2, 3, 4, 5, 7`) remain OPEN** (no end-to-end proof terms
+  yet; their statement fidelity is verified by human inspection of `CoreDefinitions.lean` and this
+  file).
 
-## Part II: Verified Challenge Specifications (65 Proved Theorems in this Repository)
-These are the exact target types of the 65 genuine Mathlib 4 theorems that ARE completely proved
-across the 22 proof modules (`CoreDefinitions.lean`, `IntervalArithmetic.lean`,
+## Part II: Verified Challenge Specifications (75 Proved Theorems in this Repository)
+These are the exact target types of the 75 genuine Mathlib 4 theorems that ARE completely proved
+across the 25 proof modules (`CoreDefinitions.lean`, `IntervalArithmetic.lean`,
 `GeneratedCertificates.lean`, `KrawczykAndCurvatureBridge.lean`, `S2BesselAndSturm.lean`,
 `S2GreenAndSpectral.lean`, `S2AnalyticBifurcation.lean`, `S3SchurAndBanachCAP.lean`,
 `S3CAP3AndCAP5Bridge.lean`, `S4WeightedBanachAndDiskWitness.lean`,
@@ -35,7 +41,9 @@ across the 22 proof modules (`CoreDefinitions.lean`, `IntervalArithmetic.lean`,
 `S4Target5FourierAndSmoothEquiv.lean`, `S4Target7FractalAndFatBoundary.lean`,
 `S4Target4ChiralAndSymmetry.lean`, `S4Target123RadiiPolynomialPipeline.lean`,
 `S4GeneralGreenAndTarget2To1.lean`, `S4DiskHarmonicProjectionAndOperator.lean`,
-`S4Target7FreeBoundaryAndBlowup.lean`, and `S4HighDimSpectralAndPohozaev.lean`).
+`S4Target7FreeBoundaryAndBlowup.lean`, `S4HighDimSpectralAndPohozaev.lean`,
+`S4Target5ComplexLaplaceAndWilliams.lean`, `S4Target7C2FlatnessAndLiouville.lean`, and
+`S4CAP3ConcreteMatrixAndBlockSchur.lean`).
 `SolutionSpecCheck.lean` acts as a strict definitional comparator asserting that Target 6 plus
 every solved Part II theorem matches its challenge specification identically.
 -/
@@ -149,19 +157,23 @@ def Target_SchifferPompeiuEquivalence (d : ℕ) (_hd : 2 ≤ d) : Prop :=
 
 /--
 **Target 6 (Universal Positive Finite Radon Measure Pompeiu Property — Theorem B2a.1)**
-`[STATUS: UNCONDITIONALLY PROVED in S4Target6MeasurePompeiu.target6_finite_measure_pompeiu and
-verified by SolutionSpecCheck.check_target6_finiteMeasurePompeiu]`:
-For every dimension `d ≥ 2` (`2 ≤ d`), every bounded open connected domain `Ω ⊂ ℝ^d` with
-connected exterior (`IsBoundedDomain Ω`, without requiring `C²` boundary regularity) satisfies
-the positive finite Radon / Borel measure Pompeiu property
-(`HasPositiveFiniteMeasurePompeiuProperty Ω`).
+`[STATUS: UNCONDITIONALLY PROVED for all d : ℕ in S4Target6MeasurePompeiu.target6_finite_measure_pompeiu
+and verified by SolutionSpecCheck.check_target6_finiteMeasurePompeiu]`:
+For every dimension `d : ℕ`, every bounded open connected domain `Ω ⊂ ℝ^d` with connected exterior
+(`IsBoundedDomain Ω`, without requiring `C²` boundary regularity) satisfies the positive finite
+Radon / Borel measure Pompeiu property (`HasPositiveFiniteMeasurePompeiuProperty Ω`).
 
-**Non-triviality check**: Requiring `2 ≤ d` avoids the vacuous `d = 0, 1` cases where
-`IsBoundedDomain` is empty. For `d ≥ 2`, `IsBoundedDomain` includes open balls (which FAIL
-the continuous-function `HasPompeiuProperty`) as well as non-smooth bounded connected domains,
-and `HasPositiveFiniteMeasurePompeiuProperty` quantifies over all finite Borel measures `ν`.
+**Non-triviality & difficulty note**: Stated unconditionally for all `d : ℕ` (restored without any
+unused `2 ≤ d` hypothesis; for `d = 0, 1` `IsBoundedDomain` is vacuous, while for `d ≥ 2` it
+includes open balls — which fail the continuous-function `HasPompeiuProperty` — as well as rough
+bounded connected domains). Crucially, among the 7 Part I targets this positive-measure statement
+is the **lightest, purely measure-theoretic** target (proved by countable dense translation
+covering); the genuinely Fourier-analytic **signed** finite Borel measure uniqueness theorem
+(`Spec_FiniteMeasureEqOfPompeiuEq`) and **signed** `L¹`/`L^p_α` Pompeiu theorems
+(`Spec_SignedL1UniversalPompeiu`, `Spec_WeightedLpUniversalPompeiu`) are verified in Part II, while
+Targets 1–5 and 7 carry the core PDE/geometric difficulty.
 -/
-def Target_FiniteMeasurePompeiu (d : ℕ) (_hd : 2 ≤ d) : Prop :=
+def Target_FiniteMeasurePompeiu (d : ℕ) : Prop :=
   ∀ Ω : Set (Euc d), IsBoundedDomain Ω → HasPositiveFiniteMeasurePompeiuProperty Ω
 
 /--
@@ -696,5 +708,130 @@ def Spec_WeightedLpUniversalPompeiu : Prop :=
       ((p = 1 ∧ 0 ≤ α) ∨ (1 < p ∧ (d : ℝ) * (p - 1) < α)) →
       (∀ σ : RigidMotion d, σ.IsOrientationPreserving → pompeiuIntegral Ω f σ = 0) →
       f =ᵐ[volume] 0
+
+def Spec_PaleyWienerFourierLaplaceBound : Prop :=
+  ∀ {d : ℕ} {Ω : Set (Euc d)} {R : ℝ},
+    Ω ⊆ Metric.closedBall (0 : Euc d) R →
+    ∀ ζ : Fin d → ℂ,
+      ‖∫ x in Ω, Complex.exp (-Complex.I * ∑ j : Fin d, ζ j * (x j : ℂ))‖ ≤
+        (volume Ω).toReal * Real.exp (R * Real.sqrt (∑ j : Fin d, (ζ j).im ^ 2))
+
+def Spec_WilliamsComplexEigenvalueRealPos : Prop :=
+  ∀ {d : ℕ}, 1 ≤ d →
+    ∀ {Ω : Set (Euc d)}, IsOpen Ω → Ω.Nonempty → Bornology.IsBounded Ω →
+      ∀ {v : Euc d → ℂ} {μ : ℂ},
+        ContDiffOn ℝ 2 (fun x => (v x).re) (closure Ω) →
+        ContDiffOn ℝ 2 (fun x => (v x).im) (closure Ω) →
+        (∀ x ∈ Ω,
+          (laplacian (fun y => (v y).re) x : ℂ) +
+            Complex.I * (laplacian (fun y => (v y).im) x : ℂ) + μ * v x = -1) →
+        (∀ x ∈ frontier Ω, v x = 0) →
+        (∀ x ∈ frontier Ω,
+          HasFDerivWithinAt (fun y => (v y).re) (0 : Euc d →L[ℝ] ℝ) (closure Ω) x ∧
+          HasFDerivWithinAt (fun y => (v y).im) (0 : Euc d →L[ℝ] ℝ) (closure Ω) x) →
+        μ.im = 0 ∧ 0 < μ.re ∧
+        IsSchifferOverdetermined Ω (fun x => 1 + μ.re * (v x).re) μ.re
+
+def Spec_OpenBoundedSchifferImpliesFourierLaplaceZero : Prop :=
+  ∀ {d : ℕ} {Ω : Set (Euc d)}, IsOpen Ω → Bornology.IsBounded Ω →
+    ∀ {u : Euc d → ℝ} {μ : ℝ}, IsSchifferOverdetermined Ω u μ →
+      ∀ ζ : Fin d → ℂ, ∑ j : Fin d, (ζ j) ^ 2 = (μ : ℂ) →
+        ∫ x in Ω, Complex.exp (-Complex.I * ∑ j : Fin d, ζ j * (x j : ℂ)) = 0
+
+def Spec_Target5FullEquivalenceOfComplexFourierDivision : Prop :=
+  ∀ (d : ℕ) (hd : 2 ≤ d),
+    (∀ Ω : Set (Euc d), IsC2Domain Ω → ¬ HasPompeiuProperty Ω →
+      ∃ (v : Euc d → ℂ) (μ : ℂ),
+        ContDiff ℝ 2 (fun x => (v x).re) ∧
+        ContDiff ℝ 2 (fun x => (v x).im) ∧
+        (∀ x ∉ closure Ω, v x = 0) ∧
+        (∀ ξ : Euc d,
+          (μ - ((‖ξ‖ ^ 2 : ℝ) : ℂ)) *
+            (∫ x : Euc d, Complex.exp (-Complex.I * (⟪ξ, x⟫ : ℂ)) * v x) =
+            -fourierChar Ω ξ)) →
+    Target_SchifferPompeiuEquivalence d hd
+
+def Spec_IsC2BoundaryDimHAndZeroVolume : Prop :=
+  ∀ {d : ℕ}, 2 ≤ d → ∀ {Ω : Set (Euc d)}, IsC2Boundary Ω →
+    dimH (frontier Ω) ≤ ((d - 1 : ℕ) : ENNReal) ∧
+    ¬ HasFractalBoundary Ω ∧
+    volume (frontier Ω) = 0
+
+def Spec_LaplacianOrthogonalInvariance : Prop :=
+  ∀ {d : ℕ} (U : Euc d ≃ₗᵢ[ℝ] Euc d) {f : Euc d → ℝ} {x : Euc d},
+    ContDiffAt ℝ 2 f (U x) →
+    laplacian (fun y => f (U y)) x = laplacian f (U x)
+
+def Spec_CKSQuadraticFormHalfSpaceUnique : Prop :=
+  ∀ {d : ℕ} {A : Euc d →L[ℝ] Euc d} {n : Euc d},
+    ‖n‖ = 1 →
+    (∀ x y : Euc d, ⟪A x, y⟫ = ⟪x, A y⟫) →
+    (∀ x : Euc d, ⟪n, x⟫ = 0 → fderiv ℝ (fun y : Euc d => ⟪y, A y⟫) x = 0) →
+    (∀ x : Euc d, 0 < ⟪n, x⟫ → laplacian (fun y : Euc d => ⟪y, A y⟫) x = -1) →
+    ∀ x : Euc d, ⟪x, A x⟫ = -(1 / 2 : ℝ) * ⟪n, x⟫ ^ 2
+
+def Spec_FiniteMatrixIntervalNeumannCert : Prop :=
+  ∀ {N : ℕ} {A Y : Fin N → Fin N → ℝ} {AI YI : Fin N → Fin N → RatInterval},
+    (∀ i j, RatInterval.mem (A i j) (AI i j)) →
+    (∀ i j, RatInterval.mem (Y i j) (YI i j)) →
+    ∀ (q yNorm : ℚ), 0 ≤ q → q < 1 → 0 ≤ yNorm →
+      (∀ i : Fin N,
+        ∑ j : Fin N, RatInterval.absUpper (RatInterval.sub (RatInterval.point (if i = j then 1 else 0))
+          ((List.finRange N).foldl
+            (fun acc k => RatInterval.add acc (RatInterval.mul (YI i k) (AI k j)))
+            (RatInterval.point 0))) ≤ q) →
+      (∀ i : Fin N,
+        ∑ j : Fin N, RatInterval.absUpper (RatInterval.sub (RatInterval.point (if i = j then 1 else 0))
+          ((List.finRange N).foldl
+            (fun acc k => RatInterval.add acc (RatInterval.mul (AI i k) (YI k j)))
+            (RatInterval.point 0))) ≤ q) →
+      (∀ i : Fin N, ∑ j : Fin N, RatInterval.absUpper (YI i j) ≤ yNorm) →
+      ∃ Ainv : (Fin N → ℝ) ≃L[ℝ] (Fin N → ℝ),
+        (∀ v i, Ainv v i = ∑ j : Fin N, A i j * v j) ∧
+        ‖Ainv.symm.toContinuousLinearMap‖ ≤ (yNorm : ℝ) / (1 - (q : ℝ))
+
+def Spec_BesselJTailBoundOfCAP3K0 : Prop :=
+  ∀ (k0 : ℝ), RatInterval.mem k0 cap3_k0_interval →
+    ∀ (m M_bessel : ℕ), 16 ≤ M_bessel →
+      let ratio : ℝ := k0 ^ 2 / (4 * ((M_bessel + 1 : ℕ) : ℝ) * ((m + M_bessel + 1 : ℕ) : ℝ))
+      ratio < 1 ∧
+      |besselJ m k0 - ∑ n ∈ Finset.range (M_bessel + 1), besselTerm m n k0| ≤
+        |besselTerm m M_bessel k0| * ratio / (1 - ratio)
+
+def Spec_ConcreteMatrixWeightedL1BlockSchurInvertible : Prop :=
+  ∀ {N : ℕ} {ν : ℝ}
+    (A Y : Fin N → Fin N → ℝ) (AI YI : Fin N → Fin N → RatInterval)
+    (B : WeightedL1 ν →L[ℝ] (Fin N → ℝ))
+    (C : (Fin N → ℝ) →L[ℝ] WeightedL1 ν)
+    (D : WeightedL1 ν →L[ℝ] WeightedL1 ν)
+    (qA yNorm bB bC bDD : ℚ),
+    (∀ i j, RatInterval.mem (A i j) (AI i j)) →
+    (∀ i j, RatInterval.mem (Y i j) (YI i j)) →
+    0 ≤ qA → qA < 1 → 0 ≤ yNorm →
+    (∀ i : Fin N,
+      ∑ j : Fin N, RatInterval.absUpper (RatInterval.sub (RatInterval.point (if i = j then 1 else 0))
+        ((List.finRange N).foldl
+          (fun acc k => RatInterval.add acc (RatInterval.mul (YI i k) (AI k j)))
+          (RatInterval.point 0))) ≤ qA) →
+    (∀ i : Fin N,
+      ∑ j : Fin N, RatInterval.absUpper (RatInterval.sub (RatInterval.point (if i = j then 1 else 0))
+        ((List.finRange N).foldl
+          (fun acc k => RatInterval.add acc (RatInterval.mul (AI i k) (YI k j)))
+          (RatInterval.point 0))) ≤ qA) →
+    (∀ i : Fin N, ∑ j : Fin N, RatInterval.absUpper (YI i j) ≤ yNorm) →
+    ‖B‖ ≤ (bB : ℝ) →
+    ‖C‖ ≤ (bC : ℝ) →
+    ‖D - ContinuousLinearMap.id ℝ (WeightedL1 ν)‖ ≤ (bDD : ℝ) →
+    bDD + bC * (yNorm / (1 - qA)) * bB < 1 →
+    let aB : ℚ := yNorm / (1 - qA)
+    let qS : ℚ := bDD + bC * aB * bB
+    let sB : ℚ := 1 / (1 - qS)
+    let C_M : ℚ := max (aB * (1 + bB * sB * (1 + bC * aB))) (sB * (1 + bC * aB))
+    ∃ M_equiv : ((Fin N → ℝ) × WeightedL1 ν) ≃L[ℝ] ((Fin N → ℝ) × WeightedL1 ν),
+      (∀ (v : Fin N → ℝ) (w : WeightedL1 ν) (i : Fin N),
+        (M_equiv (v, w)).1 i = (∑ j : Fin N, A i j * v j) + B w i) ∧
+      (∀ (v : Fin N → ℝ) (w : WeightedL1 ν),
+        (M_equiv (v, w)).2 = C v + D w) ∧
+      ‖M_equiv.symm.toContinuousLinearMap‖ ≤ (C_M : ℝ)
 
 end PompeiuMathlib.ChallengeSpecs
