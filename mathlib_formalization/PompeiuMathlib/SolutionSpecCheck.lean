@@ -25,6 +25,9 @@ import PompeiuMathlib.S4CubicSchifferOperatorAndZ2
 import PompeiuMathlib.S4RigidityAndNonexistence
 import PompeiuMathlib.S4AllDimBallWitness
 import PompeiuMathlib.S4SpectralFloorsD4D5AndD1
+import PompeiuMathlib.S4NoetherBorderedAndD1Symmetry
+import PompeiuMathlib.S4CornerObstructionAndWeissMonotonicity
+import PompeiuMathlib.S4Target5FourierInversionAndBifurcation
 
 /-!
 # Statement-Fidelity Comparator (`SolutionSpecCheck`)
@@ -42,8 +45,8 @@ import PompeiuMathlib.S4SpectralFloorsD4D5AndD1
   core PDE/geometric difficulty, have **NO end-to-end proof terms yet** in this repository, and are
   **NOT** discharged by this comparator. Their statement fidelity is verified by human inspection
   of the analytic definitions in `CoreDefinitions.lean` and `ChallengeSpecs.lean`.
-- **Part II Proved Theorems & Bridges (89 Theorems)**:
-  The 89 Part II `check_*` theorems below check **definitional type equality** across all 29
+- **Part II Proved Theorems & Bridges (101 Theorems)**:
+  The 101 Part II `check_*` theorems below check **definitional type equality** across all 32
   proof modules (`CoreDefinitions`, `IntervalArithmetic`, `GeneratedCertificates`,
   `KrawczykAndCurvatureBridge`, `S2BesselAndSturm`, `S2GreenAndSpectral`,
   `S2AnalyticBifurcation`, `S3SchurAndBanachCAP`, `S3CAP3AndCAP5Bridge`,
@@ -56,13 +59,15 @@ import PompeiuMathlib.S4SpectralFloorsD4D5AndD1
   `S4HighDimSpectralAndPohozaev`, `S4Target5ComplexLaplaceAndWilliams`,
   `S4Target7C2FlatnessAndLiouville`, `S4CAP3ConcreteMatrixAndBlockSchur`,
   `S4CubicSchifferOperatorAndZ2`, `S4RigidityAndNonexistence`, `S4AllDimBallWitness`,
-  and `S4SpectralFloorsD4D5AndD1`).
-  In total this file verifies **90 `check_*` definitional comparator theorems** (1 Part I + 89
+  `S4SpectralFloorsD4D5AndD1`, `S4NoetherBorderedAndD1Symmetry`,
+  `S4CornerObstructionAndWeissMonotonicity`, and
+  `S4Target5FourierInversionAndBifurcation`).
+  In total this file verifies **102 `check_*` definitional comparator theorems** (1 Part I + 101
   Part II). If any proof weakens a specification or smuggles an extra hypothesis, `lake build`
   fails immediately.
 
-At the bottom, **150 `#print axioms` directives** audit all 90 `check_*` comparator theorems plus
-60 key auxiliary S2/S3/S4 theorems so CI enforces ZERO `sorryAx`, ZERO `native_decide`, and
+At the bottom, **175 `#print axioms` directives** audit all 102 `check_*` comparator theorems plus
+73 key auxiliary S2/S3/S4 theorems so CI enforces ZERO `sorryAx`, ZERO `native_decide`, and
 ZERO custom axioms.
 -/
 
@@ -433,6 +438,105 @@ theorem check_courantOddSectorFinrankLeOne : Spec_CourantOddSectorFinrankLeOne :
   intro α J U hdisj V hcourant
   exact courant_odd_sector_finrank_le_one hdisj hcourant
 
+theorem check_g3D1UnconstrainedRigidityCert : Spec_G3D1UnconstrainedRigidityCert :=
+  g3_d1_unconstrained_rigidity_valid
+
+theorem check_noetherPointwiseDivergenceIdentity : Spec_NoetherPointwiseDivergenceIdentity := by
+  intro d v A hA u x hu μ K Ku gradU flux
+  exact noether_pointwise_divergence_identity v A hA hu μ
+
+theorem check_noetherBorderedEliminationAllDim : Spec_NoetherBorderedEliminationAllDim := by
+  intro d m Ω hopen hbdd v A hA χ lam u μ hμ hu hpde hu_val hu_grad hint hdet
+  exact noether_bordered_elimination_allDim hopen hbdd v A hA χ lam hμ hu hpde hu_val hu_grad hint hdet
+
+theorem check_symmetryGroupEqD1OfCoprimeMoments : Spec_SymmetryGroupEqD1OfCoprimeMoments := by
+  intro Ω hbdd hvol M hM1
+  by_cases href : ∀ x : Euc 2, x ∈ Ω ↔ (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![x 0, -x 1] ∈ Ω
+  · left
+    have href_apply : ∀ x : Euc 2,
+        reflectYRigidMotion.apply x = (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![x 0, -x 1] := by
+      intro x
+      ext i
+      fin_cases i <;> simp [reflectYRigidMotion_apply, reflectY, reflectYLinear]
+    have himg : reflectYRigidMotion.image Ω = Ω := by
+      ext x
+      constructor
+      · rintro ⟨y, hy, rfl⟩
+        rw [href_apply]
+        exact (href y).mp hy
+      · intro hx
+        refine ⟨reflectYRigidMotion.apply x, ?_, ?_⟩
+        · rw [href_apply]
+          exact (href x).mp hx
+        · simpa [RigidMotion.apply_comp, RigidMotion.apply_id] using
+            congrArg (fun σ : RigidMotion 2 => σ.apply x) reflectYRigidMotion_comp_self
+    refine ⟨reflectYRigidMotion, href_apply, himg, ?_⟩
+    intro n₁ n₂ hcop hMn1 hMn2
+    exact symmetryGroup_eq_d1_of_coprime_moments hbdd hvol hM1 himg hcop hMn1 hMn2
+  · right
+    exact href
+
+theorem check_noSchifferConvexWithCorner : Spec_NoSchifferConvexWithCorner := by
+  intro d Ω hopen hne hconv p hp δ hδ v hv hrays
+  exact no_schiffer_convex_with_corner hopen hne hconv hp hδ hv hrays
+
+theorem check_simplexNoSchifferSmoothAtVertex : Spec_SimplexNoSchifferSmoothAtVertex := by
+  intro d hd
+  exact simplex_no_schiffer_smooth_at_vertex hd
+
+theorem check_weissRadialDerivAndMonotonicity : Spec_WeissRadialDerivAndMonotonicity := by
+  refine ⟨?_, ?_⟩
+  · intro d v y r hr hv rescale
+    have h := weiss_radial_derivative_identity (v := v) (y := y) hr hv
+    have hfr : fbRescale v 0 r = rescale r := by
+      funext z
+      simp [fbRescale, rescale]
+    simpa [fbRescale, rescale, hfr] using h
+  · intro d v y r hr hv hlap rescale u_r
+    have h := weiss_pointwise_monotonicity_integrand hr hv hlap
+    have hfr : fbRescale v 0 r = rescale r := by
+      funext z
+      simp [fbRescale, rescale]
+    have hinner : inner (𝕜 := ℝ) (fbRadialDeriv v 0 r y • eucGrad (fbRescale v 0 r) y) y =
+        fbRadialDeriv v 0 r y * fderiv ℝ (fbRescale v 0 r) y y := by
+      rw [real_inner_smul_left, inner_eucGrad]
+    have h2 : 2 * fbRadialDeriv v 0 r y * fderiv ℝ (fbRescale v 0 r) y y -
+        deriv (fun s : ℝ => 2 * (fbRescale v 0 s y) ^ 2) r =
+        (2 / r) * (fderiv ℝ (fbRescale v 0 r) y y - 2 * fbRescale v 0 r y) ^ 2 := by
+      have hm := h.2.1
+      rw [hinner] at hm
+      linarith [hm, h.2.2.1]
+    have hnn : 0 ≤ (2 / r) * (fderiv ℝ (fbRescale v 0 r) y y - 2 * fbRescale v 0 r y) ^ 2 := by
+      rw [← h.2.2.1]
+      exact h.2.2.2
+    simpa [fbRescale, fbRadialDeriv, rescale, u_r, hfr] using And.intro h2 hnn
+
+theorem check_cks2HomogHalfSpaceClassification2D : Spec_CKS2HomogHalfSpaceClassification2D := by
+  intro n hn v hv_c1 hhom hv_nonpos hv_c2_pos hlap x
+  have heq := cks_2homog_halfSpace_classification_2d hn hv_c1 hhom hv_nonpos hv_c2_pos hlap
+  have hx := congrFun heq x
+  simpa [halfSpaceModel] using hx
+
+theorem check_target5ReverseOfFourierQuotientC2Domain :
+    Spec_Target5ReverseOfFourierQuotientC2Domain := by
+  intro d hd Ω hdom μ g v hg0 hg1 hg2 hquot hsupp
+  exact target5_reverse_of_fourier_quotient_c2Domain hd hdom hg0 hg1 hg2 hquot hsupp
+
+theorem check_banachLyapunovSchmidtReduction : Spec_BanachLyapunovSchmidtReduction := by
+  intro E G _ _ _ _ _ _ P hP Q hQ F L L_W hL_ker hL_W lam₀ δ r κ_u κ_lam
+    hδ hr hκ_u hκ_lam hF0 hLipU hLipLam hContr hSelfMap K W
+  rcases (banach_lyapunov_schmidt_reduction P hP Q hQ F L L_W hL_ker hL_W lam₀ δ r κ_u κ_lam
+      hδ hr hκ_u hκ_lam hF0 hLipU hLipLam hContr hSelfMap).2 with
+    ⟨wStar, hw0, _, _, hiff, _⟩
+  exact ⟨wStar, hw0, hiff⟩
+
+theorem check_besselJODEAllOrder : Spec_BesselJODEAllOrder :=
+  besselJ_ode
+
+theorem check_besselJZerosInterlace : Spec_BesselJZerosInterlace :=
+  ⟨fun n _ _ ha hab hja hjb => besselJ_zeros_interlace_succ n ha hab hja hjb,
+   fun n _ _ ha hab hja hjb => besselJ_zeros_interlace_pred n ha hab hja hjb⟩
+
 end PompeiuMathlib.SolutionSpecCheck
 
 #print axioms PompeiuMathlib.SolutionSpecCheck.check_target6_finiteMeasurePompeiu
@@ -525,6 +629,18 @@ end PompeiuMathlib.SolutionSpecCheck
 #print axioms PompeiuMathlib.SolutionSpecCheck.check_d1SymmetricSchifferAxisCriticalPoint
 #print axioms PompeiuMathlib.SolutionSpecCheck.check_c2SymmetricSchifferOriginCriticalPoint
 #print axioms PompeiuMathlib.SolutionSpecCheck.check_courantOddSectorFinrankLeOne
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_g3D1UnconstrainedRigidityCert
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_noetherPointwiseDivergenceIdentity
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_noetherBorderedEliminationAllDim
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_symmetryGroupEqD1OfCoprimeMoments
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_noSchifferConvexWithCorner
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_simplexNoSchifferSmoothAtVertex
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_weissRadialDerivAndMonotonicity
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_cks2HomogHalfSpaceClassification2D
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_target5ReverseOfFourierQuotientC2Domain
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_banachLyapunovSchmidtReduction
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_besselJODEAllOrder
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_besselJZerosInterlace
 #print axioms PompeiuMathlib.banach_ball_radii_polynomial_existence
 #print axioms PompeiuMathlib.chiral_asymmetry_open_ball_bridge
 #print axioms PompeiuMathlib.laplacian_const
@@ -585,3 +701,16 @@ end PompeiuMathlib.SolutionSpecCheck
 #print axioms PompeiuMathlib.d1_symmetric_killing_rot_vanishes_order_two
 #print axioms PompeiuMathlib.courant_odd_sector_dim_three_contradiction
 #print axioms PompeiuMathlib.d_ge_4_spectral_floor_indices
+#print axioms PompeiuMathlib.laplacian_killingDeriv_comm
+#print axioms PompeiuMathlib.noether_bordered_1x1_elimination
+#print axioms PompeiuMathlib.noether_bordered_3x3_elimination
+#print axioms PompeiuMathlib.cap7_d1_exact_symmetry_12_17
+#print axioms PompeiuMathlib.no_schiffer_2d_convex_corner
+#print axioms PompeiuMathlib.simple_polytope_vertex_no_schiffer
+#print axioms PompeiuMathlib.weissBulkEnergy_halfSpaceModel_exact
+#print axioms PompeiuMathlib.cks_2homog_halfSpace_classification
+#print axioms PompeiuMathlib.fourierChar_rigidMotion
+#print axioms PompeiuMathlib.fourierInv_smooth_and_laplacian_of_decay
+#print axioms PompeiuMathlib.target5_full_equivalence_of_fourier_quotient_decay
+#print axioms PompeiuMathlib.banach_lyapunov_schmidt_1d_bifurcation_bridge
+#print axioms PompeiuMathlib.besselJ_three_term_recurrence

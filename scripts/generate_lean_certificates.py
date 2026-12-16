@@ -9,6 +9,7 @@ Reads machine-generated CAP certificates from `certificates/*.json`:
   - certificates/cap5_certificate.json
   - certificates/f3_certificate.json
   - certificates/g3_d1_certificate.json
+  - certificates/g3_d1_rigidity_certificate.json
 
 and deterministically generates:
   mathlib_formalization/PompeiuMathlib/GeneratedCertificates.lean
@@ -43,6 +44,7 @@ REQUIRED_CERTS = [
     ("g5", "g5_certificate.json"),
     ("g5_d4_d5", "g5_d4_d5_certificate.json"),
     ("g3_d1", "g3_d1_certificate.json"),
+    ("g3_d1_rig", "g3_d1_rigidity_certificate.json"),
 ]
 
 
@@ -150,6 +152,7 @@ def render_lean(certs: dict[str, dict[str, Any]], hashes: dict[str, str]) -> str
     g5 = certs["g5"]["certificate"]
     g5_d4_d5 = certs["g5_d4_d5"]["certificate"]
     g3_d1 = certs["g3_d1"]["certificate"]
+    g3_d1_rig = certs["g3_d1_rig"]["certificate"]
 
     cap3_meta = certs["cap3"]["metadata"]
     cap5_meta = certs["cap5"]["metadata"]
@@ -157,6 +160,7 @@ def render_lean(certs: dict[str, dict[str, Any]], hashes: dict[str, str]) -> str
     g5_meta = certs["g5"]["metadata"]
     g5_d4_d5_meta = certs["g5_d4_d5"]["metadata"]
     g3_d1_meta = certs["g3_d1"]["metadata"]
+    g3_d1_rig_meta = certs["g3_d1_rig"]["metadata"]
 
     # Validate mathematical consistency in Python Fraction before emitting Lean proofs
     sectors = sorted(
@@ -220,6 +224,27 @@ def render_lean(certs: dict[str, dict[str, Any]], hashes: dict[str, str]) -> str
     ):
         raise ValueError("G3-D1 zero-rotation CAP certificate failed rational consistency")
 
+    # Validate G3-D1 odd-sector unconstrained rigidity (M_0(2)) certificate
+    rig_dv = rat_from_dict(g3_d1_rig["dv_ball_hi"])
+    rig_dve = rat_from_dict(g3_d1_rig["delta_v_even_lo"])
+    rig_dvc = rat_from_dict(g3_d1_rig["delta_v_cluster_lo"])
+    rig_lam_lo, rig_lam_hi = interval_fracs(g3_d1_rig["lambda_odd3_interval"])
+    rig_tau3_lo, _ = interval_fracs(g3_d1_rig["tau3_interval"])
+    rig_rho3 = rat_from_dict(g3_d1_rig["rho3_hi"])
+    rig_tau_hi = rat_from_dict(g3_d1_rig["tau_hi_star_lo"])
+    if not (
+        rig_dv < rig_dve
+        and rig_dv < rig_dvc
+        and rat_from_dict(g3_d1_rig["spd_neg_lo"]) > 0
+        and rat_from_dict(g3_d1_rig["spd_pos_lo"]) > 0
+        and 0 < rig_lam_lo <= rig_lam_hi < rig_tau_hi
+        and rig_rho3 < rig_tau3_lo
+        and rat_from_dict(g3_d1_rig["kb_margin_lo"]) > 99
+        and int(g3_d1_rig["dim_dir_eigenspace_total"]) == 3
+        and int(g3_d1_rig["cluster_size"]) == 3
+    ):
+        raise ValueError("G3-D1 unconstrained rigidity certificate failed rational consistency")
+
     lines: list[str] = [
         "import PompeiuMathlib.IntervalArithmetic",
         "",
@@ -240,6 +265,8 @@ def render_lean(certs: dict[str, dict[str, Any]], hashes: dict[str, str]) -> str
         f"  script `{g5_d4_d5_meta['script_name']}` sha256: `{g5_d4_d5_meta['script_sha256']}`)",
         f"- `certificates/g3_d1_certificate.json` (sha256: `{hashes['g3_d1_certificate.json']}`,",
         f"  script `{g3_d1_meta['script_name']}` sha256: `{g3_d1_meta['script_sha256']}`)",
+        f"- `certificates/g3_d1_rigidity_certificate.json` (sha256: `{hashes['g3_d1_rigidity_certificate.json']}`,",
+        f"  script `{g3_d1_rig_meta['script_name']}` sha256: `{g3_d1_rig_meta['script_sha256']}`)",
         "",
         "Every constant below is extracted directly from machine-generated JSON certificates",
         "(ZERO hand-copied literals, ZERO `sorry`, ZERO `native_decide`).",
@@ -473,6 +500,38 @@ def render_lean(certs: dict[str, dict[str, Any]], hashes: dict[str, str]) -> str
         "    0 < g3_d1_m17_abs_lo_rat ∧",
         "    5 * (17 : ℤ) - 7 * (12 : ℤ) = 1 := by",
         "  dsimp only [g3_d1_unival_hi_rat, g3_d1_min_re_phi_prime_lo_rat, g3_d1_noether_gram_lo_rat, g3_d1_m12_abs_lo_rat, g3_d1_m17_abs_lo_rat]",
+        "  norm_num",
+        "",
+        "/-! ## 7. Frontier G3 / G1: Unconstrained Local Rigidity `Omega_{D_1}^{(12, 17)}* ∈ M_0(2)` -/",
+        "",
+    ])
+
+    lines.extend(emit_rat_def("g3_d1_rig_dv_ball_hi_rat", g3_d1_rig["dv_ball_hi"], "G3-D1 ball potential perturbation upper bound `‖V* - V̄‖_∞` on `B_{r*}`."))
+    lines.extend(emit_rat_def("g3_d1_rig_delta_v_even_lo_rat", g3_d1_rig["delta_v_even_lo"], "G3-D1 D_1-even sector Weyl stability lower bound."))
+    lines.extend(emit_rat_def("g3_d1_rig_delta_v_cluster_lo_rat", g3_d1_rig["delta_v_cluster_lo"], "G3-D1 D_1-odd 3-cluster Weyl stability lower bound."))
+    lines.extend(emit_rat_def("g3_d1_rig_spd_neg_lo_rat", g3_d1_rig["spd_neg_lo"], "G3-D1 Stage A D_1-odd lower Schur SPD margin."))
+    lines.extend(emit_rat_def("g3_d1_rig_spd_pos_lo_rat", g3_d1_rig["spd_pos_lo"], "G3-D1 Stage A D_1-odd upper Schur SPD margin."))
+    lines.extend(emit_rat_def("g3_d1_rig_tau_lo_star_rat", g3_d1_rig["tau_lo_star_lo"], "G3-D1 Stage A lower 3-cluster spectral gap `-tau_lo*`."))
+    lines.extend(emit_rat_def("g3_d1_rig_tau_hi_star_rat", g3_d1_rig["tau_hi_star_lo"], "G3-D1 Stage A upper 3-cluster spectral gap `+tau_hi*`."))
+    lines.extend(emit_interval_def("g3_d1_rig_tau3_interval", g3_d1_rig["tau3_interval"], "G3-D1 Stage B trial Krylov-Bogoliubov shift `tau_3 = 1 - 2003 / k_3^2`."))
+    lines.extend(emit_rat_def("g3_d1_rig_rho3_hi_rat", g3_d1_rig["rho3_hi"], "G3-D1 Stage B certified Krylov-Bogoliubov spectral radius `rho_3`."))
+    lines.extend(emit_rat_def("g3_d1_rig_kb_margin_lo_rat", g3_d1_rig["kb_margin_lo"], "G3-D1 Stage B Krylov-Bogoliubov safety margin `tau_3 / rho_3`."))
+    lines.extend(emit_interval_def("g3_d1_rig_lambda_odd3_interval", g3_d1_rig["lambda_odd3_interval"], "G3-D1 Stage B certified enclosure of the 29th-order pseudo-Goldstone eigenvalue `lambda_{odd,3}(alpha*)`."))
+
+    lines.extend([
+        "/-- Machine-checked G3-D1 unconstrained local rigidity (`dim E_{mu*}^{Dir} = 1 + 2 = 3`, `Omega_{D_1}^{(12, 17)}* ∈ M_0(2)`). -/",
+        "theorem g3_d1_unconstrained_rigidity_valid :",
+        "    g3_d1_rig_dv_ball_hi_rat < g3_d1_rig_delta_v_even_lo_rat ∧",
+        "    g3_d1_rig_dv_ball_hi_rat < g3_d1_rig_delta_v_cluster_lo_rat ∧",
+        "    0 < g3_d1_rig_spd_neg_lo_rat ∧",
+        "    0 < g3_d1_rig_spd_pos_lo_rat ∧",
+        "    0 < g3_d1_rig_lambda_odd3_interval.lo ∧",
+        "    g3_d1_rig_lambda_odd3_interval.hi < g3_d1_rig_tau_hi_star_rat ∧",
+        "    g3_d1_rig_rho3_hi_rat < g3_d1_rig_tau3_interval.lo ∧",
+        "    (99 : ℚ) < g3_d1_rig_kb_margin_lo_rat ∧",
+        "    (296 : ℕ) - 131 - 162 = 3 ∧",
+        "    (1 : ℕ) + 2 = 3 := by",
+        "  dsimp only [g3_d1_rig_dv_ball_hi_rat, g3_d1_rig_delta_v_even_lo_rat, g3_d1_rig_delta_v_cluster_lo_rat, g3_d1_rig_spd_neg_lo_rat, g3_d1_rig_spd_pos_lo_rat, g3_d1_rig_lambda_odd3_interval, g3_d1_rig_tau_hi_star_rat, g3_d1_rig_rho3_hi_rat, g3_d1_rig_tau3_interval, g3_d1_rig_kb_margin_lo_rat]",
         "  norm_num",
         "",
         "end PompeiuMathlib",

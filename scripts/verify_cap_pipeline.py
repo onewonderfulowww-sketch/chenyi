@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Verify repository-wide CAP reproducibility pipeline:
-  1. Checks all 20 Python CAP/verification scripts (plus cert_utils.py) exist in
+  1. Checks all 21 Python CAP/verification scripts (plus cert_utils.py) exist in
      cap_certifiers/ and parse cleanly (AST + Python 3.11 compatibility).
   2. Checks for accidental personal absolute paths in cap_certifiers/, scripts/, tests/.
   3. Cross-checks exact rational/integer inequalities in Pompeiu_Complete_Formalization.lean
@@ -36,6 +36,7 @@ CORE_CERTIFICATES = [
     ("cap5_certificate.json", "cap5_convex_2d_rigorous_certifier.py"),
     ("f3_certificate.json", "f3_infinite_families_scaling.py"),
     ("g3_d1_certificate.json", "g3_d1_zero_rotation_cap_certifier.py"),
+    ("g3_d1_rigidity_certificate.json", "g3_d1_odd_sector_rigidity_certifier.py"),
 ]
 
 REQUIRED_SCRIPTS = [
@@ -47,6 +48,7 @@ REQUIRED_SCRIPTS = [
     "g1_g2_cap5b_92irrep_certifier.py",
     "g3_cap7_chiral_certifier.py",
     "g3_d1_zero_rotation_cap_certifier.py",
+    "g3_d1_odd_sector_rigidity_certifier.py",
     "b1a_spectral_bifurcation_atlas.py",
     "b1b_shape_functionals_verify.py",
     "b2a_distributions_and_fractals.py",
@@ -146,6 +148,15 @@ def check_key_rational_invariants() -> list[str]:
         errors.append("G3-D1 contraction check failed")
     if not (5 * 17 - 7 * 12 == 1):
         errors.append("G3-D1 Bezout witness failed")
+
+    # G3-D1 unconstrained rigidity (M_0(2)): 3-cluster Weyl & Krylov-Bogoliubov enclosure
+    rig_dv = Fraction(453907, 10**24)
+    rig_dvc = Fraction(52855, 10**6)
+    rig_lam_lo = Fraction(5507451845, 10**22)
+    rig_lam_hi = Fraction(5619278046, 10**22)
+    rig_tau_hi = Fraction(659999, 10**8)
+    if not (rig_dv * 10**17 < rig_dvc and 0 < rig_lam_lo < rig_lam_hi < rig_tau_hi):
+        errors.append("G3-D1 unconstrained rigidity rational bounds failed")
 
     # Verify Lean file actually contains these flagship rational numerator constants
     lean_src = LEAN_FILE.read_text(encoding="utf-8")

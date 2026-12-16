@@ -30,9 +30,9 @@ NO bundled structure hypotheses**.
   yet; their statement fidelity is verified by human inspection of `CoreDefinitions.lean` and this
   file).
 
-## Part II: Verified Challenge Specifications (89 Proved Theorems in this Repository)
-These are the exact target types of the 89 genuine Mathlib 4 theorems that ARE completely proved
-across the 29 proof modules (`CoreDefinitions.lean`, `IntervalArithmetic.lean`,
+## Part II: Verified Challenge Specifications (101 Proved Theorems in this Repository)
+These are the exact target types of the 101 genuine Mathlib 4 theorems that ARE completely proved
+across the 32 proof modules (`CoreDefinitions.lean`, `IntervalArithmetic.lean`,
 `GeneratedCertificates.lean`, `KrawczykAndCurvatureBridge.lean`, `S2BesselAndSturm.lean`,
 `S2GreenAndSpectral.lean`, `S2AnalyticBifurcation.lean`, `S3SchurAndBanachCAP.lean`,
 `S3CAP3AndCAP5Bridge.lean`, `S4WeightedBanachAndDiskWitness.lean`,
@@ -44,8 +44,10 @@ across the 29 proof modules (`CoreDefinitions.lean`, `IntervalArithmetic.lean`,
 `S4Target7FreeBoundaryAndBlowup.lean`, `S4HighDimSpectralAndPohozaev.lean`,
 `S4Target5ComplexLaplaceAndWilliams.lean`, `S4Target7C2FlatnessAndLiouville.lean`,
 `S4CAP3ConcreteMatrixAndBlockSchur.lean`, `S4CubicSchifferOperatorAndZ2.lean`,
-`S4RigidityAndNonexistence.lean`, `S4AllDimBallWitness.lean`, and
-`S4SpectralFloorsD4D5AndD1.lean`).
+`S4RigidityAndNonexistence.lean`, `S4AllDimBallWitness.lean`,
+`S4SpectralFloorsD4D5AndD1.lean`, `S4NoetherBorderedAndD1Symmetry.lean`,
+`S4CornerObstructionAndWeissMonotonicity.lean`, and
+`S4Target5FourierInversionAndBifurcation.lean`).
 `SolutionSpecCheck.lean` acts as a strict definitional comparator asserting that Target 6 plus
 every solved Part II theorem matches its challenge specification identically.
 -/
@@ -967,5 +969,148 @@ def Spec_CourantOddSectorFinrankLeOne : Prop :=
     ∀ {V : Submodule ℝ (α → ℝ)},
       (∀ h ∈ V, h ≠ 0 → ∃ j : J, (∀ x ∈ U j, h x ≠ 0) ∧ (∀ x ∉ U j, h x = 0)) →
       Module.finrank ℝ V ≤ 1
+
+def Spec_G3D1UnconstrainedRigidityCert : Prop :=
+  g3_d1_rig_dv_ball_hi_rat < g3_d1_rig_delta_v_even_lo_rat ∧
+  g3_d1_rig_dv_ball_hi_rat < g3_d1_rig_delta_v_cluster_lo_rat ∧
+  0 < g3_d1_rig_spd_neg_lo_rat ∧
+  0 < g3_d1_rig_spd_pos_lo_rat ∧
+  0 < g3_d1_rig_lambda_odd3_interval.lo ∧
+  g3_d1_rig_lambda_odd3_interval.hi < g3_d1_rig_tau_hi_star_rat ∧
+  g3_d1_rig_rho3_hi_rat < g3_d1_rig_tau3_interval.lo ∧
+  (99 : ℚ) < g3_d1_rig_kb_margin_lo_rat ∧
+  (296 : ℕ) - 131 - 162 = 3 ∧
+  (1 : ℕ) + 2 = 3
+
+def Spec_NoetherPointwiseDivergenceIdentity : Prop :=
+  ∀ {d : ℕ} (v : Euc d) (A : Euc d →L[ℝ] Euc d),
+    (∀ x y : Euc d, ⟪A x, y⟫ = -⟪x, A y⟫) →
+    ∀ {u : Euc d → ℝ} {x : Euc d}, ContDiffAt ℝ 2 u x → ∀ μ : ℝ,
+      let K : Euc d → Euc d := fun y => v + A y
+      let Ku : Euc d → ℝ := fun y => fderiv ℝ u y (K y)
+      let gradU : Euc d → Euc d := fun y =>
+        (WithLp.equiv 2 (Fin d → ℝ)).symm fun j => fderiv ℝ u y (EuclideanSpace.single j (1 : ℝ))
+      let flux : Euc d → Euc d := fun y =>
+        (Ku y) • gradU y + ((1 / 2 : ℝ) * (μ * (u y ^ 2 - 1) - ‖fderiv ℝ u y‖ ^ 2)) • K y
+      (laplacian u x + μ * u x) * Ku x =
+        ∑ j : Fin d, fderiv ℝ (fun y => flux y j) x (EuclideanSpace.single j (1 : ℝ))
+
+def Spec_NoetherBorderedEliminationAllDim : Prop :=
+  ∀ {d m : ℕ} {Ω : Set (Euc d)}, IsOpen Ω → Bornology.IsBounded Ω →
+    ∀ (v : Fin m → Euc d) (A : Fin m → (Euc d →L[ℝ] Euc d)),
+      (∀ ℓ : Fin m, ∀ x y : Euc d, ⟪A ℓ x, y⟫ = -⟪x, A ℓ y⟫) →
+      ∀ (χ : Fin m → Euc d → ℝ) (lam : Fin m → ℝ) {u : Euc d → ℝ} {μ : ℝ},
+        0 < μ →
+        ContDiffOn ℝ 2 u (closure Ω) →
+        (∀ x ∈ Ω, -(laplacian u x) - μ * u x + ∑ j : Fin m, lam j * χ j x = 0) →
+        (∀ x ∈ frontier Ω, u x = 1) →
+        (∀ x ∈ frontier Ω, HasFDerivWithinAt u (0 : Euc d →L[ℝ] ℝ) (closure Ω) x) →
+        (∀ ℓ j : Fin m,
+          IntegrableOn (fun x => χ j x * fderiv ℝ u x (v ℓ + A ℓ x)) Ω volume) →
+        Matrix.det (fun ℓ j : Fin m => ∫ x in Ω, χ j x * fderiv ℝ u x (v ℓ + A ℓ x)) ≠ 0 →
+        (∀ j : Fin m, lam j = 0) ∧ IsSchifferOverdetermined Ω u μ
+
+def Spec_SymmetryGroupEqD1OfCoprimeMoments : Prop :=
+  ∀ {Ω : Set (Euc 2)}, Bornology.IsBounded Ω → 0 < (volume Ω).toReal →
+    let M : ℕ → ℂ := fun n => ∫ x in Ω, (complexToEuc2.symm x) ^ n
+    M 1 = 0 →
+    (∃ r : RigidMotion 2,
+      (∀ x : Euc 2, r.apply x = (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![x 0, -x 1]) ∧
+      r.image Ω = Ω ∧
+      ∀ {n₁ n₂ : ℕ}, Nat.Coprime n₁ n₂ → M n₁ ≠ 0 → M n₂ ≠ 0 →
+        RigidMotion.id 2 ∈ SymmetryGroup Ω ∧
+        r ∈ SymmetryGroup Ω ∧
+        ∀ σ ∈ SymmetryGroup Ω, σ = RigidMotion.id 2 ∨ σ = r) ∨
+    (¬ ∀ x : Euc 2, x ∈ Ω ↔ (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![x 0, -x 1] ∈ Ω)
+
+def Spec_NoSchifferConvexWithCorner : Prop :=
+  ∀ {d : ℕ} {Ω : Set (Euc d)}, IsOpen Ω → Ω.Nonempty → Convex ℝ Ω →
+    ∀ {p : Euc d}, p ∈ frontier Ω → ∀ {δ : ℝ}, 0 < δ →
+      ∀ {v : Fin d → Euc d}, LinearIndependent ℝ v →
+        (∀ i : Fin d, ∀ t ∈ Set.Ioo (0 : ℝ) δ, p + t • v i ∈ frontier Ω) →
+        ¬ ∃ (u : Euc d → ℝ) (μ : ℝ), IsSchifferOverdetermined Ω u μ ∧ ContDiffAt ℝ 2 u p
+
+def Spec_SimplexNoSchifferSmoothAtVertex : Prop :=
+  ∀ {d : ℕ}, 2 ≤ d →
+    ¬ ∃ (u : Euc d → ℝ) (μ : ℝ),
+      IsSchifferOverdetermined {x : Euc d | (∀ i : Fin d, 0 < x i) ∧ ∑ i : Fin d, x i < 1} u μ ∧
+      ContDiffAt ℝ 2 u 0
+
+def Spec_WeissRadialDerivAndMonotonicity : Prop :=
+  (∀ {d : ℕ} {v : Euc d → ℝ} {y : Euc d} {r : ℝ}, r ≠ 0 → DifferentiableAt ℝ v (r • y) →
+    let rescale : ℝ → Euc d → ℝ := fun s z => v (s • z) / s ^ 2
+    deriv (fun s : ℝ => rescale s y) r = (fderiv ℝ (rescale r) y y - 2 * rescale r y) / r ∧
+    (deriv (fun s : ℝ => rescale s y) r = 0 ↔ fderiv ℝ v (r • y) (r • y) = 2 * v (r • y))) ∧
+  (∀ {d : ℕ} {v : Euc d → ℝ} {y : Euc d} {r : ℝ}, 0 < r → ContDiffAt ℝ 2 v (r • y) →
+    laplacian v (r • y) = -1 →
+    let rescale : ℝ → Euc d → ℝ := fun s z => v (s • z) / s ^ 2
+    let u_r : ℝ := (fderiv ℝ (rescale r) y y - 2 * rescale r y) / r
+    2 * u_r * fderiv ℝ (rescale r) y y - deriv (fun s : ℝ => 2 * (rescale s y) ^ 2) r =
+      (2 / r) * (fderiv ℝ (rescale r) y y - 2 * rescale r y) ^ 2 ∧
+    0 ≤ (2 / r) * (fderiv ℝ (rescale r) y y - 2 * rescale r y) ^ 2)
+
+def Spec_CKS2HomogHalfSpaceClassification2D : Prop :=
+  ∀ {n : Euc 2}, ‖n‖ = 1 → ∀ {v : Euc 2 → ℝ},
+    ContDiff ℝ 1 v →
+    (∀ t : ℝ, 0 < t → ∀ x : Euc 2, v (t • x) = t ^ 2 * v x) →
+    (∀ x : Euc 2, ⟪n, x⟫ ≤ 0 → v x = 0) →
+    ContDiffOn ℝ 2 v {x : Euc 2 | 0 < ⟪n, x⟫} →
+    (∀ x : Euc 2, 0 < ⟪n, x⟫ → laplacian v x = -1) →
+    ∀ x : Euc 2, v x = -(1 / 2 : ℝ) * (max (0 : ℝ) ⟪n, x⟫) ^ 2
+
+def Spec_Target5ReverseOfFourierQuotientC2Domain : Prop :=
+  ∀ {d : ℕ}, 1 ≤ d → ∀ {Ω : Set (Euc d)}, IsC2Domain Ω →
+    ∀ {μ : ℂ} {g : Euc d → ℂ},
+      let v : Euc d → ℂ := fun x =>
+        ((2 * Real.pi) ^ (-(d : ℝ)) : ℝ) •
+          ∫ ξ : Euc d, Complex.exp (Complex.I * (⟪ξ, x⟫ : ℂ)) * g ξ
+      Integrable g volume →
+      Integrable (fun ξ : Euc d => ‖ξ‖ * ‖g ξ‖) volume →
+      Integrable (fun ξ : Euc d => ‖ξ‖ ^ 2 * ‖g ξ‖) volume →
+      (∀ ξ : Euc d, (μ - ((‖ξ‖ ^ 2 : ℝ) : ℂ)) * g ξ = -fourierChar Ω ξ) →
+      (∀ x ∉ closure Ω, v x = 0) →
+      μ.im = 0 ∧ 0 < μ.re ∧ IsSchifferOverdetermined Ω (fun x => 1 + μ.re * (v x).re) μ.re
+
+def Spec_BanachLyapunovSchmidtReduction : Prop :=
+  ∀ {E G : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    [NormedAddCommGroup G] [NormedSpace ℝ G] [CompleteSpace G]
+    (P : E →L[ℝ] E), P.comp P = P →
+    ∀ (Q : G →L[ℝ] G), Q.comp Q = Q →
+    ∀ (F : E × ℝ → G) (L : E →L[ℝ] G)
+      (L_W : LinearMap.ker P.toLinearMap ≃L[ℝ] LinearMap.range Q.toLinearMap),
+      (∀ k : LinearMap.range P.toLinearMap, L k.1 = 0) →
+      (∀ w : LinearMap.ker P.toLinearMap, (L_W w : G) = L w.1) →
+      ∀ (lam₀ δ r κ_u κ_lam : ℝ),
+        0 ≤ δ → 0 ≤ r → 0 ≤ κ_u → 0 ≤ κ_lam →
+        F (0, lam₀) = 0 →
+        (∀ u₁ ∈ Metric.closedBall (0 : E) (δ + r), ∀ u₂ ∈ Metric.closedBall (0 : E) (δ + r),
+          ∀ lam ∈ Metric.closedBall lam₀ δ,
+            ‖(F (u₁, lam) - L u₁) - (F (u₂, lam) - L u₂)‖ ≤ κ_u * ‖u₁ - u₂‖) →
+        (∀ u ∈ Metric.closedBall (0 : E) (δ + r),
+          ∀ lam₁ ∈ Metric.closedBall lam₀ δ, ∀ lam₂ ∈ Metric.closedBall lam₀ δ,
+            ‖F (u, lam₁) - F (u, lam₂)‖ ≤ κ_lam * |lam₁ - lam₂|) →
+        ‖L_W.symm.toContinuousLinearMap‖ * (‖Q‖ * κ_u) < 1 →
+        ‖L_W.symm.toContinuousLinearMap‖ * (‖Q‖ * (κ_u + κ_lam)) * δ ≤
+          (1 - ‖L_W.symm.toContinuousLinearMap‖ * (‖Q‖ * κ_u)) * r →
+        let K := LinearMap.range P.toLinearMap
+        let W := LinearMap.ker P.toLinearMap
+        ∃ wStar : K × ℝ → W,
+          wStar (0, lam₀) = 0 ∧
+          (∀ kl ∈ Metric.closedBall ((0 : K), lam₀) δ,
+            (∃ w ∈ Metric.closedBall (0 : W) r, F (kl.1.1 + w.1, kl.2) = 0) ↔
+              (ContinuousLinearMap.id ℝ G - Q) (F (kl.1.1 + (wStar kl).1, kl.2)) = 0)
+
+def Spec_BesselJODEAllOrder : Prop :=
+  ∀ (n : ℕ) (x : ℝ),
+    x ^ 2 * deriv (deriv (besselJ n)) x +
+      x * deriv (besselJ n) x +
+      (x ^ 2 - (n : ℝ) ^ 2) * besselJ n x = 0
+
+def Spec_BesselJZerosInterlace : Prop :=
+  (∀ (n : ℕ) {a b : ℝ}, 0 < a → a < b → besselJ n a = 0 → besselJ n b = 0 →
+    ∃ c ∈ Set.Ioo a b, besselJ (n + 1) c = 0) ∧
+  (∀ (n : ℕ) {a b : ℝ}, 0 < a → a < b → besselJ (n + 1) a = 0 → besselJ (n + 1) b = 0 →
+    ∃ c ∈ Set.Ioo a b, besselJ n c = 0)
 
 end PompeiuMathlib.ChallengeSpecs

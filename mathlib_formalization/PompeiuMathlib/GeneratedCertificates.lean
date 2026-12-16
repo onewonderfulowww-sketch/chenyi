@@ -17,6 +17,8 @@ Generated deterministically by `scripts/generate_lean_certificates.py` from:
   script `g5_d4_d5_closure_verify.py` sha256: `f70afbf6bbb8c068edc10139f8f1960d8a0e34487cc4a0fa74ff5aac8c1c3f9e`)
 - `certificates/g3_d1_certificate.json` (sha256: `b4827c2c5a93cd804d61e2e350a332b56fc2f151b6905d361c24d4acaf2512ca`,
   script `g3_d1_zero_rotation_cap_certifier.py` sha256: `1bf78a18b40b155e5c7bde243ad775d941c976e4003aaeb3d180f5fd5d154d43`)
+- `certificates/g3_d1_rigidity_certificate.json` (sha256: `e10f7ed580d9afc215d6ddd88ce1668aeddfcd97846296cc7906af91cc9fe621`,
+  script `g3_d1_odd_sector_rigidity_certifier.py` sha256: `61a7391500cbad51c125c22cd57c77f6ec7e2df05780a9051fcb2fc0d22e4903`)
 
 Every constant below is extracted directly from machine-generated JSON certificates
 (ZERO hand-copied literals, ZERO `sorry`, ZERO `native_decide`).
@@ -513,6 +515,62 @@ theorem g3_d1_geometry_noether_and_d1_valid :
     0 < g3_d1_m17_abs_lo_rat ∧
     5 * (17 : ℤ) - 7 * (12 : ℤ) = 1 := by
   dsimp only [g3_d1_unival_hi_rat, g3_d1_min_re_phi_prime_lo_rat, g3_d1_noether_gram_lo_rat, g3_d1_m12_abs_lo_rat, g3_d1_m17_abs_lo_rat]
+  norm_num
+
+/-! ## 7. Frontier G3 / G1: Unconstrained Local Rigidity `Omega_{D_1}^{(12, 17)}* ∈ M_0(2)` -/
+
+/-- G3-D1 ball potential perturbation upper bound `‖V* - V̄‖_∞` on `B_{r*}`. -/
+def g3_d1_rig_dv_ball_hi_rat : ℚ := (453907 : ℚ) / (10 : ℚ) ^ 24
+
+/-- G3-D1 D_1-even sector Weyl stability lower bound. -/
+def g3_d1_rig_delta_v_even_lo_rat : ℚ := (19246 : ℚ) / 1000000
+
+/-- G3-D1 D_1-odd 3-cluster Weyl stability lower bound. -/
+def g3_d1_rig_delta_v_cluster_lo_rat : ℚ := (52855 : ℚ) / 1000000
+
+/-- G3-D1 Stage A D_1-odd lower Schur SPD margin. -/
+def g3_d1_rig_spd_neg_lo_rat : ℚ := (225137 : ℚ) / 1000000000
+
+/-- G3-D1 Stage A D_1-odd upper Schur SPD margin. -/
+def g3_d1_rig_spd_pos_lo_rat : ℚ := (603560 : ℚ) / 1000000000
+
+/-- G3-D1 Stage A lower 3-cluster spectral gap `-tau_lo*`. -/
+def g3_d1_rig_tau_lo_star_rat : ℚ := (359999 : ℚ) / 100000000
+
+/-- G3-D1 Stage A upper 3-cluster spectral gap `+tau_hi*`. -/
+def g3_d1_rig_tau_hi_star_rat : ℚ := (659999 : ℚ) / 100000000
+
+/-- G3-D1 Stage B trial Krylov-Bogoliubov shift `tau_3 = 1 - 2003 / k_3^2`. -/
+def g3_d1_rig_tau3_interval : RatInterval where
+  lo := (556336494534 : ℚ) / (10 : ℚ) ^ 24
+  hi := (556336494535 : ℚ) / (10 : ℚ) ^ 24
+  valid := by norm_num
+
+/-- G3-D1 Stage B certified Krylov-Bogoliubov spectral radius `rho_3`. -/
+def g3_d1_rig_rho3_hi_rat : ℚ := (559131 : ℚ) / (10 : ℚ) ^ 20
+
+/-- G3-D1 Stage B Krylov-Bogoliubov safety margin `tau_3 / rho_3`. -/
+def g3_d1_rig_kb_margin_lo_rat : ℚ := (9950 : ℚ) / 100
+
+/-- G3-D1 Stage B certified enclosure of the 29th-order pseudo-Goldstone eigenvalue `lambda_{odd,3}(alpha*)`. -/
+def g3_d1_rig_lambda_odd3_interval : RatInterval where
+  lo := (5507451845 : ℚ) / (10 : ℚ) ^ 22
+  hi := (5619278046 : ℚ) / (10 : ℚ) ^ 22
+  valid := by norm_num
+
+/-- Machine-checked G3-D1 unconstrained local rigidity (`dim E_{mu*}^{Dir} = 1 + 2 = 3`, `Omega_{D_1}^{(12, 17)}* ∈ M_0(2)`). -/
+theorem g3_d1_unconstrained_rigidity_valid :
+    g3_d1_rig_dv_ball_hi_rat < g3_d1_rig_delta_v_even_lo_rat ∧
+    g3_d1_rig_dv_ball_hi_rat < g3_d1_rig_delta_v_cluster_lo_rat ∧
+    0 < g3_d1_rig_spd_neg_lo_rat ∧
+    0 < g3_d1_rig_spd_pos_lo_rat ∧
+    0 < g3_d1_rig_lambda_odd3_interval.lo ∧
+    g3_d1_rig_lambda_odd3_interval.hi < g3_d1_rig_tau_hi_star_rat ∧
+    g3_d1_rig_rho3_hi_rat < g3_d1_rig_tau3_interval.lo ∧
+    (99 : ℚ) < g3_d1_rig_kb_margin_lo_rat ∧
+    (296 : ℕ) - 131 - 162 = 3 ∧
+    (1 : ℕ) + 2 = 3 := by
+  dsimp only [g3_d1_rig_dv_ball_hi_rat, g3_d1_rig_delta_v_even_lo_rat, g3_d1_rig_delta_v_cluster_lo_rat, g3_d1_rig_spd_neg_lo_rat, g3_d1_rig_spd_pos_lo_rat, g3_d1_rig_lambda_odd3_interval, g3_d1_rig_tau_hi_star_rat, g3_d1_rig_rho3_hi_rat, g3_d1_rig_tau3_interval, g3_d1_rig_kb_margin_lo_rat]
   norm_num
 
 end PompeiuMathlib

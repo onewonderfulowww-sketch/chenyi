@@ -10,9 +10,9 @@ permissions:
 
 jobs:
   cap-core-certifiers:
-    name: Core CAP Certifiers (G5, G5-d4d5, F3, CAP-3, CAP-5, G3-D1) + Negative Tests + Cert Sync
+    name: Core CAP Certifiers (G5, G5-d4d5, F3, CAP-3, CAP-5, G3-D1, G3-D1-Rigidity) + Negative Tests + Cert Sync
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
 
     steps:
       - name: Checkout repository
@@ -75,6 +75,12 @@ jobs:
           set -o pipefail
           timeout 1500 python cap_certifiers/g3_d1_zero_rotation_cap_certifier.py --cert-out nightly_artifacts/certificates/g3_d1_certificate.json 2>&1 | tee nightly_artifacts/logs/g3_d1.log
           python scripts/compare_certificates.py certificates/g3_d1_certificate.json nightly_artifacts/certificates/g3_d1_certificate.json 2>&1 | tee nightly_artifacts/logs/g3_d1_compare.log
+
+      - name: Run G3-D1 odd-sector unconstrained rigidity certifier (M_0(2)) and compare against committed certificate
+        run: |
+          set -o pipefail
+          timeout 1200 python cap_certifiers/g3_d1_odd_sector_rigidity_certifier.py --cert-out nightly_artifacts/certificates/g3_d1_rigidity_certificate.json 2>&1 | tee nightly_artifacts/logs/g3_d1_rigidity.log
+          python scripts/compare_certificates.py certificates/g3_d1_rigidity_certificate.json nightly_artifacts/certificates/g3_d1_rigidity_certificate.json 2>&1 | tee nightly_artifacts/logs/g3_d1_rigidity_compare.log
 
       - name: Verify committed certificates, batch value parity, and Lean GeneratedCertificates.lean sync
         run: |
