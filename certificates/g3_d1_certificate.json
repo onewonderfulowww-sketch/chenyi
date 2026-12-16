@@ -1,0 +1,152 @@
+{
+  "certificate": {
+    "Y0": {
+      "den": 200000000000000000000000000,
+      "num": 71
+    },
+    "Z0": {
+      "den": 1000000,
+      "num": 142764
+    },
+    "Z01": {
+      "den": 5000,
+      "num": 3123
+    },
+    "Z1": {
+      "den": 1000000,
+      "num": 481749
+    },
+    "Z2": {
+      "den": 1,
+      "num": 25300000000000000000
+    },
+    "area_interval": {
+      "hi_den": 1000000000000,
+      "hi_num": 3142007623098,
+      "lo_den": 1000000000000,
+      "lo_num": 3142007623097
+    },
+    "bezout_witness": {
+      "n1": 12,
+      "n2": 17,
+      "u": -7,
+      "v": 5
+    },
+    "c_inv_hi": {
+      "den": 10000,
+      "num": 3004718
+    },
+    "c_ld_hi": {
+      "den": 10000,
+      "num": 4590850
+    },
+    "centroid_interval": {
+      "hi_den": 1000000000000,
+      "hi_num": -167,
+      "lo_den": 1000000000000,
+      "lo_num": -168
+    },
+    "delta_m_bordered": {
+      "hi_den": 100000000,
+      "hi_num": 332811,
+      "lo_den": 100000000,
+      "lo_num": 332809
+    },
+    "k_star_interval": {
+      "hi_den": 1000000000000,
+      "hi_num": 44740159190425,
+      "lo_den": 1000000000000,
+      "lo_num": 44740159190424
+    },
+    "m12_abs_lo": {
+      "den": 1000000,
+      "num": 19651
+    },
+    "m12_interval": {
+      "hi_den": 1000000000000,
+      "hi_num": 19651537929,
+      "lo_den": 1000000000000,
+      "lo_num": 19651537928
+    },
+    "m17_abs_lo": {
+      "den": 1000000,
+      "num": 10007
+    },
+    "m17_interval": {
+      "hi_den": 1000000000000,
+      "hi_num": 10007604312,
+      "lo_den": 1000000000000,
+      "lo_num": 10007604311
+    },
+    "m1_idx": 14,
+    "m_a": 480,
+    "m_c": 861,
+    "min_re_phi_prime_lo": {
+      "den": 100000000,
+      "num": 84207713
+    },
+    "mu0_int": 2003,
+    "mu_star_interval": {
+      "hi_den": 1000000000000,
+      "hi_num": 2001681844384498,
+      "lo_den": 1000000000000,
+      "lo_num": 2001681844384497
+    },
+    "n0": 120,
+    "n_window_modes": 305,
+    "noether_gram_lo": {
+      "den": 100,
+      "num": 244745
+    },
+    "nu": {
+      "hi_den": 1000000,
+      "hi_num": 1001501,
+      "lo_den": 1000000,
+      "lo_num": 1001499
+    },
+    "p_a": 240,
+    "p_dim": 1800,
+    "r_star": {
+      "den": 10000000000000000000000,
+      "exp10": -22,
+      "num": 1
+    },
+    "spd_neg_lo": {
+      "den": 1000000000,
+      "num": 485925
+    },
+    "spd_pos_lo": {
+      "den": 1000000000,
+      "num": 174436
+    },
+    "symmetry_group": "D_1",
+    "unival_hi": {
+      "den": 100000,
+      "num": 21546
+    },
+    "v_max_hi": {
+      "den": 1000000,
+      "num": 2571528879
+    },
+    "v_min_lo": {
+      "den": 1000000,
+      "num": 1419195799
+    },
+    "window_j_minus": 30,
+    "window_j_plus": 58
+  },
+  "metadata": {
+    "mpmath_version": "1.3.0",
+    "numpy_version": "2.5.4",
+    "platform_machine": "AMD64",
+    "platform_system": "Windows",
+    "python_major_minor": "3.14",
+    "python_version": "3.14.7",
+    "scipy_version": "1.18.1",
+    "script_name": "g3_d1_zero_rotation_cap_certifier.py",
+    "script_sha256": "1bf78a18b40b155e5c7bde243ad775d941c976e4003aaeb3d180f5fd5d154d43",
+    "seed": 0,
+    "sympy_version": "1.14.0"
+  },
+  "schema_version": "1.0"
+}

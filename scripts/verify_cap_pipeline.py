@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Verify repository-wide CAP reproducibility pipeline:
-  1. Checks all 18 Python CAP/verification scripts (plus cert_utils.py) exist in
+  1. Checks all 20 Python CAP/verification scripts (plus cert_utils.py) exist in
      cap_certifiers/ and parse cleanly (AST + Python 3.11 compatibility).
   2. Checks for accidental personal absolute paths in cap_certifiers/, scripts/, tests/.
   3. Cross-checks exact rational/integer inequalities in Pompeiu_Complete_Formalization.lean
@@ -31,9 +31,11 @@ GEN_CERT_SCRIPT = ROOT / "scripts" / "generate_lean_certificates.py"
 
 CORE_CERTIFICATES = [
     ("g5_certificate.json", "g5_spectral_floors_verify.py"),
+    ("g5_d4_d5_certificate.json", "g5_d4_d5_closure_verify.py"),
     ("cap3_certificate.json", "cap3_d10_rigorous_certifier.py"),
     ("cap5_certificate.json", "cap5_convex_2d_rigorous_certifier.py"),
     ("f3_certificate.json", "f3_infinite_families_scaling.py"),
+    ("g3_d1_certificate.json", "g3_d1_zero_rotation_cap_certifier.py"),
 ]
 
 REQUIRED_SCRIPTS = [
@@ -44,6 +46,7 @@ REQUIRED_SCRIPTS = [
     "cap5_convex_2d_rigorous_certifier.py",
     "g1_g2_cap5b_92irrep_certifier.py",
     "g3_cap7_chiral_certifier.py",
+    "g3_d1_zero_rotation_cap_certifier.py",
     "b1a_spectral_bifurcation_atlas.py",
     "b1b_shape_functionals_verify.py",
     "b2a_distributions_and_fractals.py",
@@ -54,6 +57,7 @@ REQUIRED_SCRIPTS = [
     "f5_noneuclidean_final_closures.py",
     "g4_g7_cusps_regularity_verify.py",
     "g5_spectral_floors_verify.py",
+    "g5_d4_d5_closure_verify.py",
     "g6_higher_rank_non_k_inv_verify.py",
 ]
 
@@ -126,6 +130,22 @@ def check_key_rational_invariants() -> list[str]:
     det_e_lo = Fraction(43211091, 10**8)
     if not (det_e_lo > Fraction(43, 100)):
         errors.append("G3.4 Noether-Gram bound check failed")
+
+    # G3-D1 zero-rotation CAP-7 radii polynomial & Bezout witness
+    d1_y0 = Fraction(71, 2 * 10**26)
+    d1_z0 = Fraction(142764, 10**6)
+    d1_z1 = Fraction(481749, 10**6)
+    d1_z01 = Fraction(3123, 5000)
+    d1_z2 = Fraction(253 * 10**17, 1)
+    d1_r = Fraction(1, 10**22)
+    if not (d1_z0 + d1_z1 <= d1_z01 < 1):
+        errors.append("G3-D1 Z0+Z1 <= Z01 < 1 check failed")
+    if not (d1_y0 + (d1_z01 - 1) * d1_r + d1_z2 * d1_r * d1_r < 0):
+        errors.append("G3-D1 radii polynomial check failed")
+    if not (d1_z01 + 2 * d1_z2 * d1_r < 1):
+        errors.append("G3-D1 contraction check failed")
+    if not (5 * 17 - 7 * 12 == 1):
+        errors.append("G3-D1 Bezout witness failed")
 
     # Verify Lean file actually contains these flagship rational numerator constants
     lean_src = LEAN_FILE.read_text(encoding="utf-8")

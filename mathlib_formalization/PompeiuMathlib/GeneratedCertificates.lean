@@ -13,6 +13,10 @@ Generated deterministically by `scripts/generate_lean_certificates.py` from:
   script `f3_infinite_families_scaling.py` sha256: `8149425ed64c2daf28d29ca1ece4c02525b3b46c6ea875bbb278d4d24a41046f`)
 - `certificates/g5_certificate.json` (sha256: `4107560ca775003d19bdb7980a82bbcda51c381b2dddf7edc588b51821de841d`,
   script `g5_spectral_floors_verify.py` sha256: `6fa71c45f483cc06923cb83c6878da35386cbc1a17978239a48b07748b581cb1`)
+- `certificates/g5_d4_d5_certificate.json` (sha256: `91d4f4cb53a73360725e7fe98530c355b0f995e8d6e1831c59526a6e343a9c8f`,
+  script `g5_d4_d5_closure_verify.py` sha256: `f70afbf6bbb8c068edc10139f8f1960d8a0e34487cc4a0fa74ff5aac8c1c3f9e`)
+- `certificates/g3_d1_certificate.json` (sha256: `b4827c2c5a93cd804d61e2e350a332b56fc2f151b6905d361c24d4acaf2512ca`,
+  script `g3_d1_zero_rotation_cap_certifier.py` sha256: `1bf78a18b40b155e5c7bde243ad775d941c976e4003aaeb3d180f5fd5d154d43`)
 
 Every constant below is extracted directly from machine-generated JSON certificates
 (ZERO hand-copied literals, ZERO `sorry`, ZERO `native_decide`).
@@ -401,6 +405,114 @@ theorem f3_subthreshold_invariants_valid :
     0 < f3_ivt_lo_rat ∧
     f3_ivt_hi_rat < 0 := by
   dsimp only [f3_gamma_lo_rat, f3_gamma_hi_rat, f3_hankel_leading_cert, f3_gap_s2_rat, f3_c3_min_rat, f3_ivt_lo_rat, f3_ivt_hi_rat]
+  norm_num
+
+/-! ## 5. Frontier G5 Wave-9D/10B (`d=4`, `d=5`, `D_1/C_2` Spectral Floor Closure) -/
+
+/-- G5 d=5 5D Cartesian FD verification max relative error upper bound. -/
+def g5_d5_max_rel_err_ub_rat : ℚ := (39 : ℚ) / 100000000000
+
+/-- G5 d=5 rotational potential gap matrix minimum eigenvalue lower bound. -/
+def g5_d5_min_diff_eig_lo_rat : ℚ := (4514 : ℚ) / 10000
+
+/-- G5 d=4 4D torus quadrature max weight-drop deficit relative error upper bound. -/
+def g5_d4_max_deficit_rel_err_ub_rat : ℚ := (12 : ℚ) / 100000000000
+
+/-- G5 d=4 (p=1,q=1) non-convex torus strict Rayleigh drop lower bound. -/
+def g5_d4_rayleigh_drop_p1q1_lo_rat : ℚ := (9064 : ℚ) / 10000
+
+/-- G5 d=4 (p=2,q=3) non-convex torus strict Rayleigh drop lower bound. -/
+def g5_d4_rayleigh_drop_p2q3_lo_rat : ℚ := (9553 : ℚ) / 10000
+
+/-- G5 d=4 (p=1,q=4) non-convex torus strict Rayleigh drop lower bound. -/
+def g5_d4_rayleigh_drop_p1q4_lo_rat : ℚ := (9681 : ℚ) / 10000
+
+/-- Machine-checked G5 d=4/d=5 numerical verification error and positivity margins. -/
+theorem g5_d4_d5_closure_valid :
+    g5_d5_max_rel_err_ub_rat < (1 : ℚ) / 10 ^ 8 ∧
+    0 < g5_d5_min_diff_eig_lo_rat ∧
+    g5_d4_max_deficit_rel_err_ub_rat < (1 : ℚ) / 10 ^ 8 ∧
+    0 < g5_d4_rayleigh_drop_p1q1_lo_rat ∧
+    0 < g5_d4_rayleigh_drop_p2q3_lo_rat ∧
+    0 < g5_d4_rayleigh_drop_p1q4_lo_rat := by
+  dsimp only [g5_d5_max_rel_err_ub_rat, g5_d5_min_diff_eig_lo_rat, g5_d4_max_deficit_rel_err_ub_rat, g5_d4_rayleigh_drop_p1q1_lo_rat, g5_d4_rayleigh_drop_p2q3_lo_rat, g5_d4_rayleigh_drop_p1q4_lo_rat]
+  norm_num
+
+/-! ## 6. Frontier G3 / CAP-7(`D_1`) Zero-Rotation Planar Counterexample `Omega_{D_1}^{(12, 17)}*` -/
+
+/-- G3-D1 certified Banach ball contraction radius `r*`. -/
+def g3_d1_r_star : ℚ := (1 : ℚ) / (10 : ℚ) ^ 22
+
+/-- G3-D1 certified residual bound `Y_0`. -/
+def g3_d1_Y0 : ℚ := (71 : ℚ) / 200000000000000000000000000
+
+/-- G3-D1 certified finite defect bound `Z_0`. -/
+def g3_d1_Z0 : ℚ := (142764 : ℚ) / 1000000
+
+/-- G3-D1 certified linear tail defect bound `Z_1`. -/
+def g3_d1_Z1 : ℚ := (481749 : ℚ) / 1000000
+
+/-- G3-D1 certified combined linear contraction defect `Z_0 + Z_1 <= Z01`. -/
+def g3_d1_Z01 : ℚ := (3123 : ℚ) / 5000
+
+/-- G3-D1 certified quadratic Lipschitz bound `Z_2`. -/
+def g3_d1_Z2 : ℚ := (253 : ℚ) * (10 : ℚ) ^ 17
+
+/-- G3-D1 certified normalized wavenumber `k*`. -/
+def g3_d1_k_star_interval : RatInterval where
+  lo := (44740159190424 : ℚ) / (10 : ℚ) ^ 12
+  hi := (44740159190425 : ℚ) / (10 : ℚ) ^ 12
+  valid := by norm_num
+
+/-- G3-D1 certified normalized eigenvalue `mu* = (k*)^2`. -/
+def g3_d1_mu_star_interval : RatInterval where
+  lo := (2001681844384497 : ℚ) / (10 : ℚ) ^ 12
+  hi := (2001681844384498 : ℚ) / (10 : ℚ) ^ 12
+  valid := by norm_num
+
+/-- G3-D1 certified bordered resolvent bound `||M^{-1}||_{2->2} <= C_inv`. -/
+def g3_d1_c_inv_hi_rat : ℚ := (3004718 : ℚ) / 10000
+
+/-- G3-D1 certified weighted bordered resolvent bound `||M_d^{-1}|| <= C_Ld`. -/
+def g3_d1_c_ld_hi_rat : ℚ := (4590850 : ℚ) / 10000
+
+/-- G3-D1 global univalence bound `sup |Phi_hat*' - 1|`. -/
+def g3_d1_unival_hi_rat : ℚ := (21546 : ℚ) / 100000
+
+/-- G3-D1 global strict univalence lower bound `min Re(Phi*')`. -/
+def g3_d1_min_re_phi_prime_lo_rat : ℚ := (84207713 : ℚ) / 100000000
+
+/-- G3-D1 Theorem G3.4 Noether-Gram nondegeneracy lower bound `|<chi, U_x* o Phi*>|`. -/
+def g3_d1_noether_gram_lo_rat : ℚ := (244745 : ℚ) / 100
+
+/-- G3-D1 certified centered complex moment lower bound `|M_12(Omega*)|`. -/
+def g3_d1_m12_abs_lo_rat : ℚ := (19651 : ℚ) / 1000000
+
+/-- G3-D1 certified centered complex moment lower bound `|M_17(Omega*)|`. -/
+def g3_d1_m17_abs_lo_rat : ℚ := (10007 : ℚ) / 1000000
+
+/-- Machine-checked G3-D1 Form-2 Radii Polynomial inequality `p_2(r*) < 0`. -/
+theorem g3_d1_radii_poly_neg :
+    g3_d1_Y0 + (g3_d1_Z01 - 1) * g3_d1_r_star + g3_d1_Z2 * g3_d1_r_star * g3_d1_r_star < 0 := by
+  dsimp only [g3_d1_Y0, g3_d1_Z01, g3_d1_Z2, g3_d1_r_star]
+  norm_num
+
+/-- Machine-checked G3-D1 Banach contraction inequality `Z_0 + Z_1 <= Z01` and `Z01 + 2 Z_2 r* < 1`. -/
+theorem g3_d1_contraction_lt_one :
+    g3_d1_Z0 + g3_d1_Z1 ≤ g3_d1_Z01 ∧
+    g3_d1_Z01 + 2 * g3_d1_Z2 * g3_d1_r_star < 1 := by
+  dsimp only [g3_d1_Z0, g3_d1_Z1, g3_d1_Z01, g3_d1_Z2, g3_d1_r_star]
+  norm_num
+
+/-- Machine-checked G3-D1 univalence, Noether-Gram nondegeneracy, and coprime moments (`Sym(Omega*) = D_1`). -/
+theorem g3_d1_geometry_noether_and_d1_valid :
+    g3_d1_unival_hi_rat < 1 ∧
+    0 < g3_d1_min_re_phi_prime_lo_rat ∧
+    2447 < g3_d1_noether_gram_lo_rat ∧
+    0 < g3_d1_m12_abs_lo_rat ∧
+    0 < g3_d1_m17_abs_lo_rat ∧
+    5 * (17 : ℤ) - 7 * (12 : ℤ) = 1 := by
+  dsimp only [g3_d1_unival_hi_rat, g3_d1_min_re_phi_prime_lo_rat, g3_d1_noether_gram_lo_rat, g3_d1_m12_abs_lo_rat, g3_d1_m17_abs_lo_rat]
   norm_num
 
 end PompeiuMathlib

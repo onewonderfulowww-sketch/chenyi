@@ -1,0 +1,253 @@
+{
+  "certificate": {
+    "all_breakthroughs_verified": true,
+    "breakthrough_1_d5_so3_irred": {
+      "cartesian_5d_numerical": {
+        "fd_step": {
+          "den": 1000000,
+          "num": 1
+        },
+        "max_rel_err_threshold": {
+          "den": 100000000,
+          "num": 1
+        },
+        "max_rel_err_ub": {
+          "den": 100000000000,
+          "num": 39
+        },
+        "min_diff_matrix_eig_lo": {
+          "den": 10000,
+          "num": 4514
+        },
+        "num_test_matrices": 10,
+        "passed_threshold": true
+      },
+      "dimension": 5,
+      "spectral_indices": {
+        "beats_3d": true,
+        "dim_E_mu_lo": 12,
+        "dim_H": 3,
+        "dim_SO_d": 10,
+        "dim_V2": 5,
+        "dim_V2_K4": 2,
+        "dim_V3": 7,
+        "dim_V3_K4": 1,
+        "filonov_mu_index_strict_gt": 24,
+        "nd_mu_lo": 23,
+        "nd_mu_minus_lo": 11,
+        "target_3d_index": 15
+      },
+      "subgroup": "SO(3)_irred",
+      "symbolic_residuals_zero": {
+        "det_H_rot_2_eq_12_ab_bc_ca": true,
+        "det_V3I2_minus_H_rot_2_eq_12_ab_bc_ca": true,
+        "matrix_commutator_gram_eq_Mi": true,
+        "orbit_metric_frobenius": true,
+        "sos_identity_lean4_s3sq_eq_3": true,
+        "sos_identity_sqrt3": true,
+        "tensor3_commutator_weights_444": true,
+        "v2_harmonic_casimir_6_and_spec_04": true,
+        "v3_harmonic_and_weights_444": true,
+        "v3_trig_9_over_r2_sin2_3alpha": true
+      }
+    },
+    "breakthrough_2_d4_s1pq": {
+      "dimension": 4,
+      "goursat_so4_all_nontransitive_closed": [
+        {
+          "beats_or_equals_3d": true,
+          "dim_E_mu_lo": 10,
+          "dim_H": 0,
+          "filonov_mu_index_strict_gt": 12,
+          "nd_mu_minus_lo": 1,
+          "subgroup": "{I}"
+        },
+        {
+          "beats_or_equals_3d": true,
+          "dim_E_mu_lo": 9,
+          "dim_H": 1,
+          "filonov_mu_index_strict_gt": 13,
+          "nd_mu_minus_lo": 3,
+          "subgroup": "SO(2)x{I_2}"
+        },
+        {
+          "beats_or_equals_3d": true,
+          "dim_E_mu_lo": 9,
+          "dim_H": 1,
+          "filonov_mu_index_strict_gt": 13,
+          "nd_mu_minus_lo": 3,
+          "subgroup": "S^1_{p,q} (p,q>=1)"
+        },
+        {
+          "beats_or_equals_3d": true,
+          "dim_E_mu_lo": 8,
+          "dim_H": 2,
+          "filonov_mu_index_strict_gt": 12,
+          "nd_mu_minus_lo": 3,
+          "subgroup": "T^2 = SO(2)xSO(2)"
+        },
+        {
+          "beats_or_equals_3d": true,
+          "dim_E_mu_lo": 7,
+          "dim_H": 3,
+          "filonov_mu_index_strict_gt": 12,
+          "nd_mu_minus_lo": 4,
+          "subgroup": "SO(3)x{1}"
+        }
+      ],
+      "quadrature_4d_torus": {
+        "cases": [
+          {
+            "deficit_rel_err_ub": {
+              "den": 100000000000,
+              "num": 12
+            },
+            "norm_rel_err_lt_1e_12": true,
+            "p": 1,
+            "q": 1,
+            "rayleigh_drop_lo": {
+              "den": 10000,
+              "num": 9064
+            },
+            "strict_rayleigh_drop": true
+          },
+          {
+            "deficit_rel_err_ub": {
+              "den": 100000000000,
+              "num": 6
+            },
+            "norm_rel_err_lt_1e_12": true,
+            "p": 2,
+            "q": 3,
+            "rayleigh_drop_lo": {
+              "den": 10000,
+              "num": 9553
+            },
+            "strict_rayleigh_drop": true
+          },
+          {
+            "deficit_rel_err_ub": {
+              "den": 100000000000,
+              "num": 6
+            },
+            "norm_rel_err_lt_1e_12": true,
+            "p": 1,
+            "q": 4,
+            "rayleigh_drop_lo": {
+              "den": 10000,
+              "num": 9681
+            },
+            "strict_rayleigh_drop": true
+          }
+        ],
+        "deficit_rel_err_threshold": {
+          "den": 100000000,
+          "num": 1
+        },
+        "grid_shape": [
+          12,
+          16,
+          24,
+          24
+        ],
+        "max_deficit_rel_err_ub": {
+          "den": 100000000000,
+          "num": 12
+        },
+        "norm_rel_err_threshold": {
+          "den": 1000000000000,
+          "num": 1
+        },
+        "passed_threshold": true
+      },
+      "spectral_indices": {
+        "beats_3d": true,
+        "dim_E_mu_lo": 9,
+        "dim_H": 1,
+        "dim_SO_d": 6,
+        "filonov_mu_index_strict_gt": 13,
+        "nd_mu_lo": 12,
+        "nd_mu_minus_lo": 3,
+        "target_3d_index": 12
+      },
+      "subgroup": "S^1_{p,q}",
+      "symbolic_residuals_zero": {
+        "comm_H_Aplus_eq_i_pplusq_Aplus": true,
+        "comm_X2_X3_eq_neg2X1": true,
+        "comm_Y2_Y3_eq_pos2Y1": true,
+        "general_4d_cartesian_gradient_identity": true,
+        "su2_L_orbit_gram_eq_r2_I4": true,
+        "unit_weight_sum_eq_1": true,
+        "weight_pplusq_drop_identity": true,
+        "weight_w1_eq_neg_p": true,
+        "weight_w2_eq_neg_q": true
+      }
+    },
+    "breakthrough_3_2d_3d_symmetries": {
+      "dim2_C2_central_inversion": {
+        "b_boundary_zeros_lo": 4,
+        "dim_E_mu_lo": 3,
+        "even_grad_u_zero_and_psi0_order_ge_2": true,
+        "f_nodal_graph_formula_1_plus_b_half_plus_vint": 4,
+        "nd_mu_lo": 6,
+        "nd_mu_minus_lo": 3,
+        "rohleder_mu_index_strict_gt": 8,
+        "v_int_lo": 1
+      },
+      "dim2_D1_reflection": {
+        "bers_cheng_harmonic_residual_zero": true,
+        "bers_cheng_oddness_residual_zero": true,
+        "bers_cheng_ray_signs_m_ge_2": {
+          "ray_3pi_over_2m": -1,
+          "ray_pi_over_2m": 1
+        },
+        "bers_cheng_verified_m_range": [
+          2,
+          12
+        ],
+        "dim_E_mu_lo": 3,
+        "f_plus_lo": 2,
+        "f_total_lo": 4,
+        "nd_mu_lo": 6,
+        "nd_mu_minus_lo": 3,
+        "rohleder_mu_index_strict_gt": 8
+      },
+      "dim2_frenet_eps4_obstruction": {
+        "dx0_coeffs_a1_a2_a3_all_zero": true,
+        "dy0_eps2_coeff": "k2/(6*k0^2)",
+        "dy0_eps3_coeff": "k2/(6*k0)",
+        "half_Dprime_deg3_residual_zero": true,
+        "normal_side": "2-normal (conserves F = 1 + 2/2 + 1 = 3)",
+        "s1_coeff_zero": true
+      },
+      "dim3_D1_hyperplane_reflection": {
+        "courant_max_odd_dim_if_mu_eq_lam2": 1,
+        "dim_E_mu_lo": 6,
+        "dim_V_minus": 3,
+        "even_and_odd_parity_residuals_zero": true,
+        "filonov_mu_index_strict_gt": 9,
+        "meets_3d": true,
+        "nd_mu_lo": 8,
+        "nd_mu_minus_lo": 2,
+        "odd_killing_fields_linearly_independent": true,
+        "target_3d_index": 9
+      }
+    },
+    "theorem_g5_2_all_nontrivial_2d_symmetries_closed": true,
+    "theorem_g5_3_unconditional_all_d_ge_4": true
+  },
+  "metadata": {
+    "mpmath_version": "1.3.0",
+    "numpy_version": "2.5.4",
+    "platform_machine": "AMD64",
+    "platform_system": "Windows",
+    "python_major_minor": "3.14",
+    "python_version": "3.14.7",
+    "scipy_version": "1.18.1",
+    "script_name": "g5_d4_d5_closure_verify.py",
+    "script_sha256": "f70afbf6bbb8c068edc10139f8f1960d8a0e34487cc4a0fa74ff5aac8c1c3f9e",
+    "seed": 42,
+    "sympy_version": "1.14.0"
+  },
+  "schema_version": "1.0"
+}

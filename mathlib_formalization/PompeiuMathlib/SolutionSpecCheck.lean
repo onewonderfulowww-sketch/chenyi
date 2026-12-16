@@ -21,6 +21,10 @@ import PompeiuMathlib.S4HighDimSpectralAndPohozaev
 import PompeiuMathlib.S4Target5ComplexLaplaceAndWilliams
 import PompeiuMathlib.S4Target7C2FlatnessAndLiouville
 import PompeiuMathlib.S4CAP3ConcreteMatrixAndBlockSchur
+import PompeiuMathlib.S4CubicSchifferOperatorAndZ2
+import PompeiuMathlib.S4RigidityAndNonexistence
+import PompeiuMathlib.S4AllDimBallWitness
+import PompeiuMathlib.S4SpectralFloorsD4D5AndD1
 
 /-!
 # Statement-Fidelity Comparator (`SolutionSpecCheck`)
@@ -38,8 +42,8 @@ import PompeiuMathlib.S4CAP3ConcreteMatrixAndBlockSchur
   core PDE/geometric difficulty, have **NO end-to-end proof terms yet** in this repository, and are
   **NOT** discharged by this comparator. Their statement fidelity is verified by human inspection
   of the analytic definitions in `CoreDefinitions.lean` and `ChallengeSpecs.lean`.
-- **Part II Proved Theorems & Bridges (75 Theorems)**:
-  The 75 Part II `check_*` theorems below check **definitional type equality** across all 25
+- **Part II Proved Theorems & Bridges (89 Theorems)**:
+  The 89 Part II `check_*` theorems below check **definitional type equality** across all 29
   proof modules (`CoreDefinitions`, `IntervalArithmetic`, `GeneratedCertificates`,
   `KrawczykAndCurvatureBridge`, `S2BesselAndSturm`, `S2GreenAndSpectral`,
   `S2AnalyticBifurcation`, `S3SchurAndBanachCAP`, `S3CAP3AndCAP5Bridge`,
@@ -50,13 +54,15 @@ import PompeiuMathlib.S4CAP3ConcreteMatrixAndBlockSchur
   `S4Target123RadiiPolynomialPipeline`, `S4GeneralGreenAndTarget2To1`,
   `S4DiskHarmonicProjectionAndOperator`, `S4Target7FreeBoundaryAndBlowup`,
   `S4HighDimSpectralAndPohozaev`, `S4Target5ComplexLaplaceAndWilliams`,
-  `S4Target7C2FlatnessAndLiouville`, and `S4CAP3ConcreteMatrixAndBlockSchur`).
-  In total this file verifies **76 `check_*` definitional comparator theorems** (1 Part I + 75
+  `S4Target7C2FlatnessAndLiouville`, `S4CAP3ConcreteMatrixAndBlockSchur`,
+  `S4CubicSchifferOperatorAndZ2`, `S4RigidityAndNonexistence`, `S4AllDimBallWitness`,
+  and `S4SpectralFloorsD4D5AndD1`).
+  In total this file verifies **90 `check_*` definitional comparator theorems** (1 Part I + 89
   Part II). If any proof weakens a specification or smuggles an extra hypothesis, `lake build`
   fails immediately.
 
-At the bottom, **120 `#print axioms` directives** audit all 76 `check_*` comparator theorems plus
-44 key auxiliary S2/S3/S4 theorems so CI enforces ZERO `sorryAx`, ZERO `native_decide`, and
+At the bottom, **150 `#print axioms` directives** audit all 90 `check_*` comparator theorems plus
+60 key auxiliary S2/S3/S4 theorems so CI enforces ZERO `sorryAx`, ZERO `native_decide`, and
 ZERO custom axioms.
 -/
 
@@ -349,6 +355,84 @@ theorem check_concreteMatrixWeightedL1BlockSchurInvertible :
   · have h1 := congrArg (fun T => (T (v, w)).2) hM_eq
     simpa [blockOp] using h1
 
+theorem check_g3D1ZeroRotationCAPRadiiAndSymmetry :
+    Spec_G3D1ZeroRotationCAPRadiiAndSymmetry := by
+  refine ⟨g3_d1_radii_poly_neg, g3_d1_contraction_lt_one.1, g3_d1_contraction_lt_one.2,
+    g3_d1_geometry_noether_and_d1_valid.1, g3_d1_geometry_noether_and_d1_valid.2.1,
+    g3_d1_geometry_noether_and_d1_valid.2.2.1, g3_d1_geometry_noether_and_d1_valid.2.2.2.1,
+    g3_d1_geometry_noether_and_d1_valid.2.2.2.2.1,
+    g3_d1_geometry_noether_and_d1_valid.2.2.2.2.2⟩
+
+theorem check_g5D4D5ClosureCertificateValid : Spec_G5D4D5ClosureCertificateValid :=
+  g5_d4_d5_closure_valid
+
+theorem check_schifferCubicFrechetDerivativeAndZ2 :
+    Spec_SchifferCubicFrechetDerivativeAndZ2 := by
+  intro ν x₀ r hr
+  refine ⟨schifferCubicDF, hasFDerivAt_schifferCubicMap, fun x hx => ?_⟩
+  exact opNorm_schifferCubicDF_sub_le x₀ hr hx
+
+theorem check_schifferCubicRadiiPolynomialUniqueZero :
+    Spec_SchifferCubicRadiiPolynomialUniqueZero := by
+  intro ν L K f₀ x₀ A r Y₀ Z₁ Z₂ F Z2b hA_inj hr hY₀ hZ₁ hZ₂ hContr hRadii
+  have hfd : fderiv ℝ (coupledCubicOp L K f₀) x₀ = coupledCubicDF L K x₀ :=
+    (hasFDerivAt_coupledCubicOp L K f₀ x₀).fderiv
+  have hZ₁' : ‖ContinuousLinearMap.id ℝ (CubicState ν) - A.comp (coupledCubicDF L K x₀)‖ ≤ Z₁ := by
+    rw [← hfd]
+    exact hZ₁
+  exact schifferCubic_banach_radii_polynomial_unique_zero L K f₀ x₀ A r Y₀ Z₁ Z₂
+    hA_inj hr hY₀ hZ₁' hZ₂ hContr hRadii
+
+theorem check_hyperrectangleNoSchiffer : Spec_HyperrectangleNoSchiffer := by
+  intro d hd a b hab
+  exact hyperrectangle_no_schiffer hd hab
+
+theorem check_ellipsoidNoSchiffer : Spec_EllipsoidNoSchiffer := by
+  intro d hd r hr hne E
+  exact ellipsoid_no_schiffer hd hr hne
+
+theorem check_schifferOscillationAndOrthogonality :
+    Spec_SchifferOscillationAndOrthogonality := by
+  refine ⟨?_, ?_⟩
+  · intro d hd Ω u μ hopen hne hbdd hsch
+    exact schiffer_oscillation_ge_one hd hopen hne hbdd hsch
+  · intro d Ω hopen hbdd u₁ u₂ μ₁ μ₂ hsch₁ hsch₂ hne
+    exact schiffer_l2_orthogonality_distinct_eigenvalues hopen hbdd hsch₁ hsch₂ hne
+
+theorem check_allDimUnitBallSchifferAndNotPompeiu :
+    Spec_AllDimUnitBallSchifferAndNotPompeiu := by
+  intro d hd
+  exact unitBall_allDim_schiffer_and_not_pompeiu hd
+
+theorem check_allDimUnitBallTarget5BothSides :
+    Spec_AllDimUnitBallTarget5BothSides := by
+  intro d hd
+  exact unitBall_allDim_target5_both_sides hd
+
+theorem check_d5SO3IrredRotationalSOS : Spec_D5SO3IrredRotationalSOS := by
+  refine ⟨d5_so3_irred_rotational_sos, ?_⟩
+  intro a b c x y ha hb hc hxy
+  exact d5_so3_irred_strict_pos_def ha hb hc hxy
+
+theorem check_d4S1pqWeightDropIdentity : Spec_D4S1pqWeightDropIdentity := by
+  intro p q hp hq x hx F hF ρSq w1 w2 cD cGrad hwt
+  exact ⟨d4_s1pq_weight_drop_identity hp hq hx hF hwt,
+    fun hFx => d4_s1pq_weight_drop_strict hp hq hx hF hwt hFx⟩
+
+theorem check_d1SymmetricSchifferAxisCriticalPoint :
+    Spec_D1SymmetricSchifferAxisCriticalPoint := by
+  intro Ω hopen u μ a b hab pt refl hIoo ha_fr hb_fr hsch hsym
+  exact d1_symmetric_schiffer_axis_critical_point hopen hab hIoo ha_fr hb_fr hsch hsym
+
+theorem check_c2SymmetricSchifferOriginCriticalPoint :
+    Spec_C2SymmetricSchifferOriginCriticalPoint := by
+  intro d Ω hopen h0 u μ hsch heven
+  exact c2_symmetric_schiffer_origin_critical_point_of_schiffer hopen h0 hsch heven
+
+theorem check_courantOddSectorFinrankLeOne : Spec_CourantOddSectorFinrankLeOne := by
+  intro α J U hdisj V hcourant
+  exact courant_odd_sector_finrank_le_one hdisj hcourant
+
 end PompeiuMathlib.SolutionSpecCheck
 
 #print axioms PompeiuMathlib.SolutionSpecCheck.check_target6_finiteMeasurePompeiu
@@ -427,6 +511,20 @@ end PompeiuMathlib.SolutionSpecCheck
 #print axioms PompeiuMathlib.SolutionSpecCheck.check_finiteMatrixIntervalNeumannCert
 #print axioms PompeiuMathlib.SolutionSpecCheck.check_besselJTailBoundOfCAP3K0
 #print axioms PompeiuMathlib.SolutionSpecCheck.check_concreteMatrixWeightedL1BlockSchurInvertible
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_g3D1ZeroRotationCAPRadiiAndSymmetry
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_g5D4D5ClosureCertificateValid
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_schifferCubicFrechetDerivativeAndZ2
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_schifferCubicRadiiPolynomialUniqueZero
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_hyperrectangleNoSchiffer
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_ellipsoidNoSchiffer
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_schifferOscillationAndOrthogonality
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_allDimUnitBallSchifferAndNotPompeiu
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_allDimUnitBallTarget5BothSides
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_d5SO3IrredRotationalSOS
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_d4S1pqWeightDropIdentity
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_d1SymmetricSchifferAxisCriticalPoint
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_c2SymmetricSchifferOriginCriticalPoint
+#print axioms PompeiuMathlib.SolutionSpecCheck.check_courantOddSectorFinrankLeOne
 #print axioms PompeiuMathlib.banach_ball_radii_polynomial_existence
 #print axioms PompeiuMathlib.chiral_asymmetry_open_ball_bridge
 #print axioms PompeiuMathlib.laplacian_const
@@ -471,3 +569,19 @@ end PompeiuMathlib.SolutionSpecCheck
 #print axioms PompeiuMathlib.verified_perturbed_4x4_interval_plus_weightedL1_block_schur
 #print axioms PompeiuMathlib.cap3_sector_0p_unified_block_schur_and_weyl
 #print axioms PompeiuMathlib.cap3_sector_0p_concrete_4x4_unified_witness
+#print axioms PompeiuMathlib.diskModeRe_mul_diskModeRe
+#print axioms PompeiuMathlib.conformalJacobianSq_eq_tsum_tsum_diskMode
+#print axioms PompeiuMathlib.targets_1_2_3_of_mode_series_zero
+#print axioms PompeiuMathlib.verified_concrete_cubic_schiffer_contraction
+#print axioms PompeiuMathlib.unitSquare_no_schiffer
+#print axioms PompeiuMathlib.fourierChar_unitBall_radial
+#print axioms PompeiuMathlib.schiffer_volume_times_sup_grad_sq_lower_bound
+#print axioms PompeiuMathlib.hypersphericalBesselSq_two_eq_j0Sq
+#print axioms PompeiuMathlib.hypersphericalBesselSq_three_eq_sincSq
+#print axioms PompeiuMathlib.unitBall_allDim_fourierChar_sphere_zero
+#print axioms PompeiuMathlib.d5_so3_irred_gap_matrix_eigenvalues_pos
+#print axioms PompeiuMathlib.d5_so3_irred_weyl_potential_identity
+#print axioms PompeiuMathlib.d4_su2L_orbit_frame_gram
+#print axioms PompeiuMathlib.d1_symmetric_killing_rot_vanishes_order_two
+#print axioms PompeiuMathlib.courant_odd_sector_dim_three_contradiction
+#print axioms PompeiuMathlib.d_ge_4_spectral_floor_indices

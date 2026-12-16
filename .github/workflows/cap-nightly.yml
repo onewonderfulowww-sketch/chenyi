@@ -10,9 +10,9 @@ permissions:
 
 jobs:
   cap-core-certifiers:
-    name: Core CAP Certifiers (G5, F3, CAP-3, CAP-5) + Negative Tests + Cert Sync
+    name: Core CAP Certifiers (G5, G5-d4d5, F3, CAP-3, CAP-5, G3-D1) + Negative Tests + Cert Sync
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
 
     steps:
       - name: Checkout repository
@@ -43,6 +43,15 @@ jobs:
           rm -f nightly_artifacts/certificates/g5_run2.json
           python scripts/compare_certificates.py certificates/g5_certificate.json nightly_artifacts/certificates/g5_certificate.json 2>&1 | tee nightly_artifacts/logs/g5_compare.log
 
+      - name: Run G5 d=4/d=5/D1/C2 closure verifier twice, verify determinism, and compare against committed certificate
+        run: |
+          set -o pipefail
+          timeout 180 python cap_certifiers/g5_d4_d5_closure_verify.py --cert-out nightly_artifacts/certificates/g5_d4_d5_certificate.json 2>&1 | tee nightly_artifacts/logs/g5_d4_d5_run1.log
+          timeout 180 python cap_certifiers/g5_d4_d5_closure_verify.py --cert-out nightly_artifacts/certificates/g5_d4_d5_run2.json 2>&1 | tee nightly_artifacts/logs/g5_d4_d5_run2.log
+          cmp nightly_artifacts/certificates/g5_d4_d5_certificate.json nightly_artifacts/certificates/g5_d4_d5_run2.json
+          rm -f nightly_artifacts/certificates/g5_d4_d5_run2.json
+          python scripts/compare_certificates.py certificates/g5_d4_d5_certificate.json nightly_artifacts/certificates/g5_d4_d5_certificate.json 2>&1 | tee nightly_artifacts/logs/g5_d4_d5_compare.log
+
       - name: Run F3 infinite families scaling certifier and compare against committed certificate
         run: |
           set -o pipefail
@@ -60,6 +69,12 @@ jobs:
           set -o pipefail
           timeout 900 python cap_certifiers/cap5_convex_2d_rigorous_certifier.py --cert-out nightly_artifacts/certificates/cap5_certificate.json 2>&1 | tee nightly_artifacts/logs/cap5.log
           python scripts/compare_certificates.py certificates/cap5_certificate.json nightly_artifacts/certificates/cap5_certificate.json 2>&1 | tee nightly_artifacts/logs/cap5_compare.log
+
+      - name: Run G3-D1 zero-rotation rigorous CAP certifier and compare against committed certificate
+        run: |
+          set -o pipefail
+          timeout 1500 python cap_certifiers/g3_d1_zero_rotation_cap_certifier.py --cert-out nightly_artifacts/certificates/g3_d1_certificate.json 2>&1 | tee nightly_artifacts/logs/g3_d1.log
+          python scripts/compare_certificates.py certificates/g3_d1_certificate.json nightly_artifacts/certificates/g3_d1_certificate.json 2>&1 | tee nightly_artifacts/logs/g3_d1_compare.log
 
       - name: Verify committed certificates, batch value parity, and Lean GeneratedCertificates.lean sync
         run: |

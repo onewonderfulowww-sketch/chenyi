@@ -4,9 +4,11 @@ Deterministic JSON Certificate -> Lean 4.16.0 Code Generator (C3).
 
 Reads machine-generated CAP certificates from `certificates/*.json`:
   - certificates/g5_certificate.json
+  - certificates/g5_d4_d5_certificate.json
   - certificates/cap3_certificate.json
   - certificates/cap5_certificate.json
   - certificates/f3_certificate.json
+  - certificates/g3_d1_certificate.json
 
 and deterministically generates:
   mathlib_formalization/PompeiuMathlib/GeneratedCertificates.lean
@@ -39,6 +41,8 @@ REQUIRED_CERTS = [
     ("cap5", "cap5_certificate.json"),
     ("f3", "f3_certificate.json"),
     ("g5", "g5_certificate.json"),
+    ("g5_d4_d5", "g5_d4_d5_certificate.json"),
+    ("g3_d1", "g3_d1_certificate.json"),
 ]
 
 
@@ -144,11 +148,15 @@ def render_lean(certs: dict[str, dict[str, Any]], hashes: dict[str, str]) -> str
     cap5 = certs["cap5"]["certificate"]
     f3 = certs["f3"]["certificate"]
     g5 = certs["g5"]["certificate"]
+    g5_d4_d5 = certs["g5_d4_d5"]["certificate"]
+    g3_d1 = certs["g3_d1"]["certificate"]
 
     cap3_meta = certs["cap3"]["metadata"]
     cap5_meta = certs["cap5"]["metadata"]
     f3_meta = certs["f3"]["metadata"]
     g5_meta = certs["g5"]["metadata"]
+    g5_d4_d5_meta = certs["g5_d4_d5"]["metadata"]
+    g3_d1_meta = certs["g3_d1"]["metadata"]
 
     # Validate mathematical consistency in Python Fraction before emitting Lean proofs
     sectors = sorted(
@@ -182,6 +190,36 @@ def render_lean(certs: dict[str, dict[str, Any]], hashes: dict[str, str]) -> str
     if not (norm_lo > 0 and 1 + re_lo > 0 and kap_floor > 0 and kap_floor <= (1 + re_lo) / norm_hi):
         raise ValueError("CAP-5 curvature ratio check failed in certificate")
 
+    # Validate G5 d=4/d=5/D1/C2 closure certificate
+    b1_num = g5_d4_d5["breakthrough_1_d5_so3_irred"]["cartesian_5d_numerical"]
+    b2_quad = g5_d4_d5["breakthrough_2_d4_s1pq"]["quadrature_4d_torus"]
+    if not (
+        rat_from_dict(b1_num["max_rel_err_ub"]) < rat_from_dict(b1_num["max_rel_err_threshold"])
+        and rat_from_dict(b1_num["min_diff_matrix_eig_lo"]) > 0
+        and rat_from_dict(b2_quad["max_deficit_rel_err_ub"]) < rat_from_dict(b2_quad["deficit_rel_err_threshold"])
+        and all(rat_from_dict(c["rayleigh_drop_lo"]) > 0 for c in b2_quad["cases"])
+    ):
+        raise ValueError("G5 d=4/d=5 closure certificate failed rational consistency")
+
+    # Validate G3-D1 zero-rotation CAP-7 certificate
+    d1_y0 = rat_from_dict(g3_d1["Y0"])
+    d1_z0 = rat_from_dict(g3_d1["Z0"])
+    d1_z1 = rat_from_dict(g3_d1["Z1"])
+    d1_z01 = rat_from_dict(g3_d1["Z01"])
+    d1_z2 = rat_from_dict(g3_d1["Z2"])
+    d1_r = rat_from_dict(g3_d1["r_star"])
+    if not (
+        d1_z0 + d1_z1 <= d1_z01 < 1
+        and d1_y0 + (d1_z01 - 1) * d1_r + d1_z2 * d1_r * d1_r < 0
+        and d1_z01 + 2 * d1_z2 * d1_r < 1
+        and rat_from_dict(g3_d1["unival_hi"]) < 1
+        and rat_from_dict(g3_d1["min_re_phi_prime_lo"]) > 0
+        and rat_from_dict(g3_d1["noether_gram_lo"]) > 2447
+        and rat_from_dict(g3_d1["m12_abs_lo"]) > 0
+        and rat_from_dict(g3_d1["m17_abs_lo"]) > 0
+    ):
+        raise ValueError("G3-D1 zero-rotation CAP certificate failed rational consistency")
+
     lines: list[str] = [
         "import PompeiuMathlib.IntervalArithmetic",
         "",
@@ -198,6 +236,10 @@ def render_lean(certs: dict[str, dict[str, Any]], hashes: dict[str, str]) -> str
         f"  script `{f3_meta['script_name']}` sha256: `{f3_meta['script_sha256']}`)",
         f"- `certificates/g5_certificate.json` (sha256: `{hashes['g5_certificate.json']}`,",
         f"  script `{g5_meta['script_name']}` sha256: `{g5_meta['script_sha256']}`)",
+        f"- `certificates/g5_d4_d5_certificate.json` (sha256: `{hashes['g5_d4_d5_certificate.json']}`,",
+        f"  script `{g5_d4_d5_meta['script_name']}` sha256: `{g5_d4_d5_meta['script_sha256']}`)",
+        f"- `certificates/g3_d1_certificate.json` (sha256: `{hashes['g3_d1_certificate.json']}`,",
+        f"  script `{g3_d1_meta['script_name']}` sha256: `{g3_d1_meta['script_sha256']}`)",
         "",
         "Every constant below is extracted directly from machine-generated JSON certificates",
         "(ZERO hand-copied literals, ZERO `sorry`, ZERO `native_decide`).",
@@ -363,6 +405,74 @@ def render_lean(certs: dict[str, dict[str, Any]], hashes: dict[str, str]) -> str
         "    0 < f3_ivt_lo_rat ∧",
         "    f3_ivt_hi_rat < 0 := by",
         "  dsimp only [f3_gamma_lo_rat, f3_gamma_hi_rat, f3_hankel_leading_cert, f3_gap_s2_rat, f3_c3_min_rat, f3_ivt_lo_rat, f3_ivt_hi_rat]",
+        "  norm_num",
+        "",
+        "/-! ## 5. Frontier G5 Wave-9D/10B (`d=4`, `d=5`, `D_1/C_2` Spectral Floor Closure) -/",
+        "",
+    ])
+
+    lines.extend(emit_rat_def("g5_d5_max_rel_err_ub_rat", b1_num["max_rel_err_ub"], "G5 d=5 5D Cartesian FD verification max relative error upper bound."))
+    lines.extend(emit_rat_def("g5_d5_min_diff_eig_lo_rat", b1_num["min_diff_matrix_eig_lo"], "G5 d=5 rotational potential gap matrix minimum eigenvalue lower bound."))
+    lines.extend(emit_rat_def("g5_d4_max_deficit_rel_err_ub_rat", b2_quad["max_deficit_rel_err_ub"], "G5 d=4 4D torus quadrature max weight-drop deficit relative error upper bound."))
+    lines.extend(emit_rat_def("g5_d4_rayleigh_drop_p1q1_lo_rat", b2_quad["cases"][0]["rayleigh_drop_lo"], "G5 d=4 (p=1,q=1) non-convex torus strict Rayleigh drop lower bound."))
+    lines.extend(emit_rat_def("g5_d4_rayleigh_drop_p2q3_lo_rat", b2_quad["cases"][1]["rayleigh_drop_lo"], "G5 d=4 (p=2,q=3) non-convex torus strict Rayleigh drop lower bound."))
+    lines.extend(emit_rat_def("g5_d4_rayleigh_drop_p1q4_lo_rat", b2_quad["cases"][2]["rayleigh_drop_lo"], "G5 d=4 (p=1,q=4) non-convex torus strict Rayleigh drop lower bound."))
+
+    lines.extend([
+        "/-- Machine-checked G5 d=4/d=5 numerical verification error and positivity margins. -/",
+        "theorem g5_d4_d5_closure_valid :",
+        "    g5_d5_max_rel_err_ub_rat < (1 : ℚ) / 10 ^ 8 ∧",
+        "    0 < g5_d5_min_diff_eig_lo_rat ∧",
+        "    g5_d4_max_deficit_rel_err_ub_rat < (1 : ℚ) / 10 ^ 8 ∧",
+        "    0 < g5_d4_rayleigh_drop_p1q1_lo_rat ∧",
+        "    0 < g5_d4_rayleigh_drop_p2q3_lo_rat ∧",
+        "    0 < g5_d4_rayleigh_drop_p1q4_lo_rat := by",
+        "  dsimp only [g5_d5_max_rel_err_ub_rat, g5_d5_min_diff_eig_lo_rat, g5_d4_max_deficit_rel_err_ub_rat, g5_d4_rayleigh_drop_p1q1_lo_rat, g5_d4_rayleigh_drop_p2q3_lo_rat, g5_d4_rayleigh_drop_p1q4_lo_rat]",
+        "  norm_num",
+        "",
+        "/-! ## 6. Frontier G3 / CAP-7(`D_1`) Zero-Rotation Planar Counterexample `Omega_{D_1}^{(12, 17)}*` -/",
+        "",
+    ])
+
+    lines.extend(emit_rat_def("g3_d1_r_star", g3_d1["r_star"], "G3-D1 certified Banach ball contraction radius `r*`."))
+    lines.extend(emit_rat_def("g3_d1_Y0", g3_d1["Y0"], "G3-D1 certified residual bound `Y_0`."))
+    lines.extend(emit_rat_def("g3_d1_Z0", g3_d1["Z0"], "G3-D1 certified finite defect bound `Z_0`."))
+    lines.extend(emit_rat_def("g3_d1_Z1", g3_d1["Z1"], "G3-D1 certified linear tail defect bound `Z_1`."))
+    lines.extend(emit_rat_def("g3_d1_Z01", g3_d1["Z01"], "G3-D1 certified combined linear contraction defect `Z_0 + Z_1 <= Z01`."))
+    lines.extend(emit_rat_def("g3_d1_Z2", g3_d1["Z2"], "G3-D1 certified quadratic Lipschitz bound `Z_2`."))
+    lines.extend(emit_interval_def("g3_d1_k_star_interval", g3_d1["k_star_interval"], "G3-D1 certified normalized wavenumber `k*`."))
+    lines.extend(emit_interval_def("g3_d1_mu_star_interval", g3_d1["mu_star_interval"], "G3-D1 certified normalized eigenvalue `mu* = (k*)^2`."))
+    lines.extend(emit_rat_def("g3_d1_c_inv_hi_rat", g3_d1["c_inv_hi"], "G3-D1 certified bordered resolvent bound `||M^{-1}||_{2->2} <= C_inv`."))
+    lines.extend(emit_rat_def("g3_d1_c_ld_hi_rat", g3_d1["c_ld_hi"], "G3-D1 certified weighted bordered resolvent bound `||M_d^{-1}|| <= C_Ld`."))
+    lines.extend(emit_rat_def("g3_d1_unival_hi_rat", g3_d1["unival_hi"], "G3-D1 global univalence bound `sup |Phi_hat*' - 1|`."))
+    lines.extend(emit_rat_def("g3_d1_min_re_phi_prime_lo_rat", g3_d1["min_re_phi_prime_lo"], "G3-D1 global strict univalence lower bound `min Re(Phi*')`."))
+    lines.extend(emit_rat_def("g3_d1_noether_gram_lo_rat", g3_d1["noether_gram_lo"], "G3-D1 Theorem G3.4 Noether-Gram nondegeneracy lower bound `|<chi, U_x* o Phi*>|`."))
+    lines.extend(emit_rat_def("g3_d1_m12_abs_lo_rat", g3_d1["m12_abs_lo"], "G3-D1 certified centered complex moment lower bound `|M_12(Omega*)|`."))
+    lines.extend(emit_rat_def("g3_d1_m17_abs_lo_rat", g3_d1["m17_abs_lo"], "G3-D1 certified centered complex moment lower bound `|M_17(Omega*)|`."))
+
+    lines.extend([
+        "/-- Machine-checked G3-D1 Form-2 Radii Polynomial inequality `p_2(r*) < 0`. -/",
+        "theorem g3_d1_radii_poly_neg :",
+        "    g3_d1_Y0 + (g3_d1_Z01 - 1) * g3_d1_r_star + g3_d1_Z2 * g3_d1_r_star * g3_d1_r_star < 0 := by",
+        "  dsimp only [g3_d1_Y0, g3_d1_Z01, g3_d1_Z2, g3_d1_r_star]",
+        "  norm_num",
+        "",
+        "/-- Machine-checked G3-D1 Banach contraction inequality `Z_0 + Z_1 <= Z01` and `Z01 + 2 Z_2 r* < 1`. -/",
+        "theorem g3_d1_contraction_lt_one :",
+        "    g3_d1_Z0 + g3_d1_Z1 ≤ g3_d1_Z01 ∧",
+        "    g3_d1_Z01 + 2 * g3_d1_Z2 * g3_d1_r_star < 1 := by",
+        "  dsimp only [g3_d1_Z0, g3_d1_Z1, g3_d1_Z01, g3_d1_Z2, g3_d1_r_star]",
+        "  norm_num",
+        "",
+        "/-- Machine-checked G3-D1 univalence, Noether-Gram nondegeneracy, and coprime moments (`Sym(Omega*) = D_1`). -/",
+        "theorem g3_d1_geometry_noether_and_d1_valid :",
+        "    g3_d1_unival_hi_rat < 1 ∧",
+        "    0 < g3_d1_min_re_phi_prime_lo_rat ∧",
+        "    2447 < g3_d1_noether_gram_lo_rat ∧",
+        "    0 < g3_d1_m12_abs_lo_rat ∧",
+        "    0 < g3_d1_m17_abs_lo_rat ∧",
+        "    5 * (17 : ℤ) - 7 * (12 : ℤ) = 1 := by",
+        "  dsimp only [g3_d1_unival_hi_rat, g3_d1_min_re_phi_prime_lo_rat, g3_d1_noether_gram_lo_rat, g3_d1_m12_abs_lo_rat, g3_d1_m17_abs_lo_rat]",
         "  norm_num",
         "",
         "end PompeiuMathlib",
